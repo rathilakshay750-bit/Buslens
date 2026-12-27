@@ -201,9 +201,9 @@ if (form) {
       console.error("BusLens database search error:", error);
 
       status(
-        "Database search failed. Check your Supabase configuration and database policies.",
-        "error"
-      );
+  "Database error: " + (error?.message || String(error)),
+  "error"
+);
 
       if (resultsContainer) {
         resultsContainer.innerHTML = `
