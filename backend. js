@@ -5,7 +5,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // BUSLENS V6 - SUPABASE BACKEND
 // ==========================================
 
-const SUPABASE_URL = "https://uuqgkdyxxiggxkucbsrj.supabase.co";
+const SUPABASE_URL =
+  "https://uuqgkdyxxiggxkucbsrj.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_rHfWgzfavNFG1WIndC9PKw_FMbwOcbA";
@@ -97,17 +98,73 @@ export async function getRoutes() {
 // BUS SEARCH
 // ==========================================
 
-export async function searchBuses(source, destination, date) {
+function getISTDayRange(date) {
+  // Expected date format from HTML date input: YYYY-MM-DD
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new Error("Invalid travel date format.");
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+
+  // Validate that the date actually exists
+  const check = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    throw new Error("Invalid travel date.");
+  }
+
+  // India Standard Time = UTC + 05:30
+  // Midnight IST corresponds to 18:30 UTC on the previous day.
+
+  const start = new Date(
+    `${date}T00:00:00+05:30`
+  );
+
+  const nextDay = new Date(
+    `${date}T00:00:00+05:30`
+  );
+
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+
+  return {
+    start: start.toISOString(),
+    end: nextDay.toISOString()
+  };
+}
+
+export async function searchBuses(
+  source,
+  destination,
+  date
+) {
   if (!source || !destination || !date) {
     throw new Error(
       "Please enter source, destination and travel date."
     );
   }
 
-  const start = new Date(date + "T00:00:00");
-  const end = new Date(start);
+  const from = source.trim();
+  const to = destination.trim();
 
-  end.setDate(end.getDate() + 1);
+  if (!from || !to) {
+    throw new Error(
+      "Source and destination cannot be empty."
+    );
+  }
+
+  // Prevent user-entered SQL LIKE wildcard patterns
+  if (/[%_]/.test(from) || /[%_]/.test(to)) {
+    throw new Error(
+      "Please enter valid city names without wildcard characters."
+    );
+  }
+
+  const { start, end } = getISTDayRange(date);
 
   const { data, error } = await supabase
     .from("bus_trips")
@@ -123,14 +180,15 @@ export async function searchBuses(source, destination, date) {
       operators(name, logo_url),
       routes!inner(source, destination)
     `)
-    .ilike("routes.source", source.trim())
-    .ilike("routes.destination", destination.trim())
-    .gte("departure_time", start.toISOString())
-    .lt("departure_time", end.toISOString())
+    .ilike("routes.source", from)
+    .ilike("routes.destination", to)
+    .gte("departure_time", start)
+    .lt("departure_time", end)
     .gt("available_seats", 0)
     .order("departure_time");
 
   if (error) throw error;
+
   return data || [];
 }
 
@@ -145,7 +203,9 @@ export async function saveJourney(routeId) {
   if (userError) throw userError;
 
   if (!userData.user) {
-    throw new Error("Please sign in to save a journey.");
+    throw new Error(
+      "Please sign in to save a journey."
+    );
   }
 
   const { data, error } = await supabase
@@ -158,10 +218,22 @@ export async function saveJourney(routeId) {
     .single();
 
   if (error) throw error;
+
   return data;
 }
 
 export async function getSavedJourneys() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError) throw userError;
+
+  if (!userData.user) {
+    throw new Error(
+      "Please sign in to view saved journeys."
+    );
+  }
+
   const { data, error } = await supabase
     .from("saved_journeys")
     .select(`
@@ -169,13 +241,27 @@ export async function getSavedJourneys() {
       created_at,
       routes(id, source, destination)
     `)
-    .order("created_at", { ascending: false });
+    .order("created_at", {
+      ascending: false
+    });
 
   if (error) throw error;
+
   return data || [];
 }
 
 export async function deleteSavedJourney(journeyId) {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError) throw userError;
+
+  if (!userData.user) {
+    throw new Error(
+      "Please sign in to delete saved journeys."
+    );
+  }
+
   const { error } = await supabase
     .from("saved_journeys")
     .delete()
@@ -203,6 +289,7 @@ export async function testBackendConnection() {
 
   return {
     connected: true,
-    message: "BusLens Supabase connection successful!"
+    message:
+      "BusLens Supabase connection successful!"
   };
 }
