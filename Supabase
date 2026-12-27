@@ -1,0 +1,101 @@
+
+-- BUSLENS V6 DATABASE FOUNDATION
+
+create extension if not exists pgcrypto;
+
+-- Bus operators
+create table if not exists public.operators (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  logo_url text,
+  created_at timestamptz default now()
+);
+
+-- Travel routes
+create table if not exists public.routes (
+  id uuid primary key default gen_random_uuid(),
+  source text not null,
+  destination text not null,
+  created_at timestamptz default now(),
+  unique(source, destination)
+);
+
+-- Bus services and schedules
+create table if not exists public.bus_trips (
+  id uuid primary key default gen_random_uuid(),
+  operator_id uuid references public.operators(id),
+  route_id uuid references public.routes(id),
+  departure_time timestamptz not null,
+  arrival_time timestamptz,
+  bus_type text,
+  available_seats integer default 0,
+  fare numeric(10,2),
+  currency text default 'INR',
+  data_source text default 'demo',
+  created_at timestamptz default now(),
+  check (available_seats >= 0),
+  check (fare is null or fare >= 0)
+);
+
+-- User profiles
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  created_at timestamptz default now()
+);
+
+-- Saved journeys
+create table if not exists public.saved_journeys (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade,
+  route_id uuid references public.routes(id),
+  created_at timestamptz default now()
+);
+
+-- Security: enable row-level security
+alter table public.operators enable row level security;
+alter table public.routes enable row level security;
+alter table public.bus_trips enable row level security;
+alter table public.profiles enable row level security;
+alter table public.saved_journeys enable row level security;
+
+-- Public read access for bus search data
+create policy "Public can read operators"
+on public.operators for select
+using (true);
+
+create policy "Public can read routes"
+on public.routes for select
+using (true);
+
+create policy "Public can read bus trips"
+on public.bus_trips for select
+using (true);
+
+-- Users can access only their own profile
+create policy "Users can read own profile"
+on public.profiles for select
+to authenticated
+using (auth.uid() = id);
+
+create policy "Users can update own profile"
+on public.profiles for update
+to authenticated
+using (auth.uid() = id)
+with check (auth.uid() = id);
+
+-- Users can manage only their own saved journeys
+create policy "Users can read own saved journeys"
+on public.saved_journeys for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can save own journeys"
+on public.saved_journeys for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can delete own saved journeys"
+on public.saved_journeys for delete
+to authenticated
+using (auth.uid() = user_id);
