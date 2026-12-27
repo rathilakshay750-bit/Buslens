@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14263d">
+<meta name="description" content="BusLens helps you compare bus fares, journey times and amenities across options.">
+<title>BusLens — Compare. Choose. Travel.</title>
+<style>
+:root{--navy:#14263d;--green:#269a70;--bg:#f4f7fb;--card:#fff;--text:#18263a;--muted:#6b7788;--line:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.6px}.logo span{color:#61d4a4}nav{display:flex;gap:22px;align-items:center}nav a{color:#dce5f1;text-decoration:none;font-size:14px}
+button,.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none}
+.hero{background:linear-gradient(120deg,#14263d,#203d5c);color:white;padding:54px 5% 70px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 14px;letter-spacing:-1.5px}.hero p{color:#d4e0ec;max-width:650px;font-size:17px}
+.search{background:white;color:var(--text);padding:18px;border-radius:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:1100px;margin-top:28px;box-shadow:0 15px 40px #06132635}
+.field label{font-size:12px;color:var(--muted);display:block;margin:0 0 7px}.field input{width:100%;border:1px solid var(--line);padding:13px;border-radius:10px;font:inherit;min-width:0}
+.search button{align-self:end;height:47px}
+main{max-width:1100px;margin:32px auto;padding:0 20px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.section-head h2{margin:0}.sub{color:var(--muted);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters button{background:#e7edf4;color:#31445b;padding:9px 13px}.filters button.active{background:var(--navy);color:white}
+.results{display:grid;gap:14px}.bus{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center}.bus h3{margin:0 0 7px}.meta{display:flex;flex-wrap:wrap;gap:13px;color:var(--muted);font-size:13px}.price{text-align:right;font-size:25px;font-weight:800}.price small{display:block;font-size:12px;color:var(--muted);font-weight:500}.bus .book{margin-top:12px;display:inline-block}.tag{display:inline-block;font-size:11px;background:#e2f5ed;color:#167451;padding:5px 8px;border-radius:20px;margin-bottom:8px;font-weight:700}
+.note{font-size:12px;color:var(--muted);margin:16px 0}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0}.feature{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}.feature h3{margin-top:5px}
+footer{background:var(--navy);color:#d8e1ed;padding:28px 5%;margin-top:45px;font-size:13px}
+body.dark{--bg:#0d1725;--card:#172438;--text:#e8eef7;--muted:#a1afc2;--line:#2b3c52}body.dark .search{background:#172438;color:#e8eef7}body.dark .field input{background:#0d1725;color:#e8eef7;border-color:#2b3c52}body.dark .filters button{background:#26384f;color:#e8eef7}body.dark .filters button.active{background:#269a70}body.dark .feature{background:#172438}
+@media(max-width:760px){nav a{display:none}.search{grid-template-columns:1fr 1fr}.search button{grid-column:1/-1}.features{grid-template-columns:1fr}.bus{grid-template-columns:1fr}.price{text-align:left}.hero{padding-top:38px}}
+@media(max-width:420px){.search{grid-template-columns:1fr}.search button{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="logo">Bus<span>Lens</span></div><nav><a href="#compare">Compare buses</a><a href="#why">Why BusLens</a><a href="#about">About</a><button id="theme">🌙 Dark mode</button></nav></header>
+<section class="hero">
+<h1>Find your bus.<br>Find your best fare.</h1>
+<p>Compare bus options by price, journey time, comfort and flexibility. Make a smarter travel choice with BusLens.</p>
+<form class="search" id="searchForm">
+<div class="field"><label for="from">FROM</label><input id="from" value="Delhi" placeholder="Departure city" required></div>
+<div class="field"><label for="to">TO</label><input id="to" value="Jaipur" placeholder="Destination city" required></div>
+<div class="field"><label for="date">JOURNEY DATE</label><input id="date" type="date" required></div>
+<button type="submit">Search buses →</button>
+</form>
+</section>
+<main id="compare">
+<div class="section-head"><div><h2>Compare your options</h2><p class="sub" id="route">Sample options for Delhi → Jaipur</p></div><span class="sub">Demo results</span></div>
+<div class="filters"><button class="active" data-filter="all">All options</button><button data-filter="cheapest">Cheapest</button><button data-filter="fastest">Fastest</button><button data-filter="rated">Top rated</button></div>
+<div class="results" id="results"></div>
+<p class="note">Prototype notice: Bus details and fares shown here are sample data, not live inventory or guaranteed prices. Booking buttons currently link to partner websites; live availability, tracking and commission require approved integrations or affiliate agreements.</p>
+<section id="why"><h2>Travel choices, made clearer</h2><div class="features">
+<div class="feature"><h3>💸 Compare fares</h3><p class="sub">See sample options side by side and focus on the total price.</p></div>
+<div class="feature"><h3>⏱️ Compare time</h3><p class="sub">Review departure, arrival and estimated journey duration.</p></div>
+<div class="feature"><h3>🚌 Choose your comfort</h3><p class="sub">Check bus type, amenities, ratings and cancellation details.</p></div>
+</div></section>
+<section id="about"><h2>About BusLens</h2><p class="sub">BusLens is an independent bus travel comparison concept. Our goal is to help travellers compare options and choose the journey that suits them best.</p></section>
+</main>
+<footer><strong>BusLens</strong> — COMPARE. CHOOSE. TRAVEL.<br><br>Demo website. Sample data only. Partner booking and live bus data are not yet connected.</footer>
+<script>
+const buses=[
+{name:"Raj Travels",type:"AC Sleeper",depart:"22:00",arrive:"04:30",hours:6.5,price:599,rating:4.5,amenities:"AC · Sleeper · Charging",cancel:"Cancellation terms vary",tag:"Lowest sample fare",url:"https://www.redbus.in"},
+{name:"Shree Maruti Travels",type:"Volvo AC Seater",depart:"21:15",arrive:"03:45",hours:6.5,price:799,rating:4.7,amenities:"AC · Recliner · Water",cancel:"Cancellation terms vary",tag:"Top rated",url:"https://www.abhibus.com"},
+{name:"Gujarat Travels",type:"AC Sleeper",depart:"23:00",arrive:"05:00",hours:6,price:699,rating:4.2,amenities:"AC · Sleeper · USB",cancel:"Cancellation terms vary",tag:"Fastest sample option",url:"https://www.redbus.in"}
+];
+let filter="all";
+function render(){let list=[...buses];if(filter==="cheapest")list.sort((a,b)=>a.price-b.price);if(filter==="fastest")list.sort((a,b)=>a.hours-b.hours);if(filter==="rated")list.sort((a,b)=>b.rating-a.rating);
+document.getElementById("results").innerHTML=list.map(b=>`<article class="bus"><div><span class="tag">${b.tag}</span><h3>${b.name}</h3><div class="meta"><span>🚌 ${b.type}</span><span>⭐ ${b.rating} demo rating</span><span>⏱ ${b.hours} hrs</span></div><p class="sub">${b.depart} departure · ${b.arrive} arrival</p><p class="sub">${b.amenities}</p><p class="sub">${b.cancel}</p></div><div class="price">₹${b.price}<small>sample fare / passenger</small><a class="btn book" href="${b.url}" target="_blank" rel="noopener">Check partner site ↗</a></div></article>`).join("");}
+render();
+document.querySelectorAll(".filters button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");filter=btn.dataset.filter;render()}));
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();document.getElementById("route").textContent=`Sample options for ${document.getElementById("from").value} → ${document.getElementById("to").value} · ${document.getElementById("date").value}`;document.getElementById("compare").scrollIntoView({behavior:"smooth"});});
+document.getElementById("theme").addEventListener("click",()=>{document.body.classList.toggle("dark");document.getElementById("theme").textContent=document.body.classList.contains("dark")?"☀️ Light mode":"🌙 Dark mode"});
+document.getElementById("date").value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+</script>
+</body>
+</html>
