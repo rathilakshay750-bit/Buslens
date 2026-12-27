@@ -5,14 +5,13 @@ import {
 } from "./backend.js";
 
 // ==========================================
-// BUSLENS V6 - SEARCH UI CONTROLLER
+// BUSLENS V6 - DATABASE SEARCH CONTROLLER
+// Compatible with existing BusLens index.html
 // ==========================================
 
 const $ = (selector) => document.querySelector(selector);
 
-const form =
-  $("#searchForm") ||
-  $("form");
+const form = $("#searchForm") || $("form");
 
 const sourceInput =
   $("#fromCity") ||
@@ -32,30 +31,22 @@ const dateInput =
   $("#date") ||
   $('[name="date"]');
 
-let resultsContainer =
+const resultsContainer =
+  $("#busList") ||
   $("#busResults") ||
   $("#bus-results") ||
   $("#searchResults") ||
   $("#results");
 
-let statusContainer =
-  $("#buslens-backend-status");
+const routeText = $("#routeText");
 
-if (!statusContainer) {
+let statusContainer = $("#buslens-backend-status");
+
+if (!statusContainer && form) {
   statusContainer = document.createElement("div");
   statusContainer.id = "buslens-backend-status";
   statusContainer.setAttribute("role", "status");
-
-  if (form) {
-    form.insertAdjacentElement("afterend", statusContainer);
-  }
-}
-
-if (!resultsContainer && form) {
-  resultsContainer = document.createElement("section");
-  resultsContainer.id = "busResults";
-  resultsContainer.style.marginTop = "24px";
-  form.insertAdjacentElement("afterend", resultsContainer);
+  form.insertAdjacentElement("afterend", statusContainer);
 }
 
 function status(message, type = "info") {
@@ -78,10 +69,29 @@ function escapeHTML(value) {
   }[char]));
 }
 
+// PostgreSQL time fields can look like "08:30:00".
+// Avoid parsing them as dates.
 function formatTime(value) {
   if (!value) return "Not provided";
 
-  return new Date(value).toLocaleTimeString("en-IN", {
+  const text = String(value);
+
+  if (/^\d{2}:\d{2}(:\d{2})?$/.test(text)) {
+    const [hours, minutes] = text.split(":").map(Number);
+
+    const period = hours >= 12 ? "PM" : "AM";
+    const displayHour = hours % 12 || 12;
+
+    return `${displayHour}:${String(minutes).padStart(2, "0")} ${period}`;
+  }
+
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return escapeHTML(text);
+  }
+
+  return parsed.toLocaleTimeString("en-IN", {
     hour: "2-digit",
     minute: "2-digit"
   });
@@ -94,7 +104,10 @@ function renderTrips(trips) {
     resultsContainer.innerHTML = `
       <div class="buslens-empty">
         <h3>No database buses found</h3>
-        <p>Try another route or date.</p>
+        <p>
+          There are currently no matching records in the BusLens database.
+          Try another route or date.
+        </p>
       </div>
     `;
     return;
@@ -106,12 +119,12 @@ function renderTrips(trips) {
 
     const fare = trip.fare == null
       ? "Fare unavailable"
-      : `${escapeHTML(trip.currency || "INR")} ${Number(trip.fare).toLocaleString("en-IN")}`;
+      : `₹${Number(trip.fare).toLocaleString("en-IN")}`;
 
     return `
       <article class="buslens-result-card"
         style="border:1px solid #ddd;border-radius:16px;padding:18px;margin:12px 0;background:var(--card-bg,#fff);color:var(--text-color,#222)">
-        
+
         <h3>${escapeHTML(operator)}</h3>
 
         <p>
@@ -130,8 +143,10 @@ function renderTrips(trips) {
 
         <h3>${fare}</h3>
 
-        <small>Source: ${escapeHTML(trip.data_source || "Database")} · Not a confirmed booking</small>
-
+        <small>
+          Source: ${escapeHTML(trip.data_source || "BusLens database")}
+          · Not a confirmed booking
+        </small>
       </article>
     `;
   }).join("");
@@ -139,11 +154,14 @@ function renderTrips(trips) {
 
 // ==========================================
 // SEARCH FORM
+// Capture phase prevents the existing demo
+// submit handler from competing with V6.
 // ==========================================
 
 if (form) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    event.stopImmediatePropagation();
 
     const source = sourceInput?.value?.trim();
     const destination = destinationInput?.value?.trim();
@@ -154,10 +172,16 @@ if (form) {
       return;
     }
 
-    status("Searching BusLens database...");
+    if (routeText) {
+      routeText.textContent = `${source} → ${destination}`;
+    }
+
+    status("Searching BusLens database...", "info");
 
     if (resultsContainer) {
-      resultsContainer.innerHTML = "";
+      resultsContainer.innerHTML = `
+        <p>Searching for matching database records...</p>
+      `;
     }
 
     try {
@@ -170,29 +194,33 @@ if (form) {
       renderTrips(trips);
 
       status(
-        `${trips.length} database result(s). These are not live provider listings unless an authorized live feed is connected.`,
+        `${trips.length} database result(s). These are database records, not confirmed live provider inventory.`,
         "success"
       );
     } catch (error) {
+      console.error("BusLens database search error:", error);
+
       status(
-        `Search failed: ${error.message}`,
+        "Database search failed. Check your Supabase configuration and database policies.",
         "error"
       );
 
       if (resultsContainer) {
         resultsContainer.innerHTML = `
-          <p>Database search is currently unavailable.</p>
-          <p>Please check the Supabase configuration and database policies.</p>
+          <div class="buslens-empty">
+            <h3>Search temporarily unavailable</h3>
+            <p>BusLens could not retrieve database results.</p>
+          </div>
         `;
       }
     }
-  });
+  }, true);
 } else {
-  status("Search form not detected. Frontend needs matching form fields.", "error");
+  status("BusLens search form was not found.", "error");
 }
 
 // ==========================================
-// BACKEND HEALTH CHECK
+// BACKEND CONNECTION CHECK
 // ==========================================
 
 (async () => {
@@ -204,6 +232,9 @@ if (form) {
       result.connected ? "success" : "error"
     );
   } catch (error) {
-    status(error.message, "error");
+    status(
+      "Unable to connect to the BusLens database.",
+      "error"
+    );
   }
 })();
