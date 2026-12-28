@@ -426,7 +426,7 @@ async function blDashRender(section, user) {
       profile?.full_name || "Not added yet";
     } catch (error) {
     document.getElementById("blDashName").textContent =
-      "Profile unavailable";
+      "Profile error: " + error.message;
     console.error("Profile loading error:", error.message);
   }
 
