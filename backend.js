@@ -59,10 +59,11 @@ export async function signOut() {
 }
 
 export async function getCurrentUser() {
-  const { data, error } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getSession();
 
   if (error) throw error;
-  return data.user;
+
+  return data.session?.user ?? null;
 }
 
 // ==========================================
