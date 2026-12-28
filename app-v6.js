@@ -3,7 +3,7 @@ import {
   testBackendConnection,
   saveJourney,
   getCurrentUser
-} from "./backend.js";
+} from "./backend.js?v=10";
 
 // ==========================================
 // BUSLENS V6 - SEARCH CONTROLLER
