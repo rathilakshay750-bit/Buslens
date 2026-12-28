@@ -368,7 +368,7 @@ const blDashSections = [
   ["referrals", "🎁 Referrals"]
 ];
 
-function blDashRender(section, user) {
+async function blDashRender(section, user) {
   const content = document.getElementById("blDashContent");
 
   document.querySelectorAll("#blDashDesktopNav button, #blDashMobileNav button")
