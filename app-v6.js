@@ -669,7 +669,39 @@ function renderBuses(buses) {
       </article>
     `;
   }).join("");
-}
+resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
+  button.addEventListener("click", async () => {
+    const routeId = button.dataset.routeId;
+
+    if (!routeId) {
+      alert("Route ID is missing.");
+      return;
+    }
+
+    const user = await getCurrentUser();
+
+    if (!user) {
+      alert("Please sign in to save a journey.");
+      return;
+    }
+
+    try {
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      await saveJourney(routeId);
+
+      button.textContent = "Saved ✓";
+      alert("Journey saved successfully!");
+    } catch (error) {
+      console.error(error);
+      button.textContent = "Save Journey";
+      alert("Could not save journey. Please try again.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+});}
 
 // ==========================================
 // BUS SEARCH
