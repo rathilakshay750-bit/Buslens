@@ -254,7 +254,6 @@ export async function searchBuses(source, destination, date, includeDemo = false
     .gte("departure_time", start)
     .lt("departure_time", end)
     .gt("available_seats", 0)
-    .eq("is_active", true)
     .order("departure_time", {
       ascending: true
     });
