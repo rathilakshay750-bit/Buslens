@@ -12,6 +12,7 @@ style.textContent = `
   padding: 18px;
   background: #f5f7fb;
   border-radius: 12px;
+  color: #172033;
 }
 #blProfileEdit input,
 #blProfileEdit select {
@@ -36,15 +37,42 @@ style.textContent = `
   background: #2563eb;
   color: white;
 }
-#blEditMessage {
+#blEditMessage,
+#blDisplayMessage {
   font-size: 13px;
   margin-top: 10px;
+}
+#blPersonalDisplay {
+  margin: 14px 0;
+  padding: 14px;
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+}
+.blDetailRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+.blDetailRow:last-child {
+  border-bottom: 0;
+}
+.blDetailLabel {
+  color: #64748b;
+}
+.blDetailValue {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 `;
 
 document.head.appendChild(style);
 
-function addProfileEditor() {
+async function addProfileEditor() {
   const content = document.getElementById("blDashContent");
   const nameDisplay = document.getElementById("blDashName");
 
@@ -56,6 +84,31 @@ function addProfileEditor() {
 
   editor.innerHTML = `
     <h3>Personal Details</h3>
+
+    <div id="blPersonalDisplay">
+      <p id="blDisplayMessage">Loading your details...</p>
+
+      <div class="blDetailRow">
+        <span class="blDetailLabel">Full Name</span>
+        <span class="blDetailValue" id="blViewName">—</span>
+      </div>
+      <div class="blDetailRow">
+        <span class="blDetailLabel">City</span>
+        <span class="blDetailValue" id="blViewCity">—</span>
+      </div>
+      <div class="blDetailRow">
+        <span class="blDetailLabel">State</span>
+        <span class="blDetailValue" id="blViewState">—</span>
+      </div>
+      <div class="blDetailRow">
+        <span class="blDetailLabel">Mobile Number</span>
+        <span class="blDetailValue" id="blViewMobile">—</span>
+      </div>
+      <div class="blDetailRow">
+        <span class="blDetailLabel">Gender</span>
+        <span class="blDetailValue" id="blViewGender">—</span>
+      </div>
+    </div>
 
     <button type="button" id="blEditOpen">
       Edit Personal Details
@@ -112,40 +165,59 @@ function addProfileEditor() {
     gender: document.getElementById("blEditGender")
   };
 
+  async function loadDetails() {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      throw new Error("Please sign in again.");
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("full_name, city, state, mobile_number, gender")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("Profile record not found.");
+
+    document.getElementById("blViewName").textContent =
+      data.full_name || "—";
+    document.getElementById("blViewCity").textContent =
+      data.city || "—";
+    document.getElementById("blViewState").textContent =
+      data.state || "—";
+    document.getElementById("blViewMobile").textContent =
+      data.mobile_number || "—";
+    document.getElementById("blViewGender").textContent =
+      data.gender || "—";
+
+    fields.full_name.value = data.full_name || "";
+    fields.city.value = data.city || "";
+    fields.state.value = data.state || "";
+    fields.mobile_number.value = data.mobile_number || "";
+    fields.gender.value = data.gender || "";
+
+    document.getElementById("blDisplayMessage").textContent = "";
+    return data;
+  }
+
+  try {
+    await loadDetails();
+  } catch (error) {
+    document.getElementById("blDisplayMessage").textContent =
+      error.message || "Could not load details.";
+  }
+
   document.getElementById("blEditOpen").onclick = async () => {
     form.hidden = false;
     message.textContent = "Loading details...";
 
     try {
-      const user = await getCurrentUser();
-
-      if (!user) {
-        throw new Error("Please sign in again.");
-      }
-
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("full_name, city, state, mobile_number, gender")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (!data) {
-        throw new Error("Profile record not found.");
-      }
-
-      fields.full_name.value = data.full_name || "";
-      fields.city.value = data.city || "";
-      fields.state.value = data.state || "";
-      fields.mobile_number.value = data.mobile_number || "";
-      fields.gender.value = data.gender || "";
-
+      await loadDetails();
       message.textContent = "";
-
     } catch (error) {
-      message.textContent =
-        error.message || "Could not load your details.";
+      message.textContent = error.message;
     }
   };
 
@@ -189,15 +261,19 @@ function addProfileEditor() {
       if (error) throw error;
 
       if (!data || data.length === 0) {
-        throw new Error("No profile was updated. Please check your profile permissions.");
+        throw new Error("No profile was updated.");
       }
 
-      await supabase.auth.updateUser({
+      const { error: authError } = await supabase.auth.updateUser({
         data: { full_name: updates.full_name }
       });
 
+      if (authError) throw authError;
+
       document.getElementById("blDashName").textContent =
         updates.full_name;
+
+      await loadDetails();
 
       message.textContent = "Personal details saved successfully!";
 
@@ -225,4 +301,4 @@ observer.observe(document.body, {
 
 addProfileEditor();
 
-console.log("BusLens Personal Details V3 loaded.");
+console.log("BusLens Personal Details V4 loaded.");
