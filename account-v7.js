@@ -224,9 +224,7 @@ async function updateAccountButton() {
 function addAccountButton() {
   if (document.getElementById("blAccountButton")) return;
 
-  const header =
-    document.querySelector("header nav") ||
-    document.querySelector("header");
+  const header = document.querySelector(".topbar .nav");
 
   if (!header) {
     console.error("BusLens header not found.");
