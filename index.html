@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,771 +8,351 @@
 <title>BusLens — Your Journey, Reimagined</title>
 
 <style>
-:root {
-  --bg:#f4f7fc;
-  --surface:#ffffff;
-  --surface2:#eef3fa;
-  --text:#17233b;
-  --muted:#66748b;
-  --line:#dfe7f1;
-  --navy:#101b35;
-  --green:#13b981;
-  --blue:#5b8cff;
-  --shadow:0 16px 45px rgba(23,43,77,.09);
+:root{
+  color-scheme:light;
+  --bg:#f3f6fb;--surface:#fff;--surface2:#f0f4fa;--text:#17243d;--muted:#687790;
+  --line:#e0e7f1;--navy:#101b35;--green:#35e0ad;--blue:#6b91ff;
+  --shadow:0 18px 55px rgba(20,42,78,.10);--hero1:#101b35;--hero2:#183c54;
+  --accent:#22c997;--accent2:#5b8cff;--festival-glow:rgba(61,222,173,.22);
 }
-
-body.dark {
-  --bg:#0b1220;
-  --surface:#121e31;
-  --surface2:#1a2940;
-  --text:#edf3ff;
-  --muted:#9babc3;
-  --line:#2a3951;
-  --shadow:0 18px 48px rgba(0,0,0,.25);
+body.dark{
+  color-scheme:dark;--bg:#091321;--surface:#111f33;--surface2:#192a42;--text:#edf4ff;
+  --muted:#a2b1c8;--line:#2a3b55;--shadow:0 20px 55px rgba(0,0,0,.28);
 }
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,Arial,sans-serif;
-  line-height:1.5;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.55;overflow-x:hidden;transition:background .35s,color .35s}
+button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #69a2ff;outline-offset:3px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(12,25,48,.92);backdrop-filter:blur(18px);border-bottom:1px solid #ffffff18;color:#fff}
+.nav{max-width:1220px;margin:auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font-size:25px;font-weight:950;letter-spacing:-1.1px;display:inline-flex;align-items:center;gap:8px}
+.brand span{color:#45e1b0}
+.brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#42e4b2,#4f8eff);color:#08233a;font-size:20px;box-shadow:0 7px 20px #25d4a34d}
+.navlinks{display:flex;gap:25px;font-size:13px;font-weight:700;color:#d5e1f2}
+.navlinks a{transition:color .2s}.navlinks a:hover{color:#52e7b9}
+.nav-actions{display:flex;gap:9px;align-items:center}
+.iconbtn{background:#ffffff12;color:white;border:1px solid #ffffff30;padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800}
+.iconbtn:hover{background:#ffffff22}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 78% 22%,#3c6595 0,transparent 36%),radial-gradient(ellipse at 8% 90%,#087a70 0,transparent 35%),linear-gradient(125deg,var(--hero1),#182d50 57%,var(--hero2));color:white;padding:76px 22px 104px}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.hero:before{width:360px;height:360px;right:-100px;top:-180px;border:1px solid #ffffff20;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+.hero:after{width:220px;height:220px;left:42%;bottom:-170px;background:var(--festival-glow);filter:blur(20px)}
+.hero-inner{max-width:1220px;margin:auto;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:38px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#ffffff16;border:1px solid #ffffff25;color:#bff8e4;padding:8px 14px;border-radius:30px;font-size:11px;font-weight:900;letter-spacing:1.1px}
+.hero h1{font-size:clamp(42px,6vw,76px);line-height:1.01;letter-spacing:-3px;margin:23px 0 18px;font-weight:950}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#50e7b6,#9cebd9 55%,#9bb8ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-copy{color:#c6d6eb;font-size:16px;max-width:570px;line-height:1.8}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.cta-primary,.cta-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;padding:13px 19px;font-weight:900;font-size:13px;transition:transform .2s,box-shadow .2s}
+.cta-primary{background:linear-gradient(135deg,#4be3b4,#1bbf91);color:#062d25;box-shadow:0 10px 28px #17c99840}
+.cta-secondary{border:1px solid #ffffff42;background:#ffffff10;color:white}
+.cta-primary:hover,.cta-secondary:hover{transform:translateY(-3px)}
+.stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:34px}
+.stats strong{display:block;font-size:17px}.stats small{font-size:11px;color:#a9bdd8}
+.hero-visual{position:relative;min-height:330px;display:grid;place-items:center}
+.visual-orbit{width:min(390px,90%);aspect-ratio:1;border-radius:50%;border:1px solid #ffffff20;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#ffffff12 0,transparent 66%)}
+.visual-orbit:before,.visual-orbit:after{content:"";position:absolute;inset:9%;border:1px dashed #ffffff28;border-radius:50%;animation:orbit 35s linear infinite}
+.visual-orbit:after{inset:20%;animation-direction:reverse;animation-duration:28s}
+.bus-illustration{font-size:clamp(100px,15vw,160px);filter:drop-shadow(0 25px 24px #0007);animation:busFloat 4.5s ease-in-out infinite;z-index:1}
+.float-chip{position:absolute;background:#ffffffed;color:#14243c;padding:10px 13px;border-radius:13px;box-shadow:0 12px 30px #0003;font-size:11px;font-weight:900;z-index:2}
+.float-chip small{display:block;color:#687790;font-size:9px;font-weight:700}
+.chip-one{top:16%;left:-1%}.chip-two{right:-2%;bottom:18%}
+.search-wrap{max-width:1220px;margin:-48px auto 0;padding:0 22px;position:relative;z-index:5}
+.searchbox{background:var(--surface);border:1px solid var(--line);border-radius:23px;padding:24px;box-shadow:var(--shadow)}
+.search-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
+.search-heading h3{margin:0;font-size:20px;letter-spacing:-.5px}
+.search-heading span{font-size:11px;color:var(--muted);font-weight:700}
+.searchgrid{display:grid;grid-template-columns:1fr 1fr 1fr .85fr auto;gap:11px;align-items:end}
+.field{background:var(--surface2);border:1px solid var(--line);padding:10px 13px;border-radius:13px;min-width:0;transition:border .2s,transform .2s}
+.field:focus-within{border-color:#5b8cff;transform:translateY(-2px)}
+.field label{display:block;font-size:9px;font-weight:950;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;border:0;outline:0;background:transparent;color:var(--text);min-width:0;font-weight:750;font-size:13px}
+.field input::placeholder{color:var(--muted)}
+.primary{background:linear-gradient(135deg,#22d4a0,#0fa878);color:#062d21;font-weight:950;padding:14px 18px;border:0;border-radius:13px;box-shadow:0 8px 22px #10b98130;transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 25px #10b98145}
+.container{max-width:1220px;margin:58px auto;padding:0 22px}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sectionhead h2{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-1px;line-height:1.15}
+.sectionhead p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.pill{background:#e1f8ef;color:#08774f;padding:7px 12px;border-radius:30px;font-size:10px;font-weight:950;letter-spacing:.4px}
+.dark .pill{background:#153d32;color:#67e8b5}
+.trustnote{background:#fff7df;color:#75581b;border:1px solid #f1dfaa;border-radius:13px;padding:13px 15px;font-size:12px;margin-bottom:18px}
+.dark .trustnote{background:#342b19;color:#f1d68d;border-color:#5d4c29}
+#busResults{min-height:100px}
+.bl-bus-card{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:var(--shadow);animation:riseIn .45s ease both}
+.bl-bus-card h3{margin-top:0}.bl-bus-price{font-size:25px;font-weight:950;color:#1555db}.dark .bl-bus-price{color:#75a5ff}
+.bl-empty{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:34px;text-align:center;box-shadow:0 8px 30px #20385808}
+.bl-empty h3{margin:8px 0}.bl-empty p{color:var(--muted);font-size:13px}
+.bl-search-loading{text-align:center;padding:30px;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:23px;box-shadow:0 8px 28px #20385808;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tile:hover,.feature:hover{transform:translateY(-5px);border-color:#8caeff;box-shadow:var(--shadow)}
+.tile .emoji{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--surface2);font-size:25px}
+.tile h3{margin:13px 0 6px;font-size:16px}.tile p{color:var(--muted);font-size:13px;margin:0;line-height:1.7}
+.destinations{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.destination{position:relative;overflow:hidden;border-radius:19px;padding:24px 18px;min-height:155px;display:flex;flex-direction:column;justify-content:end;gap:3px;color:white;background:linear-gradient(145deg,#83a9d5,#1b385a);border:1px solid #ffffff22;text-align:left;isolation:isolate;transition:transform .25s,filter .25s}
+.destination:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#07162cbb,transparent 75%)}
+.destination:after{content:"✦";position:absolute;right:18px;top:12px;font-size:27px;color:#ffffff8c;transition:transform .35s}
+.destination:hover{transform:translateY(-5px);filter:saturate(1.15)}.destination:hover:after{transform:rotate(45deg) scale(1.3)}
+.destination:nth-child(2){background:linear-gradient(135deg,#d59a70,#63394d)}
+.destination:nth-child(3){background:linear-gradient(135deg,#73b99a,#164c54)}
+.destination:nth-child(4){background:linear-gradient(135deg,#aa9bd8,#38335d)}
+.destination strong{font-size:21px}.destination span{font-size:11px;color:#e2ebf7}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;font-size:23px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.feature strong{display:block;margin:8px 0 5px;font-size:13px}.feature p{color:var(--muted);font-size:11px;margin:0}
+.callout{position:relative;overflow:hidden;background:linear-gradient(120deg,#142544,#1b5260);color:white;border-radius:22px;padding:30px}
+.callout:after{content:"🚌";position:absolute;right:30px;bottom:-20px;font-size:100px;opacity:.16;transform:rotate(-8deg)}
+.callout h2{margin:0 0 8px}.callout p{max-width:720px;color:#c7d9e9;font-size:13px}
+footer{background:#0b172c;color:white;padding:38px 22px;margin-top:65px}
+.footer-inner{max-width:1220px;margin:auto}.footer-inner p{color:#9fb0cb;font-size:12px}
+.footer-bottom{border-top:1px solid #ffffff1c;margin-top:22px;padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.season-banner{display:none;position:relative;overflow:hidden;margin:0;background:linear-gradient(100deg,#14324a,#205c60);color:#fff;text-align:center;padding:10px 16px;font-size:12px;font-weight:800;letter-spacing:.2px}
+.season-banner.show{display:block}
+.season-banner span{position:relative;z-index:1}
+.ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.particle{position:absolute;top:-30px;left:var(--x);font-size:var(--size);opacity:var(--opacity);animation:fall var(--duration) linear var(--delay) infinite}
+body[data-season="winter"] .season-banner{background:linear-gradient(100deg,#183b62,#477a9c)}
+body[data-season="summer"] .season-banner{background:linear-gradient(100deg,#9a5428,#d18a42)}
+body[data-season="monsoon"] .season-banner{background:linear-gradient(100deg,#174d55,#277b78)}
+body[data-season="spring"] .season-banner{background:linear-gradient(100deg,#5b3d79,#b05d8c)}
+body[data-season="autumn"] .season-banner{background:linear-gradient(100deg,#704126,#b36c37)}
+body[data-event="diwali"] .hero{background:radial-gradient(ellipse at 80% 20%,#a65b20 0,transparent 38%),linear-gradient(125deg,#25162d,#4a2937 58%,#633d26)}
+body[data-event="holi"] .hero{background:radial-gradient(ellipse at 75% 20%,#a54f9e 0,transparent 35%),radial-gradient(ellipse at 15% 90%,#cf7844 0,transparent 35%),linear-gradient(125deg,#2a1b4c,#49336c 60%,#245a64)}
+body[data-event="independence"] .hero{background:linear-gradient(125deg,#17304c,#245b59 55%,#a75e32)}
+body[data-event="republic"] .hero{background:linear-gradient(125deg,#18375b,#27665b 55%,#b36a35)}
+body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#6b62a5 0,transparent 38%),linear-gradient(125deg,#111b3b,#273b69 60%,#15565c)}
+@keyframes busFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(1deg)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fall{to{transform:translate3d(35px,110vh,0) rotate(240deg);opacity:.1}}
+@media(max-width:950px){
+ .hero-inner{grid-template-columns:1fr .75fr}.searchgrid{grid-template-columns:1fr 1fr 1fr}.searchgrid button{min-height:48px}
+ .grid3{grid-template-columns:1fr 1fr}.features{grid-template-columns:repeat(3,1fr)}.navlinks{gap:14px}
 }
-
-button,input,select {font:inherit}
-button {cursor:pointer}
-a {text-decoration:none;color:inherit}
-
-.topbar {
-  background:var(--navy);
-  color:white;
-  position:sticky;
-  top:0;
-  z-index:20;
+@media(max-width:680px){
+ .nav{padding:11px 14px}.brand{font-size:22px}.navlinks{display:none}.hero{padding:48px 17px 82px}
+ .hero-inner{grid-template-columns:1fr;gap:10px}.hero h1{font-size:clamp(43px,12vw,59px);letter-spacing:-2px;margin:19px 0 14px}
+ .hero-copy{font-size:14px}.hero-visual{min-height:205px}.visual-orbit{width:220px}.bus-illustration{font-size:94px}
+ .chip-one{left:-8%}.chip-two{right:-8%}.search-wrap{padding:0 12px}.searchbox{padding:16px;border-radius:19px}
+ .search-heading{align-items:flex-start;flex-direction:column;gap:3px}.searchgrid{grid-template-columns:1fr 1fr}.searchgrid button{grid-column:1/-1;width:100%}
+ .container{padding:0 14px;margin:40px auto}.sectionhead{align-items:flex-start}.grid3{grid-template-columns:1fr}
+ .features{grid-template-columns:1fr 1fr}.destinations{grid-template-columns:1fr 1fr}.destination{min-height:130px}
+ .callout{padding:24px}.callout:after{right:8px;font-size:70px;opacity:.1}
 }
-
-.nav {
-  max-width:1200px;
-  margin:auto;
-  padding:15px 22px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-}
-
-.brand {
-  font-size:24px;
-  font-weight:900;
-}
-
-.brand span {color:#42dfaa}
-
-.navlinks {
-  display:flex;
-  gap:22px;
-  font-size:13px;
-}
-
-.navlinks a:hover {color:#42dfaa}
-
-.iconbtn {
-  background:#ffffff15;
-  color:white;
-  border:1px solid #ffffff30;
-  padding:10px 14px;
-  border-radius:12px;
-}
-
-.hero {
-  background:
-    radial-gradient(ellipse at 80% 20%,#354c83,transparent 40%),
-    linear-gradient(125deg,#101b35,#192c50 65%,#163c4c);
-  color:white;
-  padding:65px 22px 90px;
-}
-
-.hero-inner {
-  max-width:1200px;
-  margin:auto;
-  display:grid;
-  grid-template-columns:1.1fr .9fr;
-  align-items:center;
-  gap:35px;
-}
-
-.eyebrow {
-  background:#ffffff18;
-  color:#b9f6de;
-  padding:8px 14px;
-  border-radius:30px;
-  font-size:12px;
-  font-weight:800;
-}
-
-.hero h1 {
-  font-size:clamp(40px,6vw,68px);
-  line-height:1.05;
-  letter-spacing:-2px;
-  margin:22px 0;
-}
-
-.hero h1 em {
-  color:#48e0ad;
-  font-style:normal;
-}
-
-.hero p {
-  color:#c6d4e9;
-  font-size:16px;
-  max-width:560px;
-}
-
-.hero-art {
-  text-align:center;
-  font-size:125px;
-  filter:drop-shadow(0 20px 20px #0005);
-}
-
-.stats {
-  display:flex;
-  gap:28px;
-  flex-wrap:wrap;
-  margin-top:28px;
-}
-
-.stats strong {
-  display:block;
-  font-size:18px;
-}
-
-.stats small {color:#a9bdd8}
-
-.search-wrap {
-  max-width:1200px;
-  margin:-45px auto 0;
-  padding:0 20px;
-  position:relative;
-}
-
-.searchbox {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:22px;
-  padding:22px;
-  box-shadow:var(--shadow);
-}
-
-.searchgrid {
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr 1fr auto;
-  gap:12px;
-  align-items:end;
-}
-
-.field {
-  background:var(--surface2);
-  border:1px solid var(--line);
-  padding:11px 13px;
-  border-radius:13px;
-  min-width:0;
-}
-
-.field label {
-  display:block;
-  font-size:10px;
-  font-weight:900;
-  color:var(--muted);
-  margin-bottom:5px;
-}
-
-.field input,.field select {
-  width:100%;
-  border:0;
-  outline:0;
-  background:transparent;
-  color:var(--text);
-  min-width:0;
-  font-weight:700;
-}
-
-.primary {
-  background:linear-gradient(135deg,#13b981,#0d9668);
-  color:#062d21;
-  font-weight:900;
-  padding:14px 19px;
-  border:0;
-  border-radius:13px;
-}
-
-.primary:hover {filter:brightness(1.06)}
-
-.container {
-  max-width:1200px;
-  margin:45px auto;
-  padding:0 22px;
-}
-
-.sectionhead {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
-}
-
-.sectionhead h2 {
-  margin:0;
-  font-size:29px;
-  letter-spacing:-.7px;
-}
-
-.sectionhead p {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.pill {
-  background:#e1f8ef;
-  color:#08774f;
-  padding:7px 12px;
-  border-radius:30px;
-  font-size:11px;
-  font-weight:900;
-}
-
-.dark .pill {
-  background:#153d32;
-  color:#67e8b5;
-}
-
-.trustnote {
-  background:#fff7df;
-  color:#75581b;
-  border:1px solid #f1dfaa;
-  border-radius:13px;
-  padding:13px;
-  font-size:12px;
-  margin-bottom:18px;
-}
-
-.dark .trustnote {
-  background:#342b19;
-  color:#f1d68d;
-  border-color:#5d4c29;
-}
-
-#busResults {
-  min-height:100px;
-}
-
-.bl-bus-card {
-  background:var(--surface);
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:20px;
-  margin:14px 0;
-  box-shadow:var(--shadow);
-}
-
-.bl-bus-card h3 {margin-top:0}
-
-.bl-bus-price {
-  font-size:25px;
-  font-weight:900;
-  color:#1555db;
-}
-
-.dark .bl-bus-price {color:#75a5ff}
-
-.bl-empty {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:30px;
-  text-align:center;
-}
-
-.bl-search-loading {
-  text-align:center;
-  padding:30px;
-  color:var(--muted);
-}
-
-.grid3 {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:16px;
-}
-
-.tile {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:22px;
-}
-
-.tile .emoji {font-size:28px}
-
-.tile h3 {margin:10px 0 6px}
-
-.tile p {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.destinations {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:14px;
-}
-
-.destination {
-  border-radius:17px;
-  padding:25px 17px;
-  min-height:125px;
-  display:flex;
-  flex-direction:column;
-  justify-content:end;
-  color:white;
-  background:linear-gradient(135deg,#6389b5,#1b385a);
-  border:0;
-  text-align:left;
-}
-
-.destination:nth-child(2) {
-  background:linear-gradient(135deg,#c67e5b,#5a3449);
-}
-
-.destination:nth-child(3) {
-  background:linear-gradient(135deg,#67a98c,#164c54);
-}
-
-.destination:nth-child(4) {
-  background:linear-gradient(135deg,#a18bd0,#38335d);
-}
-
-.destination strong {font-size:20px}
-
-.features {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:13px;
-}
-
-.feature {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:15px;
-  padding:17px;
-}
-
-.feature strong {
-  display:block;
-  margin:8px 0;
-}
-
-.feature p {
-  color:var(--muted);
-  font-size:12px;
-  margin:0;
-}
-
-footer {
-  background:var(--navy);
-  color:white;
-  padding:35px 22px;
-  margin-top:55px;
-}
-
-.footer-inner {
-  max-width:1200px;
-  margin:auto;
-}
-
-.footer-inner p {
-  color:#9fb0cb;
-  font-size:12px;
-}
-
-@media(max-width:900px) {
-  .hero-inner {grid-template-columns:1fr}
-  .hero-art {font-size:90px}
-  .searchgrid {grid-template-columns:1fr 1fr}
-  .grid3 {grid-template-columns:1fr 1fr}
-  .features {grid-template-columns:1fr 1fr}
-  .destinations {grid-template-columns:1fr 1fr}
-  .navlinks {display:none}
-}
-
-@media(max-width:560px) {
-  .hero {padding:42px 17px 70px}
-  .hero h1 {font-size:43px}
-  .hero-art {font-size:75px}
-  .search-wrap {padding:0 12px}
-  .searchbox {padding:14px}
-  .searchgrid {grid-template-columns:1fr}
-  .searchgrid button {width:100%}
-  .container {padding:0 14px;margin:32px auto}
-  .sectionhead h2 {font-size:24px}
-  .grid3 {grid-template-columns:1fr}
-  .features {grid-template-columns:1fr 1fr}
-  .nav {padding:12px 14px}
+@media(max-width:390px){.searchgrid{grid-template-columns:1fr}.searchgrid button{grid-column:auto}.features{grid-template-columns:1fr 1fr}.stats{gap:18px}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .ambient{display:none!important}
 }
 </style>
 </head>
-
 <body>
+<div class="season-banner" id="seasonBanner" aria-live="polite"><span id="seasonMessage"></span></div>
 
 <header class="topbar">
-  <div class="nav">
-    <a class="brand" href="#">🚌 Bus<span>Lens</span></a>
-
-    <nav class="navlinks">
-      <a href="#compare">Compare buses</a>
-      <a href="#features">Features</a>
-      <a href="#destinations">Explore</a>
-    </nav>
-
-    <button class="iconbtn" id="themeBtn">☀️ / 🌙</button>
-  </div>
+ <div class="nav">
+  <a class="brand" href="#" aria-label="BusLens home"><span class="brand-mark">🚌</span>Bus<span>Lens</span></a>
+  <nav class="navlinks" aria-label="Main navigation">
+   <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
+  </nav>
+  <div class="nav-actions"><button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">☀️ / 🌙</button></div>
+ </div>
 </header>
 
 <section class="hero">
-  <div class="hero-inner">
-
-    <div>
-      <span class="eyebrow">✦ THE SMARTER WAY TO TRAVEL</span>
-
-      <h1>
-        Your journey.<br>
-        <em>Your choice.</em><br>
-        One BusLens.
-      </h1>
-
-      <p>
-        Compare bus operators, discover better fares
-        and choose the journey that suits you.
-        Your complete bus travel companion.
-      </p>
-
-      <div class="stats">
-        <div>
-          <strong>One search</strong>
-          <small>Multiple options</small>
-        </div>
-
-        <div>
-          <strong>Smart filters</strong>
-          <small>Price and comfort</small>
-        </div>
-
-        <div>
-          <strong>Easy planning</strong>
-          <small>Travel your way</small>
-        </div>
-      </div>
-    </div>
-
-    <div class="hero-art">🚌</div>
-
+ <div class="ambient" id="ambient" aria-hidden="true"></div>
+ <div class="hero-inner">
+  <div>
+   <span class="eyebrow">✦ THE SMARTER WAY TO TRAVEL</span>
+   <h1>Your journey.<br><em>Your choice.</em><br>One BusLens.</h1>
+   <p class="hero-copy">Compare bus operators, discover better fares and choose the journey that suits you. Your complete bus travel companion.</p>
+   <div class="hero-cta"><a class="cta-primary" href="#compare">Explore journeys <span>→</span></a><a class="cta-secondary" href="#destinations">Discover routes</a></div>
+   <div class="stats">
+    <div><strong>One search</strong><small>Multiple options</small></div>
+    <div><strong>Smart filters</strong><small>Price and comfort</small></div>
+    <div><strong>Easy planning</strong><small>Travel your way</small></div>
+   </div>
   </div>
+  <div class="hero-visual" aria-label="Bus travel illustration">
+   <div class="visual-orbit"><div class="bus-illustration">🚌</div></div>
+   <div class="float-chip chip-one">✦ Plan smarter<small>Your trip, your way</small></div>
+   <div class="float-chip chip-two">🧭 Explore India<small>Find your next route</small></div>
+  </div>
+ </div>
 </section>
 
 <div class="search-wrap">
-  <div class="searchbox">
-
-    <h3>Where are you heading?</h3>
-
-    <form id="searchForm" class="searchgrid">
-
-      <div class="field">
-        <label>FROM</label>
-        <input
-          id="from"
-          placeholder="Departure city"
-          value="Delhi"
-          required
-        >
-      </div>
-
-      <div class="field">
-        <label>TO</label>
-        <input
-          id="to"
-          placeholder="Destination city"
-          value="Jaipur"
-          required
-        >
-      </div>
-
-      <div class="field">
-        <label>TRAVEL DATE</label>
-        <input id="date" type="date" required>
-      </div>
-
-      <div class="field">
-        <label>TRAVELLERS</label>
-        <select id="travellers">
-          <option value="1">1 passenger</option>
-          <option value="2">2 passengers</option>
-          <option value="3">3 passengers</option>
-          <option value="4">4 passengers</option>
-          <option value="5">5+ passengers</option>
-        </select>
-      </div>
-
-      <button class="primary" type="submit">
-        Find my bus →
-      </button>
-
-    </form>
-
-  </div>
+ <div class="searchbox">
+  <div class="search-heading"><h3>Where are you heading?</h3><span>Start with a route and travel date</span></div>
+  <form id="searchForm" class="searchgrid">
+   <div class="field"><label for="from">FROM</label><input id="from" placeholder="Departure city" value="Delhi" required></div>
+   <div class="field"><label for="to">TO</label><input id="to" placeholder="Destination city" value="Jaipur" required></div>
+   <div class="field"><label for="date">TRAVEL DATE</label><input id="date" type="date" required></div>
+   <div class="field"><label for="travellers">TRAVELLERS</label><select id="travellers"><option value="1">1 passenger</option><option value="2">2 passengers</option><option value="3">3 passengers</option><option value="4">4 passengers</option><option value="5">5+ passengers</option></select></div>
+   <button class="primary" type="submit">Find my bus&nbsp; →</button>
+  </form>
+ </div>
 </div>
 
 <main>
-
 <section class="container" id="compare">
-
-  <div class="sectionhead">
-    <div>
-      <h2>Compare & discover</h2>
-      <p id="routeText">
-        Search buses from your preferred city.
-      </p>
-    </div>
-
-    <span class="pill">Smart comparison</span>
-  </div>
-
-  <div class="trustnote">
-    <strong>BusLens transparency:</strong>
-    Search results are retrieved from our database.
-    Only actual verified operator and inventory integrations
-    can establish confirmed bookable services.
-    Demo listings are excluded from search.
-  </div>
-
-  <!-- Filters are inserted here by app-v6.js -->
-
-  <div id="busResults">
-    <div class="bl-empty">
-      <h3>Ready for your next journey?</h3>
-      <p>Enter your source, destination and travel date above.</p>
-    </div>
-  </div>
-
+ <div class="sectionhead"><div><h2>Compare & discover</h2><p id="routeText">Search buses from your preferred city.</p></div><span class="pill">SMART COMPARISON</span></div>
+ <div class="trustnote"><strong>BusLens transparency:</strong> Search results are retrieved from our database. Only actual verified operator and inventory integrations can establish confirmed bookable services. Demo listings are excluded from real search.</div>
+ <div id="busResults"><div class="bl-empty"><div style="font-size:35px">🧭</div><h3>Ready for your next journey?</h3><p>Enter your source, destination and travel date above.</p></div></div>
 </section>
 
 <section class="container">
-
-  <div class="sectionhead">
-    <div>
-      <h2>Make the trip yours</h2>
-      <p>Travel tools designed around your journey.</p>
-    </div>
-  </div>
-
-  <div class="grid3">
-
-    <div class="tile">
-      <div class="emoji">🧠</div>
-      <h3>Smart trip match</h3>
-      <p>Find journeys based on fare, duration and comfort.</p>
-    </div>
-
-    <div class="tile">
-      <div class="emoji">🔔</div>
-      <h3>Fare alerts</h3>
-      <p>Future fare notifications through authorized data sources.</p>
-    </div>
-
-    <div class="tile">
-      <div class="emoji">🧳</div>
-      <h3>Journey companion</h3>
-      <p>Keep travel plans and booking details together.</p>
-    </div>
-
-    <div class="tile">
-      <div class="emoji">🪑</div>
-      <h3>Seat & comfort</h3>
-      <p>Compare bus layouts and available amenities.</p>
-    </div>
-
-    <div class="tile">
-      <div class="emoji">🛡️</div>
-      <h3>Verified operators</h3>
-      <p>Operator verification is a planned feature.</p>
-    </div>
-
-    <div class="tile">
-      <div class="emoji">🌱</div>
-      <h3>Travel impact</h3>
-      <p>Explore smarter and more sustainable travel choices.</p>
-    </div>
-
-  </div>
-
+ <div class="sectionhead"><div><h2>Make the trip yours</h2><p>Travel tools designed around your journey.</p></div></div>
+ <div class="grid3">
+  <div class="tile"><div class="emoji">🧠</div><h3>Smart trip match</h3><p>Find journeys based on fare, duration and comfort.</p></div>
+  <div class="tile"><div class="emoji">🔔</div><h3>Fare alerts</h3><p>Future fare notifications through authorized data sources.</p></div>
+  <div class="tile"><div class="emoji">🧳</div><h3>Journey companion</h3><p>Keep travel plans and booking details together.</p></div>
+  <div class="tile"><div class="emoji">🪑</div><h3>Seat & comfort</h3><p>Compare bus layouts and available amenities.</p></div>
+  <div class="tile"><div class="emoji">🛡️</div><h3>Verified operators</h3><p>Operator verification is a planned feature.</p></div>
+  <div class="tile"><div class="emoji">🌱</div><h3>Travel impact</h3><p>Explore smarter and more sustainable travel choices.</p></div>
+ </div>
 </section>
 
 <section class="container" id="destinations">
-
-  <div class="sectionhead">
-    <div>
-      <h2>Popular destinations</h2>
-      <p>Select a route to fill the search form.</p>
-    </div>
-  </div>
-
-  <div class="destinations">
-
-    <button class="destination" data-from="Delhi" data-to="Jaipur">
-      <strong>Jaipur</strong>
-      <span>Heritage escapes</span>
-    </button>
-
-    <button class="destination" data-from="Delhi" data-to="Agra">
-      <strong>Agra</strong>
-      <span>Weekend journeys</span>
-    </button>
-
-    <button class="destination" data-from="Mumbai" data-to="Pune">
-      <strong>Pune</strong>
-      <span>City-to-city trips</span>
-    </button>
-
-    <button class="destination" data-from="Bengaluru" data-to="Mysuru">
-      <strong>Mysuru</strong>
-      <span>Culture and travel</span>
-    </button>
-
-  </div>
-
+ <div class="sectionhead"><div><h2>Popular destinations</h2><p>Select a route to fill the search form.</p></div></div>
+ <div class="destinations">
+  <button class="destination" type="button" data-from="Delhi" data-to="Jaipur"><strong>Jaipur</strong><span>Heritage escapes</span></button>
+  <button class="destination" type="button" data-from="Delhi" data-to="Agra"><strong>Agra</strong><span>Weekend journeys</span></button>
+  <button class="destination" type="button" data-from="Mumbai" data-to="Pune"><strong>Pune</strong><span>City-to-city trips</span></button>
+  <button class="destination" type="button" data-from="Bengaluru" data-to="Mysuru"><strong>Mysuru</strong><span>Culture and travel</span></button>
+ </div>
 </section>
 
 <section class="container" id="features">
-
-  <div class="sectionhead">
-    <div>
-      <h2>The BusLens feature universe</h2>
-      <p>Our planned all-in-one bus travel platform.</p>
-    </div>
-  </div>
-
-  <div class="features">
-
-    <div class="feature">🔎<strong>Fare comparison</strong><p>Compare available fares.</p></div>
-    <div class="feature">🚌<strong>Bus filters</strong><p>AC, sleeper and seater options.</p></div>
-    <div class="feature">💳<strong>Booking choices</strong><p>Future direct and partner booking.</p></div>
-    <div class="feature">🪙<strong>Offers</strong><p>Partner promotions.</p></div>
-    <div class="feature">👥<strong>Passenger profiles</strong><p>Secure passenger management.</p></div>
-    <div class="feature">❤️<strong>Saved routes</strong><p>Save favourite journeys.</p></div>
-    <div class="feature">📍<strong>Pickup points</strong><p>Boarding and drop information.</p></div>
-    <div class="feature">📱<strong>Notifications</strong><p>Journey updates.</p></div>
-    <div class="feature">🧾<strong>Fare breakdown</strong><p>Understand ticket pricing.</p></div>
-    <div class="feature">♿<strong>Accessibility</strong><p>Accessibility information.</p></div>
-    <div class="feature">💬<strong>Support</strong><p>Travel assistance.</p></div>
-    <div class="feature">🌐<strong>Languages</strong><p>English, Hindi and more.</p></div>
-
-  </div>
-
+ <div class="sectionhead"><div><h2>The BusLens feature universe</h2><p>Our planned all-in-one bus travel platform.</p></div></div>
+ <div class="features">
+  <div class="feature">🔎<strong>Fare comparison</strong><p>Compare available fares.</p></div>
+  <div class="feature">🚌<strong>Bus filters</strong><p>AC, sleeper and seater options.</p></div>
+  <div class="feature">💳<strong>Booking choices</strong><p>Future direct and partner booking.</p></div>
+  <div class="feature">🪙<strong>Offers</strong><p>Partner promotions.</p></div>
+  <div class="feature">👥<strong>Passenger profiles</strong><p>Secure passenger management.</p></div>
+  <div class="feature">❤️<strong>Saved routes</strong><p>Save favourite journeys.</p></div>
+  <div class="feature">📍<strong>Pickup points</strong><p>Boarding and drop information.</p></div>
+  <div class="feature">📱<strong>Notifications</strong><p>Journey updates.</p></div>
+  <div class="feature">🧾<strong>Fare breakdown</strong><p>Understand ticket pricing.</p></div>
+  <div class="feature">♿<strong>Accessibility</strong><p>Accessibility information.</p></div>
+  <div class="feature">💬<strong>Support</strong><p>Travel assistance.</p></div>
+  <div class="feature">🌐<strong>Languages</strong><p>English, Hindi and more.</p></div>
+ </div>
 </section>
 
-<section class="container">
-  <div class="tile">
-    <h2>Need help planning your journey?</h2>
-    <p>
-      BusLens is being developed to make bus travel
-      comparison easier, smarter and more transparent.
-    </p>
-    <p>
-      Booking and payment services will be introduced
-      after authorized provider integrations.
-    </p>
-  </div>
-</section>
-
+<section class="container"><div class="callout"><h2>Every journey starts somewhere.</h2><p>BusLens is being developed to make bus travel comparison easier, smarter and more transparent. Booking and payment services will be introduced after authorized provider integrations.</p></div></section>
 </main>
 
-<footer>
-  <div class="footer-inner">
-    <a class="brand" href="#">🚌 Bus<span>Lens</span></a>
-
-    <p>
-      Compare. Choose. Travel.<br>
-      BusLens — Your Journey, Reimagined.
-    </p>
-
-    <p>© 2026 BusLens. All rights reserved.</p>
-  </div>
-</footer>
+<footer><div class="footer-inner">
+ <a class="brand" href="#"><span class="brand-mark">🚌</span>Bus<span>Lens</span></a>
+ <p>Compare. Choose. Travel.<br>BusLens — Your Journey, Reimagined.</p>
+ <div class="footer-bottom"><span>© 2026 BusLens. All rights reserved.</span><span>Built for journeys across India.</span></div>
+</div></footer>
 
 <script>
-  // Theme control
-
+(() => {
+  // Theme preference
   const themeBtn = document.getElementById("themeBtn");
-
-  if (localStorage.getItem("buslens-theme") === "dark") {
-    document.body.classList.add("dark");
-  }
-
+  try {
+    if (localStorage.getItem("buslens-theme") === "dark") document.body.classList.add("dark");
+  } catch (e) {}
   themeBtn.addEventListener("click", () => {
     document.body.classList.toggle("dark");
-
-    localStorage.setItem(
-      "buslens-theme",
-      document.body.classList.contains("dark")
-        ? "dark"
-        : "light"
-    );
+    try {
+      localStorage.setItem("buslens-theme", document.body.classList.contains("dark") ? "dark" : "light");
+    } catch (e) {}
   });
 
-  // Default travel date
+  // Use India calendar dates for seasonal presentation.
+  const nowParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date());
+  const parts = Object.fromEntries(nowParts.map(p => [p.type, p.value]));
+  const year = Number(parts.year), month = Number(parts.month), day = Number(parts.day);
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
 
+  // Update these date ranges each year for lunar-calendar festivals such as Holi and Diwali.
+  // Format: { start: "YYYY-MM-DD", end: "YYYY-MM-DD", event: "holi"|"diwali", message: "..." }
+  const festivalSchedule = [
+    // Example for annual editing:
+    // { start: "2027-03-XX", end: "2027-03-XX", event: "holi", message: "Happy Holi! Add a little colour to every journey." },
+    // { start: "2027-10-XX", end: "2027-10-XX", event: "diwali", message: "Happy Diwali! May every journey shine bright." }
+  ];
+
+  let season = "winter", seasonMessage = "Winter journeys, warmer memories.";
+  if (month >= 3 && month <= 3) { season = "spring"; seasonMessage = "Spring is in the air. Find a fresh place to explore."; }
+  else if (month >= 4 && month <= 6) { season = "summer"; seasonMessage = "Summer journeys are calling. Plan your next getaway."; }
+  else if (month >= 7 && month <= 9) { season = "monsoon"; seasonMessage = "Monsoon journeys. Take the scenic route."; }
+  else if (month >= 10 && month <= 11) { season = "autumn"; seasonMessage = "A new season, a new place to discover."; }
+
+  let event = "";
+  if (month === 12 && day >= 29 || month === 1 && day <= 2) {
+    event = "newyear"; seasonMessage = "A new year, new roads and new adventures. Happy New Year!";
+  } else if (month === 1 && day === 26) {
+    event = "republic"; seasonMessage = "Celebrating the spirit of India. Happy Republic Day!";
+  } else if (month === 8 && day === 15) {
+    event = "independence"; seasonMessage = "Celebrating freedom and the journeys that unite us. Happy Independence Day!";
+  } else if (month === 10 && day === 2) {
+    event = "republic"; seasonMessage = "Remembering the values that move our nation forward.";
+  }
+
+  const scheduled = festivalSchedule.find(item => today >= item.start && today <= item.end);
+  if (scheduled) { event = scheduled.event; seasonMessage = scheduled.message; }
+
+  document.body.dataset.season = season;
+  if (event) document.body.dataset.event = event;
+  const banner = document.getElementById("seasonBanner");
+  document.getElementById("seasonMessage").textContent = seasonMessage;
+  banner.classList.add("show");
+
+  // Decorative particles: light and automatically disabled for reduced-motion users.
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ambient = document.getElementById("ambient");
+  if (!reduceMotion) {
+    let symbols = ["✦", "·"];
+    if (event === "diwali") symbols = ["✦", "✧", "·"];
+    else if (event === "holi") symbols = ["●", "✦", "•"];
+    else if (season === "winter") symbols = ["❄", "·"];
+    else if (season === "monsoon") symbols = ["·", "│"];
+    else if (season === "autumn") symbols = ["✦", "❋"];
+    for (let i = 0; i < 13; i++) {
+      const particle = document.createElement("span");
+      particle.className = "particle";
+      particle.textContent = symbols[i % symbols.length];
+      particle.style.setProperty("--x", (Math.random() * 100) + "%");
+      particle.style.setProperty("--size", (8 + Math.random() * 13) + "px");
+      particle.style.setProperty("--opacity", (0.12 + Math.random() * 0.28).toFixed(2));
+      particle.style.setProperty("--duration", (12 + Math.random() * 15) + "s");
+      particle.style.setProperty("--delay", (-Math.random() * 20) + "s");
+      ambient.appendChild(particle);
+    }
+  }
+
+  // Default travel date: tomorrow, using the device's local date.
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-
-  const year = tomorrow.getFullYear();
-  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
-  const day = String(tomorrow.getDate()).padStart(2, "0");
-
-  document.getElementById("date").value =
-    `${year}-${month}-${day}`;
+  const dateValue = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,"0")}-${String(tomorrow.getDate()).padStart(2,"0")}`;
+  document.getElementById("date").value = dateValue;
 
   // Destination shortcuts
-
   document.querySelectorAll(".destination").forEach(button => {
     button.addEventListener("click", () => {
-      document.getElementById("from").value =
-        button.dataset.from;
-
-      document.getElementById("to").value =
-        button.dataset.to;
-
-      document.getElementById("searchForm").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
+      document.getElementById("from").value = button.dataset.from;
+      document.getElementById("to").value = button.dataset.to;
+      document.getElementById("searchForm").scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "center"});
     });
   });
 
-  // Update route heading on search
-
-  document.getElementById("searchForm").addEventListener(
-    "submit",
-    () => {
-      const from = document.getElementById("from").value;
-      const to = document.getElementById("to").value;
-
-      document.getElementById("routeText").textContent =
-        `${from} → ${to} · Live database search`;
-    }
-  );
+  // Update route heading. Existing app-v6.js remains responsible for actual search.
+  document.getElementById("searchForm").addEventListener("submit", () => {
+    const from = document.getElementById("from").value.trim();
+    const to = document.getElementById("to").value.trim();
+    document.getElementById("routeText").textContent = `${from} → ${to} · Database search`;
+  });
+})();
 </script>
 
 <!-- BUSLENS DATABASE SEARCH CONTROLLER -->
