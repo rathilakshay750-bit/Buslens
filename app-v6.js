@@ -1,4 +1,3 @@
-
 import {
   searchBuses,
   testBackendConnection,
@@ -16,32 +15,10 @@ const $ = selector => document.querySelector(selector);
 let allBuses = [];
 let filteredBuses = [];
 let searchInProgress = false;
+let demoMode = false;
 
 const form = $("#searchForm") || $("form");
-let demoMode = false;
-// BUSLENS DEMO MODE SWITCH
-if (form) {
-  const demoToggle = document.createElement("label");
 
-  demoToggle.style.display = "block";
-  demoToggle.style.margin = "15px 0";
-  demoToggle.style.padding = "12px";
-  demoToggle.style.borderRadius = "10px";
-  demoToggle.style.background = "#fff3cd";
-  demoToggle.style.color = "#856404";
-  demoToggle.style.fontWeight = "600";
-
-  demoToggle.innerHTML = `
-    <input type="checkbox" id="blDemoMode">
-    Demo Mode — Show sample buses only
-  `;
-
-  form.insertAdjacentElement("afterend", demoToggle);
-
-  demoToggle.querySelector("input").addEventListener("change", event => {
-    demoMode = event.target.checked;
-  });
-}
 const fromInput = $("#fromCity") || $("#from");
 const toInput = $("#toCity") || $("#to");
 
@@ -55,6 +32,46 @@ const resultsBox =
   $("#results") ||
   $("#searchResults") ||
   $("#resultsContainer");
+
+// ==========================================
+// DEMO MODE SWITCH
+// ==========================================
+
+if (form) {
+  const demoToggle = document.createElement("label");
+
+  demoToggle.id = "blDemoToggle";
+  demoToggle.style.display = "block";
+  demoToggle.style.margin = "15px 0";
+  demoToggle.style.padding = "12px";
+  demoToggle.style.borderRadius = "10px";
+  demoToggle.style.background = "#fff3cd";
+  demoToggle.style.color = "#856404";
+  demoToggle.style.fontWeight = "600";
+  demoToggle.style.cursor = "pointer";
+
+  demoToggle.innerHTML = `
+    <input type="checkbox" id="blDemoMode" style="margin-right:8px">
+    Demo Mode — show sample buses only (NOT BOOKABLE)
+  `;
+
+  form.insertAdjacentElement("afterend", demoToggle);
+
+  demoToggle.querySelector("input").addEventListener("change", event => {
+    demoMode = event.target.checked;
+
+    // Re-run the current search when the mode changes.
+    if (
+      fromInput?.value?.trim() &&
+      toInput?.value?.trim() &&
+      dateInput?.value
+    ) {
+      form.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true })
+      );
+    }
+  });
+}
 
 // ==========================================
 // STYLES
@@ -169,9 +186,30 @@ style.textContent = `
 }
 
 .bl-demo-warning {
-  color: #b45309;
+  color: #92400e;
+  background: #fff3cd;
+  border: 1px solid #f2d28b;
+  border-radius: 9px;
+  padding: 9px 11px;
   font-size: 12px;
+  font-weight: 800;
   margin-top: 10px;
+}
+
+.bl-save-journey {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #164ee8;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bl-save-journey:disabled {
+  opacity: .65;
+  cursor: not-allowed;
 }
 
 .bl-empty {
@@ -309,9 +347,7 @@ function getDepartureValue(bus) {
 }
 
 function getDuration(bus) {
-  const start = new Date(
-    getDepartureValue(bus)
-  );
+  const start = new Date(getDepartureValue(bus));
 
   const end = new Date(
     getValue(
@@ -371,6 +407,12 @@ function safeText(value) {
     '"': "&quot;",
     "'": "&#39;"
   }[char]));
+}
+
+function isDemoBus(bus) {
+  return String(getValue(bus, ["data_source"], "UNKNOWN"))
+    .trim()
+    .toUpperCase() === "DEMO";
 }
 
 // ==========================================
@@ -526,8 +568,6 @@ function applyFilters() {
     return true;
   });
 
-  // SORTING
-
   if (sort === "cheapest") {
     filteredBuses.sort((a, b) => getFare(a) - getFare(b));
   }
@@ -584,11 +624,11 @@ function updateFilterCount() {
   if (!count) return;
 
   count.textContent =
-    `Showing ${filteredBuses.length} of ${allBuses.length} buses`;
+    `Showing ${filteredBuses.length} of ${allBuses.length} ${demoMode ? "sample" : "real"} buses`;
 }
 
 // ==========================================
-// BUS CARDS
+// BUS CARDS + SAVE JOURNEY
 // ==========================================
 
 function renderBuses(buses) {
@@ -597,8 +637,10 @@ function renderBuses(buses) {
   if (!buses.length) {
     resultsBox.innerHTML = `
       <div class="bl-empty">
-        <h3>No buses found</h3>
-        <p>Try changing your filters or searching another route.</p>
+        <h3>No ${demoMode ? "demo" : "real"} buses found</h3>
+        <p>${demoMode
+          ? "There are no sample buses for this route and date."
+          : "No real bus listings are available for this route and date. Try Demo Mode to view sample listings."}</p>
       </div>
     `;
     return;
@@ -607,7 +649,6 @@ function renderBuses(buses) {
   resultsBox.innerHTML = buses.map(bus => {
     const fare = getFare(bus);
     const operator = getOperator(bus);
-
     const route = bus.routes || {};
 
     const source =
@@ -629,21 +670,32 @@ function renderBuses(buses) {
     );
 
     const type = getBusType(bus) || "Bus";
-
     const seats = getSeats(bus);
-
     const duration = formatDuration(getDuration(bus));
+    const demo = isDemoBus(bus);
 
-    const dataSource = String(
-      getValue(bus, ["data_source"], "UNKNOWN")
-    ).toUpperCase();
-
-    if (dataSource === "DEMO") return "";
+    const saveButton = demo
+      ? ""
+      : `
+        <button
+          type="button"
+          class="bl-save-journey"
+          data-route-id="${safeText(route.id || "")}"
+        >
+          Save Journey
+        </button>
+      `;
 
     return `
       <article class="bl-bus-card">
 
         <h3>${safeText(operator)}</h3>
+
+        ${demo ? `
+          <div class="bl-demo-warning">
+            DEMO — SAMPLE DATA ONLY — NOT BOOKABLE
+          </div>
+        ` : ""}
 
         <p>
           <strong>${safeText(source)}</strong>
@@ -681,50 +733,49 @@ function renderBuses(buses) {
         </div>
 
         <p class="bl-bus-meta">
-          ${safeText(bus.currency || "INR")} · Database listing
+          ${safeText(bus.currency || "INR")} · ${demo ? "Demo listing" : "Database listing"}
         </p>
-<button
-  class="bl-save-journey"
-  data-route-id="${safeText(route.id || "")}"
->
-  Save Journey
-</button>
+
+        ${saveButton}
       </article>
     `;
   }).join("");
-resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
-  button.addEventListener("click", async () => {
-    const routeId = button.dataset.routeId;
 
-    if (!routeId) {
-      alert("Route ID is missing.");
-      return;
-    }
+  // Save Journey is available only for non-demo records.
+  resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
+    button.addEventListener("click", async () => {
+      const routeId = button.dataset.routeId;
 
-    const user = await getCurrentUser();
+      if (!routeId) {
+        alert("Route ID is missing.");
+        return;
+      }
 
-    if (!user) {
-      alert("Please sign in to save a journey.");
-      return;
-    }
+      try {
+        const user = await getCurrentUser();
 
-    try {
-      button.disabled = true;
-      button.textContent = "Saving...";
+        if (!user) {
+          alert("Please sign in to save a journey.");
+          return;
+        }
 
-      await saveJourney(routeId);
+        button.disabled = true;
+        button.textContent = "Saving...";
 
-      button.textContent = "Saved ✓";
-      alert("Journey saved successfully!");
-    } catch (error) {
-      console.error(error);
-      button.textContent = "Save Journey";
-      alert("Could not save journey. Please try again.");
-    } finally {
-      button.disabled = false;
-    }
+        await saveJourney(routeId);
+
+        button.textContent = "Saved ✓";
+        alert("Journey saved successfully!");
+      } catch (error) {
+        console.error("BusLens save journey error:", error);
+        button.textContent = "Save Journey";
+        alert("Could not save journey. Please try again.");
+      } finally {
+        button.disabled = false;
+      }
+    });
   });
-});}
+}
 
 // ==========================================
 // BUS SEARCH
@@ -755,7 +806,7 @@ if (form) {
     if (resultsBox) {
       resultsBox.innerHTML = `
         <div class="bl-search-loading">
-          Searching available buses...
+          Searching ${demoMode ? "sample" : "real"} buses...
         </div>
       `;
     }
@@ -764,19 +815,17 @@ if (form) {
       const result = await searchBuses(
         source,
         destination,
-        date
+        date,
+        demoMode
       );
 
-      allBuses = Array.isArray(result)
-        ? result.filter(bus =>
-            String(bus.data_source || "").toUpperCase() !== "DEMO"
-          )
-        : [];
+      // The backend returns only DEMO records in Demo Mode,
+      // and excludes DEMO records in Real Search mode.
+      allBuses = Array.isArray(result) ? result : [];
 
       filteredBuses = [...allBuses];
 
       createFilterPanel();
-
       renderBuses(filteredBuses);
       updateFilterCount();
 
@@ -810,9 +859,7 @@ if (form) {
 (async function checkConnection() {
   try {
     const status = await testBackendConnection();
-
     console.log("BusLens backend:", status.message);
-
   } catch (error) {
     console.warn("BusLens connection error:", error);
   }
