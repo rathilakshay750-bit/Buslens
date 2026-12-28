@@ -2,9 +2,9 @@ import {
   signUp,
   signIn,
   signOut,
-  getCurrentUser
+  getCurrentUser,
+  getUserProfile
 } from "./backend.js";
-
 // BUSLENS V7 ACCOUNT SYSTEM
 
 const style = document.createElement("style");
