@@ -5,24 +5,35 @@ import {
 } from "./backend.js";
 
 // ==========================================
-// BUSLENS V6 — SEARCH, FILTER & SORT
+// BUSLENS V6 - SEARCH CONTROLLER
+// SEARCH + FILTER + SORT + RESULTS
 // ==========================================
 
-const $ = (selector) => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 
 let allBuses = [];
 let filteredBuses = [];
+let searchInProgress = false;
 
 const form = $("#searchForm") || $("form");
+
 const fromInput = $("#fromCity") || $("#from");
 const toInput = $("#toCity") || $("#to");
-const dateInput = $("#journeyDate") || $("#travelDate") || $("#date");
+
+const dateInput =
+  $("#journeyDate") ||
+  $("#travelDate") ||
+  $("#date");
 
 const resultsBox =
   $("#busResults") ||
   $("#results") ||
   $("#searchResults") ||
   $("#resultsContainer");
+
+// ==========================================
+// STYLES
+// ==========================================
 
 const style = document.createElement("style");
 
@@ -36,15 +47,18 @@ style.textContent = `
   margin: 18px 0;
   box-shadow: 0 8px 28px rgba(20,40,80,.07);
 }
+
 .buslens-filter-panel h3 {
   margin: 0 0 14px;
   font-size: 20px;
 }
+
 .buslens-filter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
   gap: 14px;
 }
+
 .buslens-filter-panel label {
   display: flex;
   flex-direction: column;
@@ -52,6 +66,7 @@ style.textContent = `
   font-size: 13px;
   font-weight: 600;
 }
+
 .buslens-filter-panel input,
 .buslens-filter-panel select {
   width: 100%;
@@ -62,19 +77,23 @@ style.textContent = `
   background: #fff;
   color: #172033;
 }
+
 .buslens-filter-panel .bl-check {
   flex-direction: row;
   align-items: center;
 }
+
 .buslens-filter-panel .bl-check input {
   width: auto;
 }
+
 .bl-filter-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 16px;
 }
+
 .bl-filter-actions button {
   padding: 11px 18px;
   border-radius: 10px;
@@ -82,19 +101,23 @@ style.textContent = `
   cursor: pointer;
   font-weight: 700;
 }
+
 .bl-apply {
   background: #164ee8;
   color: white;
 }
+
 .bl-clear {
   background: #e8edf5;
   color: #172033;
 }
+
 .bl-filter-count {
   color: #64748b;
   margin: 12px 0;
   font-size: 13px;
 }
+
 .bl-bus-card {
   background: var(--card, #fff);
   color: var(--text, #172033);
@@ -104,19 +127,42 @@ style.textContent = `
   margin: 14px 0;
   box-shadow: 0 5px 20px rgba(20,40,80,.05);
 }
+
 .bl-bus-card h3 {
   margin-top: 0;
 }
+
 .bl-bus-price {
   font-size: 23px;
   font-weight: 800;
   color: #1555db;
 }
+
+.bl-bus-meta {
+  color: #64748b;
+  font-size: 13px;
+}
+
 .bl-demo-warning {
   color: #b45309;
   font-size: 12px;
   margin-top: 10px;
 }
+
+.bl-empty {
+  padding: 24px;
+  text-align: center;
+  border-radius: 16px;
+  background: var(--card, #fff);
+  border: 1px solid #e0e6ef;
+}
+
+.bl-search-loading {
+  text-align: center;
+  padding: 25px;
+  font-weight: 600;
+}
+
 @media(max-width:480px) {
   .buslens-filter-panel { padding: 14px; }
   .bl-bus-card { padding: 14px; }
@@ -144,12 +190,6 @@ function getFare(bus) {
   ) || 0;
 }
 
-function getDeparture(bus) {
-  return String(
-    getValue(bus, ["departure_time", "departure", "depart_time"], "")
-  );
-}
-
 function getBusType(bus) {
   return String(
     getValue(bus, ["bus_type", "busType", "type"], "")
@@ -157,20 +197,30 @@ function getBusType(bus) {
 }
 
 function isAC(bus) {
-  const value = getValue(bus, ["is_ac", "ac", "air_conditioned"], null);
+  const value = getValue(
+    bus,
+    ["is_ac", "ac", "air_conditioned"],
+    null
+  );
 
   if (value === true || value === "true") return true;
   if (value === false || value === "false") return false;
 
-  return /ac|air.?condition/i.test(getBusType(bus));
+  return /\bac\b|air.?condition/i.test(getBusType(bus));
 }
 
 function isSleeper(bus) {
-  return /sleeper/i.test(getBusType(bus));
+  const type = getBusType(bus);
+
+  return /sleeper/i.test(type) &&
+    !/semi.?sleeper/i.test(type);
 }
 
 function isSeater(bus) {
-  return /seater|seat/i.test(getBusType(bus));
+  const type = getBusType(bus);
+
+  return /seater/i.test(type) &&
+    !/semi.?sleeper/i.test(type);
 }
 
 function isSemiSleeper(bus) {
@@ -186,41 +236,106 @@ function getOperator(bus) {
 
 function getSeats(bus) {
   return Number(
-    getValue(bus, ["available_seats", "seats_available", "seats"], 0)
+    getValue(
+      bus,
+      ["available_seats", "seats_available", "seats"],
+      0
+    )
   ) || 0;
 }
 
 function getDepartureHour(bus) {
-  const value = getDeparture(bus);
+  const value = getDepartureValue(bus);
 
-  const match = value.match(/(\d{1,2}):(\d{2})/);
+  if (!value) return -1;
+
+  const date = new Date(value);
+
+  if (!Number.isNaN(date.getTime())) {
+    return Number(
+      new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        hourCycle: "h23"
+      }).format(date)
+    );
+  }
+
+  const match = String(value).match(
+    /(\d{1,2}):(\d{2})\s*(AM|PM)?/i
+  );
 
   if (!match) return -1;
 
   let hour = Number(match[1]);
 
-  if (/pm/i.test(value) && hour < 12) hour += 12;
-  if (/am/i.test(value) && hour === 12) hour = 0;
+  if (/PM/i.test(match[3] || "") && hour < 12) hour += 12;
+  if (/AM/i.test(match[3] || "") && hour === 12) hour = 0;
 
   return hour;
 }
 
+function getDepartureValue(bus) {
+  return getValue(
+    bus,
+    ["departure_time", "departure", "depart_time"],
+    ""
+  );
+}
+
 function getDuration(bus) {
-  const start = new Date(bus.departure_time);
-  const end = new Date(bus.arrival_time);
+  const start = new Date(
+    getDepartureValue(bus)
+  );
+
+  const end = new Date(
+    getValue(
+      bus,
+      ["arrival_time", "arrival", "arrive_time"],
+      ""
+    )
+  );
 
   if (
-    !Number.isNaN(start.getTime()) &&
-    !Number.isNaN(end.getTime())
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime())
   ) {
-    let mins = (end - start) / 60000;
-
-    if (mins < 0) mins += 1440;
-
-    return mins;
+    return Infinity;
   }
 
-  return Infinity;
+  let duration = (end - start) / 60000;
+
+  if (duration < 0) duration += 1440;
+
+  return duration;
+}
+
+function formatTime(value) {
+  if (!value) return "Not specified";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  }).format(date);
+}
+
+function formatDuration(minutes) {
+  if (!Number.isFinite(minutes)) {
+    return "Not specified";
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const mins = Math.round(minutes % 60);
+
+  return `${hours}h ${mins}m`;
 }
 
 function safeText(value) {
@@ -246,7 +361,7 @@ function createFilterPanel() {
   panel.className = "buslens-filter-panel";
 
   panel.innerHTML = `
-    <h3>Filter & Sort</h3>
+    <h3>Filter & Sort Buses</h3>
 
     <div class="buslens-filter-grid">
 
@@ -304,25 +419,30 @@ function createFilterPanel() {
     </div>
 
     <div class="bl-filter-actions">
-      <button class="bl-apply" id="blApply">Apply Filters</button>
-      <button class="bl-clear" id="blClear">Clear All</button>
+      <button type="button" class="bl-apply" id="blApply">
+        Apply Filters
+      </button>
+
+      <button type="button" class="bl-clear" id="blClear">
+        Clear All
+      </button>
     </div>
 
     <div class="bl-filter-count" id="blFilterCount"></div>
   `;
 
-  const target = resultsBox || form;
-
-  if (target) {
-    target.parentNode.insertBefore(panel, target);
+  if (resultsBox?.parentNode) {
+    resultsBox.parentNode.insertBefore(panel, resultsBox);
+  } else if (form?.parentNode) {
+    form.parentNode.insertBefore(panel, form.nextSibling);
   }
 
-  $("#blApply").addEventListener("click", applyFilters);
-  $("#blClear").addEventListener("click", clearFilters);
+  $("#blApply")?.addEventListener("click", applyFilters);
+  $("#blClear")?.addEventListener("click", clearFilters);
 }
 
 // ==========================================
-// APPLY FILTERS
+// FILTER LOGIC
 // ==========================================
 
 function applyFilters() {
@@ -333,11 +453,23 @@ function applyFilters() {
   const seater = $("#blSeater").checked;
   const semiSleeper = $("#blSemiSleeper").checked;
 
-  const minFare = Number($("#blMinFare").value) || 0;
-  const maxFare = Number($("#blMaxFare").value) || Infinity;
+  const minValue = $("#blMinFare").value;
+  const maxValue = $("#blMaxFare").value;
+
+  const minFare = minValue === "" ? 0 : Number(minValue);
+  const maxFare = maxValue === "" ? Infinity : Number(maxValue);
 
   const departure = $("#blDeparture").value;
   const sort = $("#blSort").value;
+
+  if (
+    minFare < 0 ||
+    maxFare < 0 ||
+    minFare > maxFare
+  ) {
+    alert("Please enter a valid fare range.");
+    return;
+  }
 
   filteredBuses = allBuses.filter(bus => {
     const fare = getFare(bus);
@@ -348,25 +480,43 @@ function applyFilters() {
     if (seater && !isSeater(bus)) return false;
     if (semiSleeper && !isSemiSleeper(bus)) return false;
 
-    if (fare < minFare) return false;
-    if (fare > maxFare) return false;
+    if (fare < minFare || fare > maxFare) return false;
 
-    if (departure === "morning" && !(hour >= 6 && hour < 12)) return false;
-    if (departure === "afternoon" && !(hour >= 12 && hour < 18)) return false;
-    if (departure === "evening" && !(hour >= 18 && hour < 22)) return false;
-    if (departure === "night" && !(hour >= 22 || (hour >= 0 && hour < 6))) return false;
+    if (departure === "morning" && !(hour >= 6 && hour < 12)) {
+      return false;
+    }
+
+    if (departure === "afternoon" && !(hour >= 12 && hour < 18)) {
+      return false;
+    }
+
+    if (departure === "evening" && !(hour >= 18 && hour < 22)) {
+      return false;
+    }
+
+    if (departure === "night" && !(hour >= 22 || (hour >= 0 && hour < 6))) {
+      return false;
+    }
 
     return true;
   });
+
+  // SORTING
 
   if (sort === "cheapest") {
     filteredBuses.sort((a, b) => getFare(a) - getFare(b));
   }
 
   if (sort === "departure") {
-    filteredBuses.sort((a, b) =>
-      getDepartureHour(a) - getDepartureHour(b)
-    );
+    filteredBuses.sort((a, b) => {
+      const ah = getDepartureHour(a);
+      const bh = getDepartureHour(b);
+
+      if (ah < 0) return 1;
+      if (bh < 0) return -1;
+
+      return ah - bh;
+    });
   }
 
   if (sort === "duration") {
@@ -374,13 +524,7 @@ function applyFilters() {
   }
 
   renderBuses(filteredBuses);
-
-  const count = $("#blFilterCount");
-
-  if (count) {
-    count.textContent =
-      `Showing ${filteredBuses.length} of ${allBuses.length} buses`;
-  }
+  updateFilterCount();
 }
 
 // ==========================================
@@ -392,17 +536,30 @@ function clearFilters() {
   $("#blSleeper").checked = false;
   $("#blSeater").checked = false;
   $("#blSemiSleeper").checked = false;
+
   $("#blMinFare").value = "";
   $("#blMaxFare").value = "";
+
   $("#blDeparture").value = "all";
   $("#blSort").value = "recommended";
 
   filteredBuses = [...allBuses];
 
   renderBuses(filteredBuses);
+  updateFilterCount();
+}
 
-  $("#blFilterCount").textContent =
-    `Showing ${allBuses.length} of ${allBuses.length} buses`;
+// ==========================================
+// FILTER COUNT
+// ==========================================
+
+function updateFilterCount() {
+  const count = $("#blFilterCount");
+
+  if (!count) return;
+
+  count.textContent =
+    `Showing ${filteredBuses.length} of ${allBuses.length} buses`;
 }
 
 // ==========================================
@@ -414,9 +571,9 @@ function renderBuses(buses) {
 
   if (!buses.length) {
     resultsBox.innerHTML = `
-      <div class="bl-bus-card">
+      <div class="bl-empty">
         <h3>No buses found</h3>
-        <p>Try changing your filters.</p>
+        <p>Try changing your filters or searching another route.</p>
       </div>
     `;
     return;
@@ -440,21 +597,23 @@ function renderBuses(buses) {
       bus.to_city ||
       "";
 
-    const departure = getDeparture(bus);
+    const departure = formatTime(getDepartureValue(bus));
 
-    const arrival = getValue(
-      bus,
-      ["arrival_time", "arrival", "arrive_time"],
-      "Not specified"
+    const arrival = formatTime(
+      getValue(bus, ["arrival_time", "arrival", "arrive_time"], "")
     );
 
     const type = getBusType(bus) || "Bus";
 
     const seats = getSeats(bus);
 
+    const duration = formatDuration(getDuration(bus));
+
     const dataSource = String(
       getValue(bus, ["data_source"], "UNKNOWN")
     ).toUpperCase();
+
+    if (dataSource === "DEMO") return "";
 
     return `
       <article class="bl-bus-card">
@@ -467,24 +626,38 @@ function renderBuses(buses) {
           <strong>${safeText(destination)}</strong>
         </p>
 
-        <p>Departure: ${safeText(departure)}</p>
-        <p>Arrival: ${safeText(arrival)}</p>
+        <p>
+          <strong>Departure:</strong>
+          ${safeText(departure)}
+        </p>
 
-        <p>Bus type: ${safeText(type)}</p>
+        <p>
+          <strong>Arrival:</strong>
+          ${safeText(arrival)}
+        </p>
 
-        <p>Available seats: ${seats}</p>
+        <p>
+          <strong>Duration:</strong>
+          ${safeText(duration)}
+        </p>
+
+        <p>
+          <strong>Bus type:</strong>
+          ${safeText(type)}
+        </p>
+
+        <p>
+          <strong>Available seats:</strong>
+          ${seats}
+        </p>
 
         <div class="bl-bus-price">
-          ₹${fare}
+          ₹${fare.toLocaleString("en-IN")}
         </div>
 
-        ${
-          dataSource === "DEMO"
-          ? `<p class="bl-demo-warning">
-              Demo listing — fare and availability are not confirmed.
-            </p>`
-          : ""
-        }
+        <p class="bl-bus-meta">
+          ${safeText(bus.currency || "INR")} · Database listing
+        </p>
 
       </article>
     `;
@@ -496,8 +669,10 @@ function renderBuses(buses) {
 // ==========================================
 
 if (form) {
-  form.addEventListener("submit", async function(event) {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (searchInProgress) return;
 
     const source = fromInput?.value?.trim();
     const destination = toInput?.value?.trim();
@@ -508,52 +683,81 @@ if (form) {
       return;
     }
 
+    if (source.toLowerCase() === destination.toLowerCase()) {
+      alert("Source and destination must be different.");
+      return;
+    }
+
+    searchInProgress = true;
+
     if (resultsBox) {
-      resultsBox.innerHTML = "<p>Searching buses...</p>";
+      resultsBox.innerHTML = `
+        <div class="bl-search-loading">
+          Searching available buses...
+        </div>
+      `;
     }
 
     try {
-      const result = await searchBuses(source, destination, date);
+      const result = await searchBuses(
+        source,
+        destination,
+        date
+      );
 
       allBuses = Array.isArray(result)
-        ? result
-        : result?.data || result?.buses || [];
+        ? result.filter(bus =>
+            String(bus.data_source || "").toUpperCase() !== "DEMO"
+          )
+        : [];
 
       filteredBuses = [...allBuses];
 
       createFilterPanel();
-      renderBuses(allBuses);
 
-      const count = $("#blFilterCount");
-
-      if (count) {
-        count.textContent =
-          `Showing ${allBuses.length} buses`;
-      }
+      renderBuses(filteredBuses);
+      updateFilterCount();
 
     } catch (error) {
       console.error("BusLens search error:", error);
 
+      allBuses = [];
+      filteredBuses = [];
+
       if (resultsBox) {
         resultsBox.innerHTML = `
-          <div class="bl-bus-card">
+          <div class="bl-empty">
             <h3>Search failed</h3>
-            <p>Please check your connection and try again.</p>
+            <p>${safeText(error.message || "Please try again.")}</p>
           </div>
         `;
       }
+
+    } finally {
+      searchInProgress = false;
     }
   });
+} else {
+  console.error("BusLens: Search form not found.");
 }
 
 // ==========================================
-// BACKEND CONNECTION CHECK
+// BACKEND CONNECTION
 // ==========================================
 
-try {
-  testBackendConnection();
-} catch (error) {
-  console.warn("BusLens backend connection check:", error);
-}
+(async function checkConnection() {
+  try {
+    const status = await testBackendConnection();
 
-console.log("BusLens V6 Filter & Sort loaded.");
+    console.log("BusLens backend:", status.message);
+
+  } catch (error) {
+    console.warn("BusLens connection error:", error);
+  }
+})();
+
+// ==========================================
+// READY
+// ==========================================
+
+console.log("BusLens V6 Search Controller Loaded.");
