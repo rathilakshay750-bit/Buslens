@@ -209,7 +209,7 @@ function getISTDayRange(date) {
 // BUS SEARCH
 // ==========================================
 
-export async function searchBuses(source, destination, date) {
+export async function searchBuses(source, destination, date, includeDemo = false) {
   if (!source || !destination || !date) {
     throw new Error(
       "Please enter source, destination and journey date."
@@ -266,15 +266,17 @@ export async function searchBuses(source, destination, date) {
     throw error;
   }
 
-  const realResults = (data || []).filter(bus => {
-    const sourceType = String(
-      bus.data_source || ""
-    ).trim().toUpperCase();
+  const results = (data || []).filter(bus => {
+  const sourceType = String(
+    bus.data_source || ""
+  ).trim().toUpperCase();
 
-    return sourceType !== "DEMO";
-  });
+  return includeDemo
+    ? sourceType === "DEMO"
+    : sourceType !== "DEMO";
+});
 
-  return realResults;
+return results;
 }
 
 // ==========================================
