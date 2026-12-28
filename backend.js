@@ -231,24 +231,24 @@ export async function searchBuses(source, destination, date, includeDemo = false
 
   const { start, end } = getISTDayRange(date);
 
+  
   const { data, error } = await supabase
     .from("bus_trips")
     .select(`
-  id,
-  departure_time,
-  arrival_time,
-  bus_type,
-  available_seats,
-  fare,
-  currency,
-  data_source,
-  operator_url,
-  source_trip_id,
-  last_updated,
-  is_active,
-  operators (name, logo_url),
-  routes!inner (id, source, destination)
-`)
+      id,
+      departure_time,
+      arrival_time,
+      bus_type,
+      available_seats,
+      fare,
+      currency,
+      data_source,
+      operator_url,
+      source_trip_id,
+      last_updated,
+      is_active,
+      operators (name, logo_url),
+      routes!inner (id, source, destination)
     `)
     .ilike("routes.source", from)
     .ilike("routes.destination", to)
@@ -259,6 +259,7 @@ export async function searchBuses(source, destination, date, includeDemo = false
     .order("departure_time", {
       ascending: true
     });
+
 
   if (error) {
     console.error("BusLens search error:", error);
