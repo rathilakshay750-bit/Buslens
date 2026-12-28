@@ -1,7 +1,9 @@
 
 import {
   searchBuses,
-  testBackendConnection
+  testBackendConnection,
+  saveJourney,
+  getCurrentUser
 } from "./backend.js";
 
 // ==========================================
