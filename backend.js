@@ -2,7 +2,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // ==========================================
-// BUSLENS V6 - SUPABASE BACKEND
+// BUSLENS V6 - COMPLETE SUPABASE BACKEND
 // ==========================================
 
 const SUPABASE_URL =
@@ -29,7 +29,7 @@ export const supabase = createClient(
 
 export async function signUp(email, password, fullName) {
   const { data, error } = await supabase.auth.signUp({
-    email,
+    email: email.trim(),
     password,
     options: {
       data: {
@@ -43,11 +43,10 @@ export async function signUp(email, password, fullName) {
 }
 
 export async function signIn(email, password) {
-  const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password
+  });
 
   if (error) throw error;
   return data;
@@ -95,19 +94,16 @@ export async function getRoutes() {
 }
 
 // ==========================================
-// BUS SEARCH
+// IST DATE RANGE
 // ==========================================
 
 function getISTDayRange(date) {
-  // Expected date format from HTML date input: YYYY-MM-DD
-
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new Error("Invalid travel date format.");
+    throw new Error("Invalid journey date.");
   }
 
   const [year, month, day] = date.split("-").map(Number);
 
-  // Validate that the date actually exists
   const check = new Date(Date.UTC(year, month - 1, day));
 
   if (
@@ -115,20 +111,12 @@ function getISTDayRange(date) {
     check.getUTCMonth() !== month - 1 ||
     check.getUTCDate() !== day
   ) {
-    throw new Error("Invalid travel date.");
+    throw new Error("Invalid journey date.");
   }
 
-  // India Standard Time = UTC + 05:30
-  // Midnight IST corresponds to 18:30 UTC on the previous day.
+  const start = new Date(`${date}T00:00:00+05:30`);
 
-  const start = new Date(
-    `${date}T00:00:00+05:30`
-  );
-
-  const nextDay = new Date(
-    `${date}T00:00:00+05:30`
-  );
-
+  const nextDay = new Date(start);
   nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 
   return {
@@ -137,31 +125,28 @@ function getISTDayRange(date) {
   };
 }
 
-export async function searchBuses(
-  source,
-  destination,
-  date
-) {
+// ==========================================
+// BUS SEARCH
+// ==========================================
+
+export async function searchBuses(source, destination, date) {
   if (!source || !destination || !date) {
     throw new Error(
-      "Please enter source, destination and travel date."
+      "Please enter source, destination and journey date."
     );
   }
 
   const from = source.trim();
   const to = destination.trim();
 
-  if (!from || !to) {
+  if (!from || !to || from.toLowerCase() === to.toLowerCase()) {
     throw new Error(
-      "Source and destination cannot be empty."
+      "Please enter two different valid cities."
     );
   }
 
-  // Prevent user-entered SQL LIKE wildcard patterns
   if (/[%_]/.test(from) || /[%_]/.test(to)) {
-    throw new Error(
-      "Please enter valid city names without wildcard characters."
-    );
+    throw new Error("Please enter valid city names.");
   }
 
   const { start, end } = getISTDayRange(date);
@@ -177,19 +162,39 @@ export async function searchBuses(
       fare,
       currency,
       data_source,
-      operators(name, logo_url),
-      routes!inner(source, destination)
+      operators (
+        name,
+        logo_url
+      ),
+      routes!inner (
+        source,
+        destination
+      )
     `)
     .ilike("routes.source", from)
     .ilike("routes.destination", to)
     .gte("departure_time", start)
     .lt("departure_time", end)
     .gt("available_seats", 0)
-    .order("departure_time");
+    .order("departure_time", {
+      ascending: true
+    });
 
-  if (error) throw error;
+  if (error) {
+    console.error("BusLens search error:", error);
+    throw error;
+  }
 
-  return data || [];
+  // Remove old demo listings.
+  const realResults = (data || []).filter(bus => {
+    const sourceType = String(
+      bus.data_source || ""
+    ).trim().toUpperCase();
+
+    return sourceType !== "DEMO";
+  });
+
+  return realResults;
 }
 
 // ==========================================
@@ -203,9 +208,7 @@ export async function saveJourney(routeId) {
   if (userError) throw userError;
 
   if (!userData.user) {
-    throw new Error(
-      "Please sign in to save a journey."
-    );
+    throw new Error("Please sign in to save a journey.");
   }
 
   const { data, error } = await supabase
@@ -229,9 +232,7 @@ export async function getSavedJourneys() {
   if (userError) throw userError;
 
   if (!userData.user) {
-    throw new Error(
-      "Please sign in to view saved journeys."
-    );
+    throw new Error("Please sign in to view saved journeys.");
   }
 
   const { data, error } = await supabase
@@ -239,8 +240,13 @@ export async function getSavedJourneys() {
     .select(`
       id,
       created_at,
-      routes(id, source, destination)
+      routes (
+        id,
+        source,
+        destination
+      )
     `)
+    .eq("user_id", userData.user.id)
     .order("created_at", {
       ascending: false
     });
@@ -257,39 +263,51 @@ export async function deleteSavedJourney(journeyId) {
   if (userError) throw userError;
 
   if (!userData.user) {
-    throw new Error(
-      "Please sign in to delete saved journeys."
-    );
+    throw new Error("Please sign in to delete a journey.");
   }
 
   const { error } = await supabase
     .from("saved_journeys")
     .delete()
-    .eq("id", journeyId);
+    .eq("id", journeyId)
+    .eq("user_id", userData.user.id);
 
   if (error) throw error;
 }
 
 // ==========================================
-// BACKEND STATUS
+// BACKEND CONNECTION CHECK
 // ==========================================
 
 export async function testBackendConnection() {
-  const { error } = await supabase
-    .from("routes")
-    .select("id")
-    .limit(1);
+  try {
+    const { error } = await supabase
+      .from("routes")
+      .select("id")
+      .limit(1);
 
-  if (error) {
+    if (error) {
+      return {
+        connected: false,
+        message: error.message
+      };
+    }
+
+    return {
+      connected: true,
+      message: "BusLens Supabase connection successful!"
+    };
+
+  } catch (error) {
     return {
       connected: false,
-      message: error.message
+      message: error.message || "Connection failed."
     };
   }
-
-  return {
-    connected: true,
-    message:
-      "BusLens Supabase connection successful!"
-  };
 }
+
+// ==========================================
+// BUSLENS BACKEND READY
+// ==========================================
+
+console.log("BusLens V6 Supabase backend loaded.");
