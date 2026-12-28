@@ -1,8 +1,7 @@
 
 import {
   supabase,
-  getCurrentUser,
-  getUserProfile
+  getCurrentUser
 } from "./backend.js";
 
 const style = document.createElement("style");
@@ -50,7 +49,6 @@ function addProfileEditor() {
   const nameDisplay = document.getElementById("blDashName");
 
   if (!content || !nameDisplay) return;
-
   if (document.getElementById("blProfileEdit")) return;
 
   const editor = document.createElement("div");
@@ -64,7 +62,6 @@ function addProfileEditor() {
     </button>
 
     <div id="blEditForm" hidden>
-
       <label for="blEditName">Full Name</label>
       <input id="blEditName" type="text" maxlength="80"
         placeholder="Enter your full name">
@@ -116,23 +113,39 @@ function addProfileEditor() {
   };
 
   document.getElementById("blEditOpen").onclick = async () => {
+    form.hidden = false;
+    message.textContent = "Loading details...";
+
     try {
-      message.textContent = "Loading details...";
+      const user = await getCurrentUser();
 
-      const profile = await getUserProfile();
+      if (!user) {
+        throw new Error("Please sign in again.");
+      }
 
-      fields.full_name.value = profile?.full_name || "";
-      fields.city.value = profile?.city || "";
-      fields.state.value = profile?.state || "";
-      fields.mobile_number.value = profile?.mobile_number || "";
-      fields.gender.value = profile?.gender || "";
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("full_name, city, state, mobile_number, gender")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        throw new Error("Profile record not found.");
+      }
+
+      fields.full_name.value = data.full_name || "";
+      fields.city.value = data.city || "";
+      fields.state.value = data.state || "";
+      fields.mobile_number.value = data.mobile_number || "";
+      fields.gender.value = data.gender || "";
 
       message.textContent = "";
-      form.hidden = false;
 
     } catch (error) {
-      message.textContent = error.message;
-      form.hidden = false;
+      message.textContent =
+        error.message || "Could not load your details.";
     }
   };
 
@@ -167,18 +180,21 @@ function addProfileEditor() {
         throw new Error("Please sign in again.");
       }
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .update(updates)
-        .eq("id", user.id);
+        .eq("id", user.id)
+        .select();
 
       if (error) throw error;
 
-      const { error: authError } = await supabase.auth.updateUser({
+      if (!data || data.length === 0) {
+        throw new Error("No profile was updated. Please check your profile permissions.");
+      }
+
+      await supabase.auth.updateUser({
         data: { full_name: updates.full_name }
       });
-
-      if (authError) throw authError;
 
       document.getElementById("blDashName").textContent =
         updates.full_name;
@@ -209,4 +225,4 @@ observer.observe(document.body, {
 
 addProfileEditor();
 
-console.log("BusLens Personal Details V2 loaded.");
+console.log("BusLens Personal Details V3 loaded.");
