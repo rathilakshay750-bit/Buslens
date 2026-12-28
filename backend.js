@@ -2,7 +2,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // ==========================================
-// BUSLENS V6 - COMPLETE SUPABASE BACKEND
+// BUSLENS V9 - COMPLETE SUPABASE BACKEND
 // ==========================================
 
 const SUPABASE_URL =
@@ -54,16 +54,95 @@ export async function signIn(email, password) {
 
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
-
   if (error) throw error;
 }
 
 export async function getCurrentUser() {
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getUser();
 
   if (error) throw error;
 
-  return data.session?.user ?? null;
+  return data.user ?? null;
+}
+
+// ==========================================
+// USER PROFILE
+// ==========================================
+
+export async function getUserProfile() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new Error("Please sign in first.");
+  }
+
+  const fullName =
+    user.user_metadata?.full_name?.trim() || null;
+
+  const email = user.email || null;
+
+  const { data: profile, error: readError } =
+    await supabase
+      .from("profiles")
+      .select("id, full_name, email, created_at")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  if (readError) {
+    throw new Error(
+      "Could not read your profile: " + readError.message
+    );
+  }
+
+  if (profile) {
+    const updates = {};
+
+    if (!profile.full_name && fullName) {
+      updates.full_name = fullName;
+    }
+
+    if (!profile.email && email) {
+      updates.email = email;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update(updates)
+        .eq("id", user.id)
+        .select()
+        .single();
+
+      if (error) {
+        throw new Error(
+          "Could not update your profile: " + error.message
+        );
+      }
+
+      return data;
+    }
+
+    return profile;
+  }
+
+  const { data: newProfile, error: insertError } =
+    await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        full_name: fullName,
+        email: email
+      })
+      .select()
+      .single();
+
+  if (insertError) {
+    throw new Error(
+      "Could not create your profile: " + insertError.message
+    );
+  }
+
+  return newProfile;
 }
 
 // ==========================================
@@ -186,7 +265,6 @@ export async function searchBuses(source, destination, date) {
     throw error;
   }
 
-  // Remove old demo listings.
   const realResults = (data || []).filter(bus => {
     const sourceType = String(
       bus.data_source || ""
@@ -307,31 +385,4 @@ export async function testBackendConnection() {
   }
 }
 
-// ==========================================
-// BUSLENS BACKEND READY
-// ==========================================
-
-console.log("BusLens V6 Supabase backend loaded.");
-// ==========================================
-// BUSLENS V9 - USER PROFILE
-// ==========================================
-
-export async function getUserProfile() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    throw new Error("Please sign in first.");
-  }
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-}
+console.log("BusLens V9 Supabase backend loaded.");
