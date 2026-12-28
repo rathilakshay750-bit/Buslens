@@ -1,29 +1,37 @@
 
-import { supabase, getCurrentUser, getUserProfile } from "./backend.js";
+import {
+  supabase,
+  getCurrentUser,
+  getUserProfile
+} from "./backend.js";
 
 const style = document.createElement("style");
 
 style.textContent = `
 #blProfileEdit {
   margin-top: 14px;
-  padding: 16px;
+  padding: 18px;
   background: #f5f7fb;
   border-radius: 12px;
 }
-#blProfileEdit input {
+#blProfileEdit input,
+#blProfileEdit select {
+  display: block;
   box-sizing: border-box;
   width: 100%;
   padding: 12px;
-  margin: 8px 0 14px;
+  margin: 8px 0 16px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
+  background: white;
+  color: #172033;
 }
 #blProfileEdit button {
   padding: 11px 16px;
   border: 0;
   border-radius: 8px;
   cursor: pointer;
-  margin-right: 8px;
+  margin: 5px 5px 5px 0;
 }
 #blEditSave {
   background: #2563eb;
@@ -49,21 +57,38 @@ function addProfileEditor() {
   editor.id = "blProfileEdit";
 
   editor.innerHTML = `
-    <h3>Edit Profile</h3>
+    <h3>Personal Details</h3>
 
     <button type="button" id="blEditOpen">
-      Edit My Profile
+      Edit Personal Details
     </button>
 
     <div id="blEditForm" hidden>
-      <label for="blEditName">Full Name</label>
 
-      <input
-        id="blEditName"
-        type="text"
-        maxlength="80"
-        placeholder="Enter your full name"
-      >
+      <label for="blEditName">Full Name</label>
+      <input id="blEditName" type="text" maxlength="80"
+        placeholder="Enter your full name">
+
+      <label for="blEditCity">City</label>
+      <input id="blEditCity" type="text" maxlength="80"
+        placeholder="Enter your city">
+
+      <label for="blEditState">State</label>
+      <input id="blEditState" type="text" maxlength="80"
+        placeholder="Enter your state">
+
+      <label for="blEditMobile">Mobile Number</label>
+      <input id="blEditMobile" type="tel" maxlength="15"
+        placeholder="Enter mobile number">
+
+      <label for="blEditGender">Gender</label>
+      <select id="blEditGender">
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
 
       <p id="blEditMessage" role="status"></p>
 
@@ -80,16 +105,31 @@ function addProfileEditor() {
   content.appendChild(editor);
 
   const form = document.getElementById("blEditForm");
-  const nameInput = document.getElementById("blEditName");
   const message = document.getElementById("blEditMessage");
+
+  const fields = {
+    full_name: document.getElementById("blEditName"),
+    city: document.getElementById("blEditCity"),
+    state: document.getElementById("blEditState"),
+    mobile_number: document.getElementById("blEditMobile"),
+    gender: document.getElementById("blEditGender")
+  };
 
   document.getElementById("blEditOpen").onclick = async () => {
     try {
+      message.textContent = "Loading details...";
+
       const profile = await getUserProfile();
 
-      nameInput.value = profile?.full_name || "";
+      fields.full_name.value = profile?.full_name || "";
+      fields.city.value = profile?.city || "";
+      fields.state.value = profile?.state || "";
+      fields.mobile_number.value = profile?.mobile_number || "";
+      fields.gender.value = profile?.gender || "";
+
       message.textContent = "";
       form.hidden = false;
+
     } catch (error) {
       message.textContent = error.message;
       form.hidden = false;
@@ -102,16 +142,23 @@ function addProfileEditor() {
   };
 
   document.getElementById("blEditSave").onclick = async () => {
-    const fullName = nameInput.value.trim();
     const saveButton = document.getElementById("blEditSave");
 
-    if (!fullName) {
+    const updates = {
+      full_name: fields.full_name.value.trim(),
+      city: fields.city.value.trim() || null,
+      state: fields.state.value.trim() || null,
+      mobile_number: fields.mobile_number.value.trim() || null,
+      gender: fields.gender.value || null
+    };
+
+    if (!updates.full_name) {
       message.textContent = "Please enter your full name.";
       return;
     }
 
     saveButton.disabled = true;
-    message.textContent = "Saving...";
+    message.textContent = "Saving your details...";
 
     try {
       const user = await getCurrentUser();
@@ -122,21 +169,29 @@ function addProfileEditor() {
 
       const { error } = await supabase
         .from("profiles")
-        .update({ full_name: fullName })
+        .update(updates)
         .eq("id", user.id);
 
       if (error) throw error;
 
-      await supabase.auth.updateUser({
-        data: { full_name: fullName }
+      const { error: authError } = await supabase.auth.updateUser({
+        data: { full_name: updates.full_name }
       });
 
-      nameDisplay.textContent = fullName;
-      message.textContent = "Profile updated successfully!";
-      form.hidden = true;
+      if (authError) throw authError;
+
+      document.getElementById("blDashName").textContent =
+        updates.full_name;
+
+      message.textContent = "Personal details saved successfully!";
+
+      setTimeout(() => {
+        form.hidden = true;
+      }, 1200);
 
     } catch (error) {
-      message.textContent = error.message || "Could not update profile.";
+      message.textContent =
+        error.message || "Could not save your details.";
     } finally {
       saveButton.disabled = false;
     }
@@ -154,4 +209,4 @@ observer.observe(document.body, {
 
 addProfileEditor();
 
-console.log("BusLens Profile Editor loaded.");
+console.log("BusLens Personal Details V2 loaded.");
