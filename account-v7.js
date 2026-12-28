@@ -3,7 +3,9 @@ import {
   signIn,
   signOut,
   getCurrentUser,
-  getUserProfile
+  getUserProfile,
+  getSavedJourneys,
+  deleteSavedJourney
 } from "./backend.js";
 // BUSLENS V7 ACCOUNT SYSTEM
 
