@@ -6,7 +6,7 @@ import {
   getUserProfile,
   getSavedJourneys,
   deleteSavedJourney
-} from "./backend.js";
+} from "./backend.js?v=10";
 // BUSLENS V7 ACCOUNT SYSTEM
 
 const style = document.createElement("style");
