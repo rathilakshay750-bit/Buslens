@@ -245,7 +245,6 @@ export async function searchBuses(source, destination, date, includeDemo = false
       data_source,
       source_trip_id,
       last_updated,
-      is_active,
       operators (name, logo_url),
       routes!inner (id, source, destination)
     `)
