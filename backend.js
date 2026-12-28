@@ -312,3 +312,26 @@ export async function testBackendConnection() {
 // ==========================================
 
 console.log("BusLens V6 Supabase backend loaded.");
+// ==========================================
+// BUSLENS V9 - USER PROFILE
+// ==========================================
+
+export async function getUserProfile() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new Error("Please sign in first.");
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
