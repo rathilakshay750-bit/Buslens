@@ -18,7 +18,7 @@ let filteredBuses = [];
 let searchInProgress = false;
 
 const form = $("#searchForm") || $("form");
-
+let demoMode = false;
 const fromInput = $("#fromCity") || $("#from");
 const toInput = $("#toCity") || $("#to");
 
