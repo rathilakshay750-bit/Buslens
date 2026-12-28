@@ -424,10 +424,11 @@ async function blDashRender(section, user) {
 
     document.getElementById("blDashName").textContent =
       profile?.full_name || "Not added yet";
-  } catch (error) {
+    } catch (error) {
     document.getElementById("blDashName").textContent =
       "Profile unavailable";
     console.error("Profile loading error:", error.message);
+  }
 
   return;
  }
