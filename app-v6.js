@@ -19,6 +19,29 @@ let searchInProgress = false;
 
 const form = $("#searchForm") || $("form");
 let demoMode = false;
+// BUSLENS DEMO MODE SWITCH
+if (form) {
+  const demoToggle = document.createElement("label");
+
+  demoToggle.style.display = "block";
+  demoToggle.style.margin = "15px 0";
+  demoToggle.style.padding = "12px";
+  demoToggle.style.borderRadius = "10px";
+  demoToggle.style.background = "#fff3cd";
+  demoToggle.style.color = "#856404";
+  demoToggle.style.fontWeight = "600";
+
+  demoToggle.innerHTML = `
+    <input type="checkbox" id="blDemoMode">
+    Demo Mode — Show sample buses only
+  `;
+
+  form.insertAdjacentElement("afterend", demoToggle);
+
+  demoToggle.querySelector("input").addEventListener("change", event => {
+    demoMode = event.target.checked;
+  });
+}
 const fromInput = $("#fromCity") || $("#from");
 const toInput = $("#toCity") || $("#to");
 
