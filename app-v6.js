@@ -660,7 +660,12 @@ function renderBuses(buses) {
         <p class="bl-bus-meta">
           ${safeText(bus.currency || "INR")} · Database listing
         </p>
-
+<button
+  class="bl-save-journey"
+  data-route-id="${safeText(route.id || "")}"
+>
+  Save Journey
+</button>
       </article>
     `;
   }).join("");
