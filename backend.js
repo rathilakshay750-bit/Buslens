@@ -243,7 +243,6 @@ export async function searchBuses(source, destination, date, includeDemo = false
       fare,
       currency,
       data_source,
-      operator_url,
       source_trip_id,
       last_updated,
       is_active,
