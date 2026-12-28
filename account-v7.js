@@ -445,7 +445,69 @@ async function blDashRender(section, user) {
     `;
     return;
   }
+if (section === "saved") {
+  content.innerHTML = `
+    <h2>Saved Journeys</h2>
+    <div class="dash-card" id="blSavedList">
+      <p>Loading saved journeys...</p>
+    </div>
+  `;
 
+  (async () => {
+    const list = document.getElementById("blSavedList");
+
+    try {
+      const journeys = await getSavedJourneys();
+      list.innerHTML = "";
+
+      if (!journeys.length) {
+        list.textContent = "You haven't saved any journeys yet.";
+        return;
+      }
+
+      journeys.forEach((journey) => {
+        const item = document.createElement("div");
+        item.style.padding = "14px 0";
+        item.style.borderBottom = "1px solid #ddd";
+
+        const route = document.createElement("p");
+        route.style.fontWeight = "600";
+        route.textContent =
+          `${journey.routes?.source || "Unknown"} → ${journey.routes?.destination || "Unknown"}`;
+
+        const date = document.createElement("small");
+        date.textContent = journey.created_at
+          ? new Date(journey.created_at).toLocaleDateString()
+          : "";
+
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.style.marginTop = "8px";
+
+        remove.onclick = async () => {
+          remove.disabled = true;
+          remove.textContent = "Removing...";
+
+          try {
+            await deleteSavedJourney(journey.id);
+            blDashRender("saved", user);
+          } catch (error) {
+            alert("Could not remove this journey. Please try again.");
+            remove.disabled = false;
+            remove.textContent = "Remove";
+          }
+        };
+
+        item.append(route, date, document.createElement("br"), remove);
+        list.appendChild(item);
+      });
+    } catch (error) {
+      list.textContent = "Could not load saved journeys. Please try again.";
+    }
+  })();
+
+  return;
+}
   content.innerHTML = `
     <h2>${titles[section]}</h2>
     <div class="dash-card">
