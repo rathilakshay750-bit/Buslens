@@ -427,8 +427,7 @@ async function blDashRender(section, user) {
   } catch (error) {
     document.getElementById("blDashName").textContent =
       "Profile unavailable";
-    console.error("Profile loading error:", error);
-  }
+    console.error("Profile loading error:", error.message);
 
   return;
  }
