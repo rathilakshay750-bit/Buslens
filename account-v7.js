@@ -401,23 +401,37 @@ function blDashRender(section, user) {
     referrals: "Referral rewards will be introduced in a future release."
   };
 
-  if (section === "profile") {
-    content.innerHTML = `
-      <h2>My Profile</h2>
-      <div class="dash-card">
-        <h3>Account Information</h3>
-        <p>Email: <span id="blDashEmail"></span></p>
-        <p>Account: Signed in</p>
-        <p>Full name: <span id="blDashName">Not available yet</span></p>
-      </div>
-      <p>Your account is connected to BusLens.</p>
-    `;
+ if (section === "profile") {
+  content.innerHTML = `
+    <h2>My Profile</h2>
+    <div class="dash-card">
+      <h3>Account Information</h3>
+      <p>Email: <span id="blDashEmail"></span></p>
+      <p>Full Name: <span id="blDashName">Loading...</span></p>
+      <p>Account: Active</p>
+    </div>
+    <div class="dash-card">
+      <h3>Profile Details</h3>
+      <p>Manage your personal travel account.</p>
+    </div>
+  `;
 
-    document.getElementById("blDashEmail").textContent =
-      user?.email || "Not available";
+  document.getElementById("blDashEmail").textContent =
+    user?.email || "Not available";
 
-    return;
+  try {
+    const profile = await getUserProfile();
+
+    document.getElementById("blDashName").textContent =
+      profile?.full_name || "Not added yet";
+  } catch (error) {
+    document.getElementById("blDashName").textContent =
+      "Profile unavailable";
+    console.error("Profile loading error:", error);
   }
+
+  return;
+ }
 
   if (section === "wallet" || section === "referrals") {
     content.innerHTML = `
