@@ -247,9 +247,10 @@ export async function searchBuses(source, destination, date) {
         logo_url
       ),
       routes!inner (
-        source,
-        destination
-      )
+  id,
+  source,
+  destination
+)
     `)
     .ilike("routes.source", from)
     .ilike("routes.destination", to)
