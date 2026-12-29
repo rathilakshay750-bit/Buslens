@@ -157,6 +157,7 @@ export async function handleRequest(
 
   if (req.method === "OPTIONS") {
     return new Response("ok", {
+      status: 200,
       headers: corsHeaders(req),
     });
   }
@@ -215,6 +216,20 @@ export async function handleRequest(
 
     const providerResponses =
       await searchAllProviders(request);
+
+    if (providerResponses.length === 0) {
+      return jsonResponse(req, {
+        success: true,
+        service: "BusLens Inventory Gateway",
+        status: "READY_FOR_PROVIDER_INTEGRATION",
+        search: request,
+        providers: [],
+        results: [],
+        isBookable: false,
+        message:
+          "No authorized live inventory providers are configured yet.",
+      });
+    }
 
     const results = providerResponses.flatMap(
       (provider) => provider.results,
