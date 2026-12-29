@@ -141,4 +141,46 @@ Deno.test("BusLens provider registry protections", async (t) => {
       throw new Error("Valid provider response failed");
     }
   });
+
+  await t.step("Aborts provider request after timeout", async () => {
+    const id = "timeout-abort-test";
+    let signalWasAborted = false;
+
+    registerProvider(
+      makeProvider(id, {
+        search: async (
+          _request,
+          signal,
+        ): Promise<ProviderSearchResponse> => {
+          if (!signal) {
+            throw new Error("AbortSignal was not provided");
+          }
+
+          return await new Promise<ProviderSearchResponse>(
+            (_resolve, reject) => {
+              signal.addEventListener(
+                "abort",
+                () => {
+                  signalWasAborted = true;
+                  reject(new Error("Request aborted"));
+                },
+                { once: true },
+              );
+            },
+          );
+        },
+      }),
+    );
+
+    const results = await searchAllProviders(request);
+    const result = results.find((item) => item.providerId === id);
+
+    if (!result || result.status !== "ERROR") {
+      throw new Error("Timed-out provider did not return an error");
+    }
+
+    if (!signalWasAborted) {
+      throw new Error("Provider request was not aborted");
+    }
+  });
 });
