@@ -1,1 +1,27 @@
+name: BusLens Provider Tests
 
+on:
+  push:
+    branches:
+      - version-6
+  pull_request:
+    branches:
+      - version-6
+
+jobs:
+  test:
+    name: Run Provider Normalizer Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Run normalizer tests
+        working-directory: supabase/functions/hyper-processor/providers
+        run: deno test normalizer.test.ts
