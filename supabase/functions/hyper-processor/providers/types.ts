@@ -38,19 +38,36 @@ export interface ProviderBusResult {
   isLiveVerified: boolean;
 }
 
+export type ProviderStatus =
+  | "LIVE"
+  | "UNAVAILABLE"
+  | "NOT_CONFIGURED"
+  | "ERROR";
+
+export type ProviderDiagnosticCode =
+  | "OK"
+  | "NOT_CONFIGURED"
+  | "CONFIGURATION_CHECK_FAILED"
+  | "TIMEOUT"
+  | "INVALID_RESPONSE"
+  | "PROVIDER_UNAVAILABLE"
+  | "PROVIDER_ERROR";
+
 export interface ProviderSearchResponse {
   providerId: string;
   providerName: string;
 
   success: boolean;
-  status:
-    | "LIVE"
-    | "UNAVAILABLE"
-    | "NOT_CONFIGURED"
-    | "ERROR";
+  status: ProviderStatus;
 
   results: ProviderBusResult[];
   error?: string;
+
+  /** Time taken by the provider search, in milliseconds. */
+  latencyMs?: number;
+
+  /** Machine-readable reason for the provider's status. */
+  diagnosticCode?: ProviderDiagnosticCode;
 }
 
 export interface BusInventoryProvider {
