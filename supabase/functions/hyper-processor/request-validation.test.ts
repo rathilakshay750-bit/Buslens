@@ -1,110 +1,99 @@
+import { validateSearchRequest } from "./request-validation.ts";
 
-import type { ProviderSearchRequest } from "./providers/types.ts";
+Deno.test("BusLens gateway request validation", async (t) => {
+  await t.step("Rejects null request", () => {
+    const result = validateSearchRequest(null);
+    if (result.valid) throw new Error("Null request was accepted");
+  });
 
-export type SearchValidationResult =
-  | {
-      valid: true;
-      data: ProviderSearchRequest;
+  await t.step("Rejects array request", () => {
+    const result = validateSearchRequest([]);
+    if (result.valid) throw new Error("Array request was accepted");
+  });
+
+  await t.step("Rejects missing fields", () => {
+    const result = validateSearchRequest({ source: "Delhi" });
+    if (result.valid) throw new Error("Incomplete request was accepted");
+  });
+
+  await t.step("Rejects non-text fields", () => {
+    const result = validateSearchRequest({
+      source: 123,
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    });
+    if (result.valid) throw new Error("Non-text input was accepted");
+  });
+
+  await t.step("Rejects empty city names", () => {
+    const result = validateSearchRequest({
+      source: " ",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    });
+    if (result.valid) throw new Error("Empty city name was accepted");
+  });
+
+  await t.step("Rejects control characters", () => {
+    const result = validateSearchRequest({
+      source: "Del\ni",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    });
+    if (result.valid) throw new Error("Control character was accepted");
+  });
+
+  await t.step("Rejects city names over 80 characters", () => {
+    const result = validateSearchRequest({
+      source: "D".repeat(81),
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    });
+    if (result.valid) throw new Error("Overlong city name was accepted");
+  });
+
+  await t.step("Rejects identical cities", () => {
+    const result = validateSearchRequest({
+      source: "New   Delhi",
+      destination: " new delhi ",
+      travelDate: "2026-12-30",
+    });
+    if (result.valid) throw new Error("Identical cities were accepted");
+  });
+
+  await t.step("Rejects invalid date format", () => {
+    const result = validateSearchRequest({
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "30-12-2026",
+    });
+    if (result.valid) throw new Error("Invalid date format was accepted");
+  });
+
+  await t.step("Rejects invalid calendar dates", () => {
+    const result = validateSearchRequest({
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "2026-02-30",
+    });
+    if (result.valid) throw new Error("Invalid calendar date was accepted");
+  });
+
+  await t.step("Accepts and normalizes valid requests", () => {
+    const result = validateSearchRequest({
+      source: "  New   Delhi ",
+      destination: " Jaipur ",
+      travelDate: "2026-12-30",
+    });
+
+    if (!result.valid) throw new Error("Valid request was rejected");
+
+    if (
+      result.data.source !== "New Delhi" ||
+      result.data.destination !== "Jaipur" ||
+      result.data.travelDate !== "2026-12-30"
+    ) {
+      throw new Error("Valid request was not normalized correctly");
     }
-  | {
-      valid: false;
-      error: string;
-    };
-
-export function validateSearchRequest(
-  body: unknown,
-): SearchValidationResult {
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    Array.isArray(body)
-  ) {
-    return {
-      valid: false,
-      error: "Request body must be a JSON object",
-    };
-  }
-
-  const input = body as Record<string, unknown>;
-
-  if (
-    typeof input.source !== "string" ||
-    typeof input.destination !== "string" ||
-    typeof input.travelDate !== "string"
-  ) {
-    return {
-      valid: false,
-      error: "Source, destination and travel date must be text",
-    };
-  }
-
-  const source = input.source.trim().replace(/\s+/g, " ");
-  const destination = input.destination.trim().replace(/\s+/g, " ");
-  const travelDate = input.travelDate.trim();
-
-  if (!source || !destination || !travelDate) {
-    return {
-      valid: false,
-      error: "Source, destination and travel date are required",
-    };
-  }
-
-  const hasControlCharacters = (value: string) =>
-    /[\u0000-\u001F\u007F]/.test(value);
-
-  if (
-    hasControlCharacters(source) ||
-    hasControlCharacters(destination)
-  ) {
-    return {
-      valid: false,
-      error: "City names contain invalid characters",
-    };
-  }
-
-  if (source.length > 80 || destination.length > 80) {
-    return {
-      valid: false,
-      error: "City name is too long",
-    };
-  }
-
-  if (
-    source.localeCompare(destination, undefined, {
-      sensitivity: "accent",
-    }) === 0
-  ) {
-    return {
-      valid: false,
-      error: "Source and destination must be different",
-    };
-  }
-
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) {
-    return {
-      valid: false,
-      error: "Date must use YYYY-MM-DD format",
-    };
-  }
-
-  const parsedDate = new Date(`${travelDate}T00:00:00Z`);
-
-  if (
-    Number.isNaN(parsedDate.getTime()) ||
-    parsedDate.toISOString().slice(0, 10) !== travelDate
-  ) {
-    return {
-      valid: false,
-      error: "Invalid travel date",
-    };
-  }
-
-  return {
-    valid: true,
-    data: {
-      source,
-      destination,
-      travelDate,
-    },
-  };
-}
+  });
+});
