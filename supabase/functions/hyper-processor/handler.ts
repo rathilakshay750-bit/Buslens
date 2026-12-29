@@ -78,6 +78,19 @@ export async function handleRequest(req: Request): Promise<Response> {
 
     const providerResponses = await searchAllProviders(request);
 
+    if (providerResponses.length === 0) {
+      return responseJSON({
+        success: true,
+        service: "BusLens Inventory Gateway",
+        status: "READY_FOR_PROVIDER_INTEGRATION",
+        search: request,
+        providers: [],
+        results: [],
+        isBookable: false,
+        message: "No inventory providers are configured yet.",
+      });
+    }
+
     const results = providerResponses.flatMap(
       (provider) => provider.results,
     );
