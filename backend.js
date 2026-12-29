@@ -386,3 +386,37 @@ export async function testBackendConnection() {
 }
 
 console.log("BusLens V9 Supabase backend loaded.");
+// ==========================================
+// BUSLENS EDGE FUNCTION GATEWAY
+// ==========================================
+
+export async function validateInventorySearch(
+  source,
+  destination,
+  travelDate
+) {
+  const { data, error } = await supabase.functions.invoke(
+    "hyper-processor",
+    {
+      body: {
+        source,
+        destination,
+        travelDate
+      }
+    }
+  );
+
+  if (error) {
+    throw new Error(
+      error.message || "Inventory gateway request failed"
+    );
+  }
+
+  if (!data || !data.success) {
+    throw new Error(
+      data?.error || "Inventory gateway rejected the request"
+    );
+  }
+
+  return data;
+}
