@@ -6,9 +6,9 @@ import {
   searchAllProviders,
 } from "./providers/registry.ts";
 
-import type {
-  ProviderSearchRequest,
-} from "./providers/types.ts";
+import {
+  validateSearchRequest,
+} from "./request-validation.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +29,9 @@ function responseJSON(data: unknown, status = 200) {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", {
+      headers: corsHeaders,
+    });
   }
 
   if (req.method !== "POST") {
@@ -39,59 +41,29 @@ serve(async (req) => {
     }, 405);
   }
 
+  let body: unknown;
+
   try {
-    const body = await req.json();
+    body = await req.json();
+  } catch {
+    return responseJSON({
+      success: false,
+      error: "Invalid JSON request body",
+    }, 400);
+  }
 
-    const source = String(body.source ?? "").trim();
-    const destination = String(body.destination ?? "").trim();
-    const travelDate = String(body.travelDate ?? "").trim();
+  const validation = validateSearchRequest(body);
 
-    if (!source || !destination || !travelDate) {
-      return responseJSON({
-        success: false,
-        error: "Source, destination and travel date are required",
-      }, 400);
-    }
+  if (!validation.valid) {
+    return responseJSON({
+      success: false,
+      error: validation.error,
+    }, 400);
+  }
 
-    if (source.toLowerCase() === destination.toLowerCase()) {
-      return responseJSON({
-        success: false,
-        error: "Source and destination must be different",
-      }, 400);
-    }
+  const request = validation.data;
 
-    if (source.length > 80 || destination.length > 80) {
-      return responseJSON({
-        success: false,
-        error: "City name is too long",
-      }, 400);
-    }
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) {
-      return responseJSON({
-        success: false,
-        error: "Date must use YYYY-MM-DD format",
-      }, 400);
-    }
-
-    const parsedDate = new Date(`${travelDate}T00:00:00Z`);
-
-    if (
-      Number.isNaN(parsedDate.getTime()) ||
-      parsedDate.toISOString().slice(0, 10) !== travelDate
-    ) {
-      return responseJSON({
-        success: false,
-        error: "Invalid travel date",
-      }, 400);
-    }
-
-    const request: ProviderSearchRequest = {
-      source,
-      destination,
-      travelDate,
-    };
-
+  try {
     const registeredProviders = getRegisteredProviders();
 
     if (registeredProviders.length === 0) {
@@ -102,6 +74,7 @@ serve(async (req) => {
         search: request,
         providers: [],
         results: [],
+        isBookable: false,
         message:
           "Search validated. No inventory providers are registered yet.",
       });
@@ -127,7 +100,7 @@ serve(async (req) => {
   } catch {
     return responseJSON({
       success: false,
-      error: "Invalid request or gateway processing error",
-    }, 400);
+      error: "Gateway processing error",
+    }, 500);
   }
 });
