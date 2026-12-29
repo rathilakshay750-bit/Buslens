@@ -35,3 +35,7 @@ jobs:
       - name: Run gateway validation tests
         working-directory: supabase/functions/hyper-processor
         run: deno test --no-check request-validation.test.ts
+
+      - name: Run gateway HTTP integration tests
+        working-directory: supabase/functions/hyper-processor
+        run: deno test --no-check index.test.ts
