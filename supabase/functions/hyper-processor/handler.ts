@@ -1,3 +1,4 @@
+
 import {
   getRegisteredProviders,
   searchAllProviders,
@@ -9,11 +10,55 @@ import {
 
 const MAX_REQUEST_SIZE = 16 * 1024;
 
+const ALLOWED_ORIGINS = new Set([
+  "https://rathilakshay750-bit.github.io",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+
+function allowedOrigin(req: Request): boolean {
+  const origin = req.headers.get("Origin");
+  return !origin || ALLOWED_ORIGINS.has(origin);
+}
+
+function corsHeaders(req: Request): HeadersInit {
+  const origin = req.headers.get("Origin");
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers":
+      "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
+}
+
+function jsonResponse(
+  req: Request,
+  data: unknown,
+  status = 200,
+): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders(req),
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 type BodyReadResult =
   | { success: true; body: unknown }
   | { success: false; error: string; status: number };
 
-async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
+async function readLimitedJSON(
+  req: Request,
+): Promise<BodyReadResult> {
   const contentLength = req.headers.get("Content-Length");
 
   if (contentLength !== null) {
@@ -33,7 +78,7 @@ async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
     if (declaredSize > MAX_REQUEST_SIZE) {
       return {
         success: false,
-        error: "Request body is too large. Maximum size is 16 KB.",
+        error: "Request body exceeds 16 KB",
         status: 413,
       };
     }
@@ -42,7 +87,7 @@ async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
   if (!req.body) {
     return {
       success: false,
-      error: "Invalid JSON request body",
+      error: "Request body is required",
       status: 400,
     };
   }
@@ -64,7 +109,7 @@ async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
 
         return {
           success: false,
-          error: "Request body is too large. Maximum size is 16 KB.",
+          error: "Request body exceeds 16 KB",
           status: 413,
         };
       }
@@ -99,60 +144,63 @@ async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
   }
 }
 
-export async function handleRequest(req: Request): Promise<Response> {
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers":
-      "authorization, x-client-info, apikey, content-type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-  };
-
-  function responseJSON(data: unknown, status = 200) {
-    return new Response(JSON.stringify(data), {
-      status,
-      headers: {
-        ...corsHeaders,
-        "Content-Type": "application/json",
-      },
-    });
+export async function handleRequest(
+  req: Request,
+): Promise<Response> {
+  if (!allowedOrigin(req)) {
+    return jsonResponse(
+      req,
+      { success: false, error: "Origin not allowed" },
+      403,
+    );
   }
 
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response("ok", {
+      headers: corsHeaders(req),
+    });
   }
 
   if (req.method !== "POST") {
-    return responseJSON({
-      success: false,
-      error: "POST method required",
-    }, 405);
+    return jsonResponse(
+      req,
+      { success: false, error: "POST method required" },
+      405,
+    );
   }
 
   const bodyResult = await readLimitedJSON(req);
 
   if (!bodyResult.success) {
-    return responseJSON({
-      success: false,
-      error: bodyResult.error,
-    }, bodyResult.status);
+    return jsonResponse(
+      req,
+      {
+        success: false,
+        error: bodyResult.error,
+      },
+      bodyResult.status,
+    );
   }
 
   const validation = validateSearchRequest(bodyResult.body);
 
   if (!validation.valid) {
-    return responseJSON({
-      success: false,
-      error: validation.error,
-    }, 400);
+    return jsonResponse(
+      req,
+      {
+        success: false,
+        error: validation.error,
+      },
+      400,
+    );
   }
 
-  const request = validation.data;
-
   try {
+    const request = validation.data;
     const registeredProviders = getRegisteredProviders();
 
     if (registeredProviders.length === 0) {
-      return responseJSON({
+      return jsonResponse(req, {
         success: true,
         service: "BusLens Inventory Gateway",
         status: "READY_FOR_PROVIDER_INTEGRATION",
@@ -161,44 +209,38 @@ export async function handleRequest(req: Request): Promise<Response> {
         results: [],
         isBookable: false,
         message:
-          "Search validated. No inventory providers are registered yet.",
+          "Search validated. No authorized live inventory providers are connected.",
       });
     }
 
-    const providerResponses = await searchAllProviders(request);
-
-    if (providerResponses.length === 0) {
-      return responseJSON({
-        success: true,
-        service: "BusLens Inventory Gateway",
-        status: "READY_FOR_PROVIDER_INTEGRATION",
-        search: request,
-        providers: [],
-        results: [],
-        isBookable: false,
-        message: "No inventory providers are configured yet.",
-      });
-    }
+    const providerResponses =
+      await searchAllProviders(request);
 
     const results = providerResponses.flatMap(
       (provider) => provider.results,
     );
 
-    return responseJSON({
+    return jsonResponse(req, {
       success: true,
       service: "BusLens Inventory Gateway",
       status: "PROVIDER_SEARCH_COMPLETED",
       search: request,
       providers: providerResponses,
       results,
-      isBookable: results.some((bus) => bus.isBookable),
+      isBookable: results.some(
+        (bus) => bus.isBookable,
+      ),
       message:
-        "Provider search completed. Check each provider's status and verification fields.",
+        "Provider search completed. Verify each provider's live status before relying on results.",
     });
   } catch {
-    return responseJSON({
-      success: false,
-      error: "Gateway processing error",
-    }, 500);
+    return jsonResponse(
+      req,
+      {
+        success: false,
+        error: "Gateway processing error",
+      },
+      500,
+    );
   }
 }
