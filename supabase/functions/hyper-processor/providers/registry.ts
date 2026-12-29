@@ -7,7 +7,7 @@ import type {
 
 // ==========================================
 // BUSLENS PROVIDER REGISTRY
-// Timeout + Failure Isolation + Validation
+// Timeout + AbortSignal + Failure Isolation
 // ==========================================
 
 const providers: BusInventoryProvider[] = [];
@@ -64,22 +64,25 @@ export function getRegisteredProviders(): BusInventoryProvider[] {
   return [...providers];
 }
 
-// Search one provider with timeout and failure isolation
+// Search one provider with timeout and cancellation support
 async function searchProviderWithTimeout(
   provider: BusInventoryProvider,
   request: ProviderSearchRequest,
 ): Promise<ProviderSearchResponse> {
+  const controller = new AbortController();
+
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
   try {
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
+        controller.abort();
         reject(new Error("Provider timeout"));
       }, PROVIDER_TIMEOUT_MS);
     });
 
     const searchPromise = Promise.resolve().then(
-      () => provider.search(request),
+      () => provider.search(request, controller.signal),
     );
 
     const response = await Promise.race([
