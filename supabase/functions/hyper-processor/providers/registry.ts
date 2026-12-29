@@ -2,13 +2,14 @@
 import type {
   BusInventoryProvider,
   ProviderBusResult,
+  ProviderDiagnosticCode,
   ProviderSearchRequest,
   ProviderSearchResponse,
 } from "./types.ts";
 
 // ==========================================
 // BUSLENS PROVIDER REGISTRY
-// Strict Response Validation
+// Strict Validation + Diagnostics
 // Timeout + AbortSignal + Failure Isolation
 // ==========================================
 
@@ -26,6 +27,8 @@ const VALID_STATUSES = [
 function errorResponse(
   provider: BusInventoryProvider,
   message: string,
+  diagnosticCode: ProviderDiagnosticCode,
+  latencyMs = 0,
 ): ProviderSearchResponse {
   return {
     providerId: provider.providerId,
@@ -34,6 +37,8 @@ function errorResponse(
     status: "ERROR",
     results: [],
     error: message,
+    diagnosticCode,
+    latencyMs,
   };
 }
 
@@ -246,6 +251,21 @@ function validProviderResponse(
   );
 }
 
+function diagnosticForStatus(
+  status: ProviderSearchResponse["status"],
+): ProviderDiagnosticCode {
+  switch (status) {
+    case "LIVE":
+      return "OK";
+    case "UNAVAILABLE":
+      return "PROVIDER_UNAVAILABLE";
+    case "NOT_CONFIGURED":
+      return "NOT_CONFIGURED";
+    case "ERROR":
+      return "PROVIDER_ERROR";
+  }
+}
+
 // Register a provider safely
 export function registerProvider(
   provider: BusInventoryProvider,
@@ -288,12 +308,15 @@ async function searchProviderWithTimeout(
   request: ProviderSearchRequest,
 ): Promise<ProviderSearchResponse> {
   const controller = new AbortController();
+  const startedAt = performance.now();
 
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
 
   try {
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutId = setTimeout(() => {
+        timedOut = true;
         controller.abort();
         reject(new Error("Provider timeout"));
       }, PROVIDER_TIMEOUT_MS);
@@ -308,18 +331,43 @@ async function searchProviderWithTimeout(
       timeoutPromise,
     ]);
 
+    const latencyMs = Math.round(
+      performance.now() - startedAt,
+    );
+
     if (!validProviderResponse(response, request, provider)) {
       return errorResponse(
         provider,
         "Provider returned an invalid response",
+        "INVALID_RESPONSE",
+        latencyMs,
       );
     }
 
-    return response;
+    return {
+      ...response,
+      latencyMs,
+      diagnosticCode: diagnosticForStatus(response.status),
+    };
   } catch {
+    const latencyMs = Math.round(
+      performance.now() - startedAt,
+    );
+
+    if (timedOut) {
+      return errorResponse(
+        provider,
+        "Provider search timed out",
+        "TIMEOUT",
+        latencyMs,
+      );
+    }
+
     return errorResponse(
       provider,
-      "Provider unavailable or timed out",
+      "Provider search failed",
+      "PROVIDER_ERROR",
+      latencyMs,
     );
   } finally {
     if (timeoutId !== undefined) {
@@ -346,6 +394,7 @@ export async function searchAllProviders(
       return errorResponse(
         provider,
         "Provider configuration check failed",
+        "CONFIGURATION_CHECK_FAILED",
       );
     }
   });
