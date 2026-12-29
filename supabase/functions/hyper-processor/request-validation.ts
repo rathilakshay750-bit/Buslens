@@ -31,6 +31,19 @@ export function validateSearchRequest(
     };
   }
 
+  const hasControlCharacters = (value: string) =>
+    /[\u0000-\u001F\u007F]/.test(value);
+
+  if (
+    hasControlCharacters(input.source) ||
+    hasControlCharacters(input.destination)
+  ) {
+    return {
+      valid: false,
+      error: "City names contain invalid characters",
+    };
+  }
+
   const source = input.source.trim().replace(/\s+/g, " ");
   const destination = input.destination.trim().replace(/\s+/g, " ");
   const travelDate = input.travelDate.trim();
@@ -39,19 +52,6 @@ export function validateSearchRequest(
     return {
       valid: false,
       error: "Source, destination and travel date are required",
-    };
-  }
-
-  const hasControlCharacters = (value: string) =>
-    /[\u0000-\u001F\u007F]/.test(value);
-
-  if (
-    hasControlCharacters(source) ||
-    hasControlCharacters(destination)
-  ) {
-    return {
-      valid: false,
-      error: "City names contain invalid characters",
     };
   }
 
