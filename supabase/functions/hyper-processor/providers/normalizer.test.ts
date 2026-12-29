@@ -28,12 +28,17 @@ function normalize(
     isBookable?: boolean;
   } = {},
 ) {
+  const normalizedOptions = {
+    allowedBookingHosts: ["example.com"],
+    ...options,
+  };
+
   return normalizeProviderBus(
     { ...validBus, ...overrides },
     request,
     "test",
     "Test Provider",
-    options,
+    normalizedOptions,
   );
 }
 
@@ -51,9 +56,7 @@ Deno.test("Rejects invalid provider data", () => {
 });
 
 Deno.test("Accepts valid provider data", () => {
-  const result = normalize({}, {
-    allowedBookingHosts: ["example.com"],
-  });
+  const result = normalize();
 
   if (result === null) {
     throw new Error("Valid provider data was rejected");
@@ -149,8 +152,6 @@ Deno.test("Rejects unapproved booking domains", () => {
 Deno.test("Rejects HTTP booking URLs", () => {
   const result = normalize({
     bookingUrl: "http://example.com/book",
-  }, {
-    allowedBookingHosts: ["example.com"],
   });
 
   if (result !== null) {
@@ -161,8 +162,6 @@ Deno.test("Rejects HTTP booking URLs", () => {
 Deno.test("Rejects booking URLs containing credentials", () => {
   const result = normalize({
     bookingUrl: "https://user:password@example.com/book",
-  }, {
-    allowedBookingHosts: ["example.com"],
   });
 
   if (result !== null) {
@@ -173,8 +172,6 @@ Deno.test("Rejects booking URLs containing credentials", () => {
 Deno.test("Accepts an approved booking subdomain", () => {
   const result = normalize({
     bookingUrl: "https://tickets.example.com/book",
-  }, {
-    allowedBookingHosts: ["example.com"],
   });
 
   if (result === null) {
@@ -184,7 +181,6 @@ Deno.test("Accepts an approved booking subdomain", () => {
 
 Deno.test("Does not mark unverified results bookable", () => {
   const result = normalize({}, {
-    allowedBookingHosts: ["example.com"],
     isBookable: true,
     isLiveVerified: false,
   });
@@ -196,7 +192,6 @@ Deno.test("Does not mark unverified results bookable", () => {
 
 Deno.test("Marks results bookable only when verified and approved", () => {
   const result = normalize({}, {
-    allowedBookingHosts: ["example.com"],
     isBookable: true,
     isLiveVerified: true,
   });
