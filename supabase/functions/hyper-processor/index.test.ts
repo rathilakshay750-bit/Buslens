@@ -1,11 +1,10 @@
-
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 import { handleRequest } from "./handler.ts";
 import { registerProvider } from "./providers/registry.ts";
 
 Deno.test("BusLens gateway HTTP integration tests", async (t) => {
-  await t.step("Accepts a valid POST request with no registered providers", async () => {
+  await t.step("Returns a clear response when no providers are registered", async () => {
     const req = new Request("http://localhost/hyper-processor", {
       method: "POST",
       headers: {
@@ -25,8 +24,14 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
     assertEquals(data.success, true);
     assertEquals(data.status, "READY_FOR_PROVIDER_INTEGRATION");
     assertEquals(data.search.source, "Delhi");
+    assertEquals(data.search.destination, "Jaipur");
+    assertEquals(data.providers.length, 0);
     assertEquals(data.results.length, 0);
     assertEquals(data.isBookable, false);
+    assertEquals(
+      data.message,
+      "Search validated. No inventory providers are registered yet.",
+    );
   });
 
   await t.step("Handles registered but unconfigured providers", async () => {
