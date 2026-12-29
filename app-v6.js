@@ -60,6 +60,7 @@ if (form && !$("#blDemoToggle")) {
       fromInput?.value?.trim() &&
       toInput?.value?.trim() &&
       dateInput?.value
+      const passengerCount = Number($("#travellers")?.value || 1);
     ) {
       form.dispatchEvent(
         new Event("submit", { bubbles: true, cancelable: true })
