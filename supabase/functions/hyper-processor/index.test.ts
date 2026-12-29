@@ -2,9 +2,10 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 import { handleRequest } from "./handler.ts";
+import { registerProvider } from "./providers/registry.ts";
 
 Deno.test("BusLens gateway HTTP integration tests", async (t) => {
-  await t.step("Accepts a valid POST request", async () => {
+  await t.step("Accepts a valid POST request with no registered providers", async () => {
     const req = new Request("http://localhost/hyper-processor", {
       method: "POST",
       headers: {
@@ -24,6 +25,45 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
     assertEquals(data.success, true);
     assertEquals(data.status, "READY_FOR_PROVIDER_INTEGRATION");
     assertEquals(data.search.source, "Delhi");
+    assertEquals(data.results.length, 0);
+    assertEquals(data.isBookable, false);
+  });
+
+  await t.step("Handles registered but unconfigured providers", async () => {
+    registerProvider({
+      providerId: "test-unconfigured",
+      providerName: "Test Unconfigured Provider",
+      isConfigured: () => false,
+      search: async () => {
+        throw new Error("Search should not run for an unconfigured provider");
+      },
+    });
+
+    const req = new Request("http://localhost/hyper-processor", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        source: "Delhi",
+        destination: "Jaipur",
+        travelDate: "2026-12-30",
+      }),
+    });
+
+    const response = await handleRequest(req);
+    const data = await response.json();
+
+    assertEquals(response.status, 200);
+    assertEquals(data.success, true);
+    assertEquals(data.status, "READY_FOR_PROVIDER_INTEGRATION");
+    assertEquals(data.providers.length, 0);
+    assertEquals(data.results.length, 0);
+    assertEquals(data.isBookable, false);
+    assertEquals(
+      data.message,
+      "No inventory providers are configured yet.",
+    );
   });
 
   await t.step("Rejects invalid JSON", async () => {
