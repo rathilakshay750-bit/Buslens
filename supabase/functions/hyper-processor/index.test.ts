@@ -9,22 +9,24 @@ const MAX_REQUEST_SIZE = 16 * 1024;
 function createSearchRequest(body: string): Request {
   return new Request("http://localhost/hyper-processor", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body,
+  });
+}
+
+function validSearchBody(): string {
+  return JSON.stringify({
+    source: "Delhi",
+    destination: "Jaipur",
+    travelDate: "2026-12-30",
   });
 }
 
 Deno.test("BusLens gateway HTTP integration tests", async (t) => {
   await t.step("Returns a clear response when no providers are registered", async () => {
-    const req = createSearchRequest(JSON.stringify({
-      source: "Delhi",
-      destination: "Jaipur",
-      travelDate: "2026-12-30",
-    }));
-
-    const response = await handleRequest(req);
+    const response = await handleRequest(
+      createSearchRequest(validSearchBody()),
+    );
     const data = await response.json();
 
     assertEquals(response.status, 200);
@@ -47,17 +49,13 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
       providerName: "Test Unconfigured Provider",
       isConfigured: () => false,
       search: async () => {
-        throw new Error("Search should not run for an unconfigured provider");
+        throw new Error("Search must not run");
       },
     });
 
-    const req = createSearchRequest(JSON.stringify({
-      source: "Delhi",
-      destination: "Jaipur",
-      travelDate: "2026-12-30",
-    }));
-
-    const response = await handleRequest(req);
+    const response = await handleRequest(
+      createSearchRequest(validSearchBody()),
+    );
     const data = await response.json();
 
     assertEquals(response.status, 200);
@@ -70,6 +68,63 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
       data.message,
       "No authorized live inventory providers are configured yet.",
     );
+  });
+
+  await t.step("Reports successful live provider searches", async () => {
+    registerProvider({
+      providerId: "test-live",
+      providerName: "Test Live Provider",
+      isConfigured: () => true,
+      search: async () => ({
+        providerId: "test-live",
+        providerName: "Test Live Provider",
+        success: true,
+        status: "LIVE",
+        results: [],
+      }),
+    });
+
+    const response = await handleRequest(
+      createSearchRequest(validSearchBody()),
+    );
+    const data = await response.json();
+
+    assertEquals(response.status, 200);
+    assertEquals(data.success, true);
+    assertEquals(data.status, "PROVIDER_SEARCH_COMPLETED");
+    assertEquals(data.providerSummary.total, 1);
+    assertEquals(data.providerSummary.live, 1);
+    assertEquals(data.results.length, 0);
+    assertEquals(data.isBookable, false);
+  });
+
+  await t.step("Reports partial results when a provider is unavailable", async () => {
+    registerProvider({
+      providerId: "test-unavailable",
+      providerName: "Test Unavailable Provider",
+      isConfigured: () => true,
+      search: async () => ({
+        providerId: "test-unavailable",
+        providerName: "Test Unavailable Provider",
+        success: false,
+        status: "UNAVAILABLE",
+        results: [],
+        error: "Provider temporarily unavailable",
+      }),
+    });
+
+    const response = await handleRequest(
+      createSearchRequest(validSearchBody()),
+    );
+    const data = await response.json();
+
+    assertEquals(response.status, 200);
+    assertEquals(data.success, true);
+    assertEquals(data.status, "PROVIDER_SEARCH_PARTIAL");
+    assertEquals(data.providerSummary.total, 2);
+    assertEquals(data.providerSummary.live, 1);
+    assertEquals(data.providerSummary.unavailable, 1);
+    assertEquals(data.isBookable, false);
   });
 
   await t.step("Rejects invalid JSON", async () => {
@@ -85,9 +140,7 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
 
   await t.step("Rejects missing fields", async () => {
     const response = await handleRequest(
-      createSearchRequest(JSON.stringify({
-        source: "Delhi",
-      })),
+      createSearchRequest(JSON.stringify({ source: "Delhi" })),
     );
     const data = await response.json();
 
@@ -108,10 +161,7 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
 
     assertEquals(response.status, 413);
     assertEquals(data.success, false);
-    assertEquals(
-      data.error,
-      "Request body exceeds 16 KB",
-    );
+    assertEquals(data.error, "Request body exceeds 16 KB");
   });
 
   await t.step("Accepts request bodies exactly 16 KB in size", async () => {
