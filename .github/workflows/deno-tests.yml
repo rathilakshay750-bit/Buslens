@@ -1,5 +1,5 @@
 
-name: BusLens Provider Tests
+name: BusLens Backend Tests
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    name: Run Provider Tests
+    name: Run Backend Tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -31,3 +31,7 @@ jobs:
       - name: Run provider tests
         working-directory: supabase/functions/hyper-processor/providers
         run: deno test --no-check normalizer.test.ts registry.test.ts
+
+      - name: Run gateway validation tests
+        working-directory: supabase/functions/hyper-processor
+        run: deno test --no-check request-validation.test.ts
