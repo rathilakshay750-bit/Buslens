@@ -6,25 +6,22 @@ import type {
 
 // ==========================================
 // BUSLENS PROVIDER RESPONSE NORMALIZER
+// Strict Validation
 // ==========================================
 
 export interface NormalizerOptions {
   isLiveVerified?: boolean;
   isBookable?: boolean;
+  allowedBookingHosts?: string[];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(
+  value: unknown,
+): value is Record<string, unknown> {
   return (
     typeof value === "object" &&
     value !== null &&
     !Array.isArray(value)
-  );
-}
-
-function validDate(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    !Number.isNaN(Date.parse(value))
   );
 }
 
@@ -37,6 +34,41 @@ function validText(
     value.trim().length > 0 &&
     value.trim().length <= maxLength
   );
+}
+
+function validTimestamp(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+
+  const isoPattern =
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+  if (!isoPattern.test(value)) return false;
+
+  return !Number.isNaN(Date.parse(value));
+}
+
+function validBookingUrl(
+  value: unknown,
+  allowedHosts: string[],
+): value is string {
+  if (typeof value !== "string") return false;
+
+  try {
+    const url = new URL(value);
+
+    return (
+      url.protocol === "https:" &&
+      url.username === "" &&
+      url.password === "" &&
+      allowedHosts.some(
+        (host) =>
+          url.hostname === host ||
+          url.hostname.endsWith(`.${host}`),
+      )
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeProviderBus(
@@ -63,9 +95,12 @@ export function normalizeProviderBus(
   const lastUpdated = raw.lastUpdated;
 
   if (!validText(tripId, 150)) return null;
-  if (!validDate(departure)) return null;
+  if (!validTimestamp(departure)) return null;
 
-  if (arrival !== null && !validDate(arrival)) {
+  if (
+    arrival !== null &&
+    !validTimestamp(arrival)
+  ) {
     return null;
   }
 
@@ -106,20 +141,25 @@ export function normalizeProviderBus(
     return null;
   }
 
+  const allowedHosts =
+    options.allowedBookingHosts ?? [];
+
   if (
     bookingUrl !== null &&
-    (
-      typeof bookingUrl !== "string" ||
-      !bookingUrl.startsWith("https://")
-    )
+    !validBookingUrl(bookingUrl, allowedHosts)
   ) {
     return null;
   }
 
-  if (!validDate(lastUpdated)) return null;
+  if (!validTimestamp(lastUpdated)) return null;
 
-  const liveVerified = options.isLiveVerified === true;
-  const bookable = options.isBookable === true;
+  const liveVerified =
+    options.isLiveVerified === true;
+
+  const bookable =
+    liveVerified &&
+    options.isBookable === true &&
+    bookingUrl !== null;
 
   return {
     providerId,
@@ -143,8 +183,7 @@ export function normalizeProviderBus(
     bookingUrl,
     lastUpdated,
 
-    // Never mark a result bookable without live verification.
-    isBookable: liveVerified && bookable,
+    isBookable: bookable,
     isLiveVerified: liveVerified,
   };
 }
