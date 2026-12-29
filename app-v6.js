@@ -484,7 +484,12 @@ function clearFilters() {
   $("#blDeparture").value = "all";
   $("#blSort").value = "recommended";
 
-  filteredBuses = [...allBuses];
+allBuses = allBuses.filter(bus => {
+  const seats = getSeats(bus);
+  return seats === 0 || seats >= passengerCount;
+});
+
+filteredBuses = [...allBuses];
   renderBuses(filteredBuses);
   updateFilterCount();
 }
