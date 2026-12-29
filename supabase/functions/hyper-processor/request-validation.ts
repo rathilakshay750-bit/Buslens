@@ -1,15 +1,8 @@
-
 import type { ProviderSearchRequest } from "./providers/types.ts";
 
 export type SearchValidationResult =
-  | {
-      valid: true;
-      data: ProviderSearchRequest;
-    }
-  | {
-      valid: false;
-      error: string;
-    };
+  | { valid: true; data: ProviderSearchRequest }
+  | { valid: false; error: string };
 
 export function validateSearchRequest(
   body: unknown,
@@ -38,14 +31,27 @@ export function validateSearchRequest(
     };
   }
 
-  const source = input.source.trim();
-  const destination = input.destination.trim();
+  const source = input.source.trim().replace(/\s+/g, " ");
+  const destination = input.destination.trim().replace(/\s+/g, " ");
   const travelDate = input.travelDate.trim();
 
   if (!source || !destination || !travelDate) {
     return {
       valid: false,
       error: "Source, destination and travel date are required",
+    };
+  }
+
+  const hasControlCharacters = (value: string) =>
+    /[\u0000-\u001F\u007F]/.test(value);
+
+  if (
+    hasControlCharacters(source) ||
+    hasControlCharacters(destination)
+  ) {
+    return {
+      valid: false,
+      error: "City names contain invalid characters",
     };
   }
 
@@ -56,7 +62,11 @@ export function validateSearchRequest(
     };
   }
 
-  if (source.toLowerCase() === destination.toLowerCase()) {
+  if (
+    source.localeCompare(destination, undefined, {
+      sensitivity: "accent",
+    }) === 0
+  ) {
     return {
       valid: false,
       error: "Source and destination must be different",
