@@ -61,5 +61,6 @@ export interface BusInventoryProvider {
 
   search(
     request: ProviderSearchRequest,
+    signal?: AbortSignal,
   ): Promise<ProviderSearchResponse>;
 }
