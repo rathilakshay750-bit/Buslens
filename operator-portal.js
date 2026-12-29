@@ -1,0 +1,539 @@
+import { supabase, getCurrentUser } from "./backend.js?v=12";
+
+const style = document.createElement("style");
+
+style.textContent = `
+#blOperatorModal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100001;
+  background:rgba(0,0,0,.75);
+  padding:14px;
+  overflow-y:auto;
+  box-sizing:border-box;
+}
+#blOperatorModal.open { display:block; }
+#blOperatorModal .op-panel {
+  max-width:760px;
+  margin:25px auto;
+  padding:22px;
+  border-radius:18px;
+  background:var(--card,#fff);
+  color:var(--text,#172033);
+}
+#blOperatorModal input,
+#blOperatorModal select {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  border:1px solid #bbb;
+  border-radius:8px;
+}
+#blOperatorModal label {
+  display:block;
+  font-weight:600;
+  margin-top:10px;
+}
+#blOperatorModal button {
+  cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  margin:5px 5px 5px 0;
+}
+#blOperatorModal .primary {
+  background:#2563eb;
+  color:white;
+  font-weight:bold;
+}
+#blOperatorModal .op-card {
+  padding:14px;
+  margin:12px 0;
+  border:1px solid #ddd;
+  border-radius:12px;
+}
+#blOperatorModal .op-message {
+  margin:12px 0;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+#blOperatorModal .op-note {
+  background:#eef4ff;
+  color:#17366c;
+  padding:13px;
+  border-radius:10px;
+  font-size:13px;
+}
+#blOperatorModal .op-close {
+  float:right;
+}
+`;
+
+document.head.appendChild(style);
+
+const modal = document.createElement("div");
+modal.id = "blOperatorModal";
+
+modal.innerHTML = `
+<div class="op-panel">
+  <button class="op-close" id="blOpClose">Close ✕</button>
+
+  <h2>🚌 BusLens Operator Portal</h2>
+  <p>Manage operator-submitted route and bus information.</p>
+
+  <div class="op-note">
+    This portal is only for authorised adult representatives
+    of genuine bus operating businesses. Do not register
+    unless you are authorised to represent an operator.
+    All submissions require BusLens review. Submitted
+    inventory is not independently verified and cannot
+    currently be booked through BusLens.
+  </div>
+
+  <p class="op-message" id="blOpMessage" role="status">
+    Checking account...
+  </p>
+
+  <div id="blOpContent"></div>
+</div>
+`;
+
+document.body.appendChild(modal);
+
+const content = document.getElementById("blOpContent");
+const message = document.getElementById("blOpMessage");
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+function make(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function field(form, labelText, name, type = "text", required = true) {
+  const label = make("label", labelText);
+  const input = document.createElement("input");
+
+  input.name = name;
+  input.type = type;
+  input.required = required;
+
+  if (type === "number") input.min = "0";
+
+  label.appendChild(input);
+  form.appendChild(label);
+
+  return input;
+}
+
+function addButton(parent, text, callback, className = "") {
+  const button = make("button", text, className);
+  button.type = "button";
+  button.addEventListener("click", callback);
+  parent.appendChild(button);
+  return button;
+}
+
+document.getElementById("blOpClose").onclick = () => {
+  modal.classList.remove("open");
+};
+
+modal.addEventListener("click", event => {
+  if (event.target === modal) {
+    modal.classList.remove("open");
+  }
+});
+
+async function loadPortal() {
+  content.replaceChildren();
+  showMessage("Checking your account...");
+
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      showMessage("Please sign in to continue.");
+      addButton(content, "Open sign-in", () => {
+        modal.classList.remove("open");
+        document.getElementById("blAccountButton")?.click();
+      }, "primary");
+      return;
+    }
+
+    const { data: operator, error } = await supabase
+      .from("operators")
+      .select("id,name,verification_status")
+      .eq("owner_user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!operator) {
+      showRegistrationForm(user);
+      return;
+    }
+
+    showMessage("Operator account status: " + operator.verification_status);
+
+    if (operator.verification_status !== "approved") {
+      content.appendChild(make("h3", "Verification pending"));
+      content.appendChild(make(
+        "p",
+        "Your operator profile must be approved by BusLens before you can submit routes and trips."
+      ));
+      content.appendChild(make("p", "Operator: " + operator.name));
+      return;
+    }
+
+    await showOperatorDashboard(operator, user);
+  } catch (error) {
+    showMessage(error.message || "Could not load the operator portal.");
+  }
+}
+
+function showRegistrationForm(user) {
+  content.replaceChildren();
+
+  content.appendChild(make("h3", "Operator registration"));
+  content.appendChild(make(
+    "p",
+    "Registration is restricted to authorised adult representatives of actual bus operating businesses."
+  ));
+
+  const form = document.createElement("form");
+
+  const name = field(form, "Registered business / operator name", "name");
+
+  const confirmation = document.createElement("input");
+  confirmation.type = "checkbox";
+  confirmation.required = true;
+
+  const confirmLabel = make(
+    "label",
+    "I am an adult and authorised to represent this bus operating business."
+  );
+  confirmLabel.prepend(confirmation);
+  form.appendChild(confirmLabel);
+
+  const submit = make("button", "Submit for review", "primary");
+  submit.type = "submit";
+  form.appendChild(submit);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    submit.disabled = true;
+    showMessage("Submitting registration...");
+
+    try {
+      const { error } = await supabase
+        .from("operators")
+        .insert({
+          name: name.value.trim(),
+          owner_user_id: user.id,
+          verification_status: "pending"
+        });
+
+      if (error) throw error;
+
+      showMessage("Registration submitted. Await BusLens approval.");
+      await loadPortal();
+    } catch (error) {
+      showMessage(error.message || "Registration failed.");
+      submit.disabled = false;
+    }
+  });
+
+  content.appendChild(form);
+}
+
+async function showOperatorDashboard(operator, user) {
+  content.replaceChildren();
+
+  content.appendChild(make("h3", operator.name));
+  content.appendChild(make("p", "Status: Approved"));
+
+  const routeSection = make("section");
+  routeSection.className = "op-card";
+  routeSection.appendChild(make("h3", "Add a route"));
+
+  const routeForm = document.createElement("form");
+
+  const source = field(routeForm, "Departure city", "source");
+  const destination = field(routeForm, "Destination city", "destination");
+
+  const routeSubmit = make("button", "Save route", "primary");
+  routeSubmit.type = "submit";
+  routeForm.appendChild(routeSubmit);
+
+  routeForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    routeSubmit.disabled = true;
+    showMessage("Saving route...");
+
+    try {
+      const { error } = await supabase.from("routes").insert({
+        source: source.value.trim(),
+        destination: destination.value.trim(),
+        owner_user_id: user.id
+      });
+
+      if (error) throw error;
+
+      showMessage("Route submitted successfully.");
+      await showOperatorDashboard(operator, user);
+    } catch (error) {
+      showMessage(error.message || "Could not save route.");
+      routeSubmit.disabled = false;
+    }
+  });
+
+  routeSection.appendChild(routeForm);
+  content.appendChild(routeSection);
+
+  const tripSection = make("section");
+  tripSection.className = "op-card";
+  tripSection.appendChild(make("h3", "Add bus trip"));
+
+  const tripForm = document.createElement("form");
+
+  const routeSelect = document.createElement("select");
+  routeSelect.required = true;
+  routeSelect.innerHTML = '<option value="">Loading routes...</option>';
+
+  const routeLabel = make("label", "Select route");
+  routeLabel.appendChild(routeSelect);
+  tripForm.appendChild(routeLabel);
+
+  const departure = field(tripForm, "Departure date and time", "departure", "datetime-local");
+  const arrival = field(tripForm, "Arrival date and time", "arrival", "datetime-local");
+
+  const busType = document.createElement("select");
+  [
+    ["AC Sleeper", "AC Sleeper"],
+    ["Non-AC Sleeper", "Non-AC Sleeper"],
+    ["AC Seater", "AC Seater"],
+    ["Non-AC Seater", "Non-AC Seater"],
+    ["Semi-Sleeper", "Semi-Sleeper"]
+  ].forEach(([label, value]) => {
+    const option = document.createElement("option");
+    option.textContent = label;
+    option.value = value;
+    busType.appendChild(option);
+  });
+
+  const busLabel = make("label", "Bus type");
+  busLabel.appendChild(busType);
+  tripForm.appendChild(busLabel);
+
+  const category = document.createElement("select");
+  [
+    ["Seater", "seater"],
+    ["Sleeper", "sleeper"],
+    ["Semi-sleeper", "semi-sleeper"]
+  ].forEach(([label, value]) => {
+    const option = document.createElement("option");
+    option.textContent = label;
+    option.value = value;
+    category.appendChild(option);
+  });
+
+  const categoryLabel = make("label", "Seat category");
+  categoryLabel.appendChild(category);
+  tripForm.appendChild(categoryLabel);
+
+  const seats = field(tripForm, "Available seats", "seats", "number");
+  const fare = field(tripForm, "Fare in INR", "fare", "number");
+
+  const ac = document.createElement("input");
+  ac.type = "checkbox";
+
+  const acLabel = make("label", "Air-conditioned bus");
+  acLabel.prepend(ac);
+  tripForm.appendChild(acLabel);
+
+  const tripSubmit = make("button", "Submit bus trip", "primary");
+  tripSubmit.type = "submit";
+  tripForm.appendChild(tripSubmit);
+
+  tripForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!routeSelect.value) {
+      showMessage("Please select a route.");
+      return;
+    }
+
+    const departureDate = new Date(departure.value);
+    const arrivalDate = new Date(arrival.value);
+
+    if (
+      !Number.isFinite(departureDate.getTime()) ||
+      !Number.isFinite(arrivalDate.getTime()) ||
+      arrivalDate <= departureDate
+    ) {
+      showMessage("Please enter valid departure and arrival times.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(Number(seats.value)) ||
+      Number(seats.value) <= 0 ||
+      !Number.isFinite(Number(fare.value)) ||
+      Number(fare.value) < 0
+    ) {
+      showMessage("Please enter valid seat and fare values.");
+      return;
+    }
+
+    tripSubmit.disabled = true;
+    showMessage("Submitting bus trip...");
+
+    try {
+      const { error } = await supabase.from("bus_trips").insert({
+        operator_id: operator.id,
+        route_id: routeSelect.value,
+        departure_time: departureDate.toISOString(),
+        arrival_time: arrivalDate.toISOString(),
+        bus_type: busType.value,
+        seat_category: category.value,
+        available_seats: Number(seats.value),
+        fare: Number(fare.value),
+        currency: "INR",
+        is_ac: ac.checked,
+        data_source: "OPERATOR_SUBMITTED"
+      });
+
+      if (error) throw error;
+
+      showMessage("Trip submitted. It is not live-verified or bookable.");
+      await loadTrips(operator);
+    } catch (error) {
+      showMessage(error.message || "Could not submit trip.");
+    } finally {
+      tripSubmit.disabled = false;
+    }
+  });
+
+  tripSection.appendChild(tripForm);
+  content.appendChild(tripSection);
+
+  try {
+    const { data: routes, error } = await supabase
+      .from("routes")
+      .select("id,source,destination")
+      .eq("owner_user_id", user.id)
+      .order("source");
+
+    if (error) throw error;
+
+    routeSelect.replaceChildren();
+
+    if (!routes?.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Add a route first";
+      routeSelect.appendChild(option);
+      tripSubmit.disabled = true;
+    } else {
+      routes.forEach(route => {
+        const option = document.createElement("option");
+        option.value = route.id;
+        option.textContent = route.source + " → " + route.destination;
+        routeSelect.appendChild(option);
+      });
+    }
+  } catch (error) {
+    showMessage("Could not load routes: " + error.message);
+  }
+
+  const tripsSection = make("section");
+  tripsSection.className = "op-card";
+  tripsSection.appendChild(make("h3", "Your submitted trips"));
+  tripsSection.id = "blOpTrips";
+  content.appendChild(tripsSection);
+
+  await loadTrips(operator);
+}
+
+async function loadTrips(operator) {
+  const section = document.getElementById("blOpTrips");
+  if (!section) return;
+
+  section.replaceChildren();
+  section.appendChild(make("h3", "Your submitted trips"));
+
+  const { data, error } = await supabase
+    .from("bus_trips")
+    .select("id,departure_time,arrival_time,bus_type,available_seats,fare,currency,routes(source,destination)")
+    .eq("operator_id", operator.id)
+    .eq("data_source", "OPERATOR_SUBMITTED")
+    .order("departure_time", { ascending: true });
+
+  if (error) {
+    section.appendChild(make("p", error.message));
+    return;
+  }
+
+  if (!data?.length) {
+    section.appendChild(make("p", "No submitted trips yet."));
+    return;
+  }
+
+  data.forEach(trip => {
+    const card = make("div");
+    card.className = "op-card";
+
+    card.appendChild(make(
+      "strong",
+      (trip.routes?.source || "Unknown") + " → " +
+      (trip.routes?.destination || "Unknown")
+    ));
+
+    card.appendChild(make("p", trip.bus_type || "Bus"));
+    card.appendChild(make("p", "Fare: ₹" + trip.fare));
+    card.appendChild(make("p", "Available seats: " + trip.available_seats));
+    card.appendChild(make(
+      "p",
+      "Departure: " + new Date(trip.departure_time).toLocaleString()
+    ));
+    card.appendChild(make(
+      "p",
+      "Status: OPERATOR-SUBMITTED · NOT LIVE VERIFIED · NOT BOOKABLE"
+    ));
+
+    section.appendChild(card);
+  });
+}
+
+function addPortalButton() {
+  if (document.getElementById("blOperatorButton")) return;
+
+  const actions = document.querySelector(".topbar .nav-actions");
+  if (!actions) return;
+
+  const button = make("button", "Operator Portal");
+  button.id = "blOperatorButton";
+
+  button.addEventListener("click", async () => {
+    modal.classList.add("open");
+    await loadPortal();
+  });
+
+  actions.appendChild(button);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", addPortalButton);
+} else {
+  addPortalButton();
+}
+
+console.log("BusLens Operator Portal loaded.");
