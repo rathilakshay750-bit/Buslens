@@ -164,6 +164,19 @@ function buildDiagnosticSummary(
     0,
   );
 
+  const live = responses.filter(
+    (provider) =>
+      provider.success && provider.status === "LIVE",
+  ).length;
+
+  const unavailable = responses.filter(
+    (provider) => provider.status === "UNAVAILABLE",
+  ).length;
+
+  const errors = responses.filter(
+    (provider) => provider.status === "ERROR",
+  ).length;
+
   const diagnosticCounts: Record<string, number> = {};
 
   for (const provider of responses) {
@@ -174,18 +187,13 @@ function buildDiagnosticSummary(
   }
 
   return {
+    // Keep total for backward compatibility.
+    total: registeredCount,
     registered: registeredCount,
     checked: responses.length,
-    live: responses.filter(
-      (provider) =>
-        provider.success && provider.status === "LIVE",
-    ).length,
-    unavailable: responses.filter(
-      (provider) => provider.status === "UNAVAILABLE",
-    ).length,
-    errors: responses.filter(
-      (provider) => provider.status === "ERROR",
-    ).length,
+    live,
+    unavailable,
+    errors,
     latency: {
       measuredProviders: latencies.length,
       totalMs: totalLatencyMs,
