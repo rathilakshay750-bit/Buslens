@@ -7,9 +7,12 @@ import type {
 
 // ==========================================
 // BUSLENS PROVIDER REGISTRY
+// Timeout + Failure Isolation
 // ==========================================
 
 const providers: BusInventoryProvider[] = [];
+
+const PROVIDER_TIMEOUT_MS = 10_000;
 
 export function registerProvider(
   provider: BusInventoryProvider,
@@ -31,6 +34,39 @@ export function getRegisteredProviders(): BusInventoryProvider[] {
   return [...providers];
 }
 
+async function searchProviderWithTimeout(
+  provider: BusInventoryProvider,
+  request: ProviderSearchRequest,
+): Promise<ProviderSearchResponse> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error("Provider timeout"));
+      }, PROVIDER_TIMEOUT_MS);
+    });
+
+    return await Promise.race([
+      provider.search(request),
+      timeoutPromise,
+    ]);
+  } catch {
+    return {
+      providerId: provider.providerId,
+      providerName: provider.providerName,
+      success: false,
+      status: "ERROR",
+      results: [],
+      error: "Provider unavailable or timed out",
+    };
+  } finally {
+    if (timeoutId !== undefined) {
+      clearTimeout(timeoutId);
+    }
+  }
+}
+
 export async function searchAllProviders(
   request: ProviderSearchRequest,
 ): Promise<ProviderSearchResponse[]> {
@@ -38,24 +74,9 @@ export async function searchAllProviders(
     (provider) => provider.isConfigured(),
   );
 
-  const responses = await Promise.allSettled(
-    configuredProviders.map((provider) => provider.search(request)),
+  return Promise.all(
+    configuredProviders.map((provider) =>
+      searchProviderWithTimeout(provider, request)
+    ),
   );
-
-  return responses.map((response, index) => {
-    if (response.status === "fulfilled") {
-      return response.value;
-    }
-
-    const provider = configuredProviders[index];
-
-    return {
-      providerId: provider.providerId,
-      providerName: provider.providerName,
-      success: false,
-      status: "ERROR",
-      results: [],
-      error: "Provider search failed",
-    };
-  });
 }
