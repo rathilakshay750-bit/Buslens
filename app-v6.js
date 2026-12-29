@@ -60,7 +60,6 @@ if (form && !$("#blDemoToggle")) {
       fromInput?.value?.trim() &&
       toInput?.value?.trim() &&
       dateInput?.value
-      const passengerCount = Number($("#travellers")?.value || 1);
     ) {
       form.dispatchEvent(
         new Event("submit", { bubbles: true, cancelable: true })
@@ -357,6 +356,7 @@ function showSearchStatus(message) {
   }
   if (status) status.textContent = message;
 }
+
 // ==========================================
 // FILTER PANEL
 // ==========================================
@@ -484,12 +484,7 @@ function clearFilters() {
   $("#blDeparture").value = "all";
   $("#blSort").value = "recommended";
 
-allBuses = allBuses.filter(bus => {
-  const seats = getSeats(bus);
-  return seats === 0 || seats >= passengerCount;
-});
-
-filteredBuses = [...allBuses];
+  filteredBuses = [...allBuses];
   renderBuses(filteredBuses);
   updateFilterCount();
 }
@@ -683,6 +678,7 @@ if (form) {
     const source = fromInput?.value?.trim();
     const destination = toInput?.value?.trim();
     const date = dateInput?.value;
+    const passengerCount = Number($("#travellers")?.value || 1);
 
     if (!source || !destination || !date) {
       alert("Please enter source, destination and journey date.");
@@ -737,6 +733,13 @@ if (form) {
         allBuses = [...providerListings, ...databaseListings];
         showSearchStatus(getGatewayMessage(gateway));
       }
+
+      // Keep listings with unknown seat counts visible.
+      // Hide only listings that report fewer seats than requested.
+      allBuses = allBuses.filter(bus => {
+        const seats = getSeats(bus);
+        return seats === 0 || seats >= passengerCount;
+      });
 
       filteredBuses = [...allBuses];
       createFilterPanel();
