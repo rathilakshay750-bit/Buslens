@@ -2,9 +2,9 @@ import {
   searchBuses,
   testBackendConnection,
   saveJourney,
-  getCurrentUser
+  getCurrentUser,
+  validateInventorySearch
 } from "./backend.js?v=11";
-
 // ==========================================
 // BUSLENS V6 - SEARCH CONTROLLER
 // SEARCH + FILTER + SORT + RESULTS
