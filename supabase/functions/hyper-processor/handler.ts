@@ -1,4 +1,3 @@
-
 import {
   getRegisteredProviders,
   searchAllProviders,
@@ -7,6 +6,98 @@ import {
 import {
   validateSearchRequest,
 } from "./request-validation.ts";
+
+const MAX_REQUEST_SIZE = 16 * 1024;
+
+type BodyReadResult =
+  | { success: true; body: unknown }
+  | { success: false; error: string; status: number };
+
+async function readLimitedJSON(req: Request): Promise<BodyReadResult> {
+  const contentLength = req.headers.get("Content-Length");
+
+  if (contentLength !== null) {
+    const declaredSize = Number(contentLength);
+
+    if (
+      !Number.isSafeInteger(declaredSize) ||
+      declaredSize < 0
+    ) {
+      return {
+        success: false,
+        error: "Invalid Content-Length header",
+        status: 400,
+      };
+    }
+
+    if (declaredSize > MAX_REQUEST_SIZE) {
+      return {
+        success: false,
+        error: "Request body is too large. Maximum size is 16 KB.",
+        status: 413,
+      };
+    }
+  }
+
+  if (!req.body) {
+    return {
+      success: false,
+      error: "Invalid JSON request body",
+      status: 400,
+    };
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalSize = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) break;
+
+      totalSize += value.byteLength;
+
+      if (totalSize > MAX_REQUEST_SIZE) {
+        await reader.cancel();
+
+        return {
+          success: false,
+          error: "Request body is too large. Maximum size is 16 KB.",
+          status: 413,
+        };
+      }
+
+      chunks.push(value);
+    }
+
+    const combined = new Uint8Array(totalSize);
+    let offset = 0;
+
+    for (const chunk of chunks) {
+      combined.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    const jsonText = new TextDecoder("utf-8", {
+      fatal: true,
+    }).decode(combined);
+
+    return {
+      success: true,
+      body: JSON.parse(jsonText),
+    };
+  } catch {
+    return {
+      success: false,
+      error: "Invalid JSON request body",
+      status: 400,
+    };
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export async function handleRequest(req: Request): Promise<Response> {
   const corsHeaders = {
@@ -37,18 +128,16 @@ export async function handleRequest(req: Request): Promise<Response> {
     }, 405);
   }
 
-  let body: unknown;
+  const bodyResult = await readLimitedJSON(req);
 
-  try {
-    body = await req.json();
-  } catch {
+  if (!bodyResult.success) {
     return responseJSON({
       success: false,
-      error: "Invalid JSON request body",
-    }, 400);
+      error: bodyResult.error,
+    }, bodyResult.status);
   }
 
-  const validation = validateSearchRequest(body);
+  const validation = validateSearchRequest(bodyResult.body);
 
   if (!validation.valid) {
     return responseJSON({
