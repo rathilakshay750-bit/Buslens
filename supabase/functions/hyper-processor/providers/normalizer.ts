@@ -36,13 +36,68 @@ function validText(
   );
 }
 
+// Strict ISO timestamp validation.
+// Rejects impossible calendar dates instead of relying only on Date.parse().
 function validTimestamp(value: unknown): value is string {
   if (typeof value !== "string") return false;
 
-  const isoPattern =
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|([+-])(\d{2}):(\d{2}))$/,
+  );
 
-  if (!isoPattern.test(value)) return false;
+  if (!match) return false;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6]);
+
+  if (month < 1 || month > 12) return false;
+
+  const leapYear =
+    year % 4 === 0 &&
+    (year % 100 !== 0 || year % 400 === 0);
+
+  const daysInMonth = [
+    31,
+    leapYear ? 29 : 28,
+    31,
+    30,
+    31,
+    30,
+    31,
+    31,
+    30,
+    31,
+    30,
+    31,
+  ];
+
+  if (day < 1 || day > daysInMonth[month - 1]) {
+    return false;
+  }
+
+  if (
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    return false;
+  }
+
+  if (match[8] !== undefined) {
+    const offsetHour = Number(match[9]);
+    const offsetMinute = Number(match[10]);
+
+    if (
+      offsetHour > 23 ||
+      offsetMinute > 59
+    ) {
+      return false;
+    }
+  }
 
   return !Number.isNaN(Date.parse(value));
 }
@@ -56,15 +111,23 @@ function validBookingUrl(
   try {
     const url = new URL(value);
 
+    const hostname = url.hostname.toLowerCase();
+
     return (
       url.protocol === "https:" &&
       url.username === "" &&
       url.password === "" &&
-      allowedHosts.some(
-        (host) =>
-          url.hostname === host ||
-          url.hostname.endsWith(`.${host}`),
-      )
+      allowedHosts.some((host) => {
+        const allowedHost = host.trim().toLowerCase();
+
+        return (
+          allowedHost.length > 0 &&
+          (
+            hostname === allowedHost ||
+            hostname.endsWith(`.${allowedHost}`)
+          )
+        );
+      })
     );
   } catch {
     return false;
@@ -79,6 +142,15 @@ export function normalizeProviderBus(
   options: NormalizerOptions = {},
 ): ProviderBusResult | null {
   if (!isRecord(raw)) return null;
+
+  if (
+    !validText(providerId, 100) ||
+    !validText(providerName, 150) ||
+    !validText(request.source, 150) ||
+    !validText(request.destination, 150)
+  ) {
+    return null;
+  }
 
   const tripId = raw.providerTripId;
   const departure = raw.departureTime;
@@ -133,11 +205,17 @@ export function normalizeProviderBus(
     return null;
   }
 
-  if (busType !== null && !validText(busType, 100)) {
+  if (
+    busType !== null &&
+    !validText(busType, 100)
+  ) {
     return null;
   }
 
-  if (isAC !== null && typeof isAC !== "boolean") {
+  if (
+    isAC !== null &&
+    typeof isAC !== "boolean"
+  ) {
     return null;
   }
 
