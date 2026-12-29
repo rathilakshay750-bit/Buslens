@@ -175,10 +175,7 @@ export async function handleRequest(
   if (!bodyResult.success) {
     return jsonResponse(
       req,
-      {
-        success: false,
-        error: bodyResult.error,
-      },
+      { success: false, error: bodyResult.error },
       bodyResult.status,
     );
   }
@@ -188,10 +185,7 @@ export async function handleRequest(
   if (!validation.valid) {
     return jsonResponse(
       req,
-      {
-        success: false,
-        error: validation.error,
-      },
+      { success: false, error: validation.error },
       400,
     );
   }
@@ -214,8 +208,7 @@ export async function handleRequest(
       });
     }
 
-    const providerResponses =
-      await searchAllProviders(request);
+    const providerResponses = await searchAllProviders(request);
 
     if (providerResponses.length === 0) {
       return jsonResponse(req, {
@@ -231,22 +224,55 @@ export async function handleRequest(
       });
     }
 
-    const results = providerResponses.flatMap(
+    const liveProviders = providerResponses.filter(
+      (provider) => provider.success && provider.status === "LIVE",
+    );
+
+    const failedProviders = providerResponses.filter(
+      (provider) => !provider.success ||
+        provider.status !== "LIVE",
+    );
+
+    const results = liveProviders.flatMap(
       (provider) => provider.results,
     );
+
+    let overallStatus: string;
+    let message: string;
+
+    if (liveProviders.length === 0) {
+      overallStatus = "PROVIDER_SEARCH_FAILED";
+      message =
+        "No provider returned verified live inventory. Please try again later.";
+    } else if (failedProviders.length > 0) {
+      overallStatus = "PROVIDER_SEARCH_PARTIAL";
+      message =
+        "Some providers returned live inventory; others were unavailable. Check each provider status.";
+    } else {
+      overallStatus = "PROVIDER_SEARCH_COMPLETED";
+      message =
+        "Provider search completed. Verify each provider's live status before relying on results.";
+    }
 
     return jsonResponse(req, {
       success: true,
       service: "BusLens Inventory Gateway",
-      status: "PROVIDER_SEARCH_COMPLETED",
+      status: overallStatus,
       search: request,
       providers: providerResponses,
       results,
-      isBookable: results.some(
-        (bus) => bus.isBookable,
-      ),
-      message:
-        "Provider search completed. Verify each provider's live status before relying on results.",
+      isBookable: results.some((bus) => bus.isBookable),
+      providerSummary: {
+        total: providerResponses.length,
+        live: liveProviders.length,
+        unavailable: providerResponses.filter(
+          (provider) => provider.status === "UNAVAILABLE",
+        ).length,
+        errors: providerResponses.filter(
+          (provider) => provider.status === "ERROR",
+        ).length,
+      },
+      message,
     });
   } catch {
     return jsonResponse(
