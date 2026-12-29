@@ -7,18 +7,47 @@ import type {
 
 // ==========================================
 // BUSLENS PROVIDER REGISTRY
-// Timeout + Failure Isolation
+// Timeout + Failure Isolation + Validation
 // ==========================================
 
 const providers: BusInventoryProvider[] = [];
 
 const PROVIDER_TIMEOUT_MS = 10_000;
 
+function errorResponse(
+  provider: BusInventoryProvider,
+  message: string,
+): ProviderSearchResponse {
+  return {
+    providerId: provider.providerId,
+    providerName: provider.providerName,
+    success: false,
+    status: "ERROR",
+    results: [],
+    error: message,
+  };
+}
+
+// Register a provider safely
 export function registerProvider(
   provider: BusInventoryProvider,
 ): void {
+  if (
+    !provider ||
+    typeof provider.providerId !== "string" ||
+    !provider.providerId.trim() ||
+    typeof provider.providerName !== "string" ||
+    !provider.providerName.trim() ||
+    typeof provider.isConfigured !== "function" ||
+    typeof provider.search !== "function"
+  ) {
+    throw new Error("Invalid inventory provider");
+  }
+
   const alreadyRegistered = providers.some(
-    (item) => item.providerId === provider.providerId,
+    (item) =>
+      item.providerId.toLowerCase() ===
+      provider.providerId.toLowerCase(),
   );
 
   if (alreadyRegistered) {
@@ -30,10 +59,12 @@ export function registerProvider(
   providers.push(provider);
 }
 
+// Return registered providers
 export function getRegisteredProviders(): BusInventoryProvider[] {
   return [...providers];
 }
 
+// Search one provider with timeout and failure isolation
 async function searchProviderWithTimeout(
   provider: BusInventoryProvider,
   request: ProviderSearchRequest,
@@ -47,19 +78,33 @@ async function searchProviderWithTimeout(
       }, PROVIDER_TIMEOUT_MS);
     });
 
-    return await Promise.race([
-      provider.search(request),
+    const searchPromise = Promise.resolve().then(
+      () => provider.search(request),
+    );
+
+    const response = await Promise.race([
+      searchPromise,
       timeoutPromise,
     ]);
+
+    if (
+      !response ||
+      response.providerId !== provider.providerId ||
+      !Array.isArray(response.results) ||
+      typeof response.success !== "boolean"
+    ) {
+      return errorResponse(
+        provider,
+        "Provider returned an invalid response",
+      );
+    }
+
+    return response;
   } catch {
-    return {
-      providerId: provider.providerId,
-      providerName: provider.providerName,
-      success: false,
-      status: "ERROR",
-      results: [],
-      error: "Provider unavailable or timed out",
-    };
+    return errorResponse(
+      provider,
+      "Provider unavailable or timed out",
+    );
   } finally {
     if (timeoutId !== undefined) {
       clearTimeout(timeoutId);
@@ -67,16 +112,32 @@ async function searchProviderWithTimeout(
   }
 }
 
+// Search all configured providers independently
 export async function searchAllProviders(
   request: ProviderSearchRequest,
 ): Promise<ProviderSearchResponse[]> {
-  const configuredProviders = providers.filter(
-    (provider) => provider.isConfigured(),
-  );
+  const tasks = providers.map(async (provider) => {
+    try {
+      if (!provider.isConfigured()) {
+        return null;
+      }
 
-  return Promise.all(
-    configuredProviders.map((provider) =>
-      searchProviderWithTimeout(provider, request)
-    ),
+      return await searchProviderWithTimeout(
+        provider,
+        request,
+      );
+    } catch {
+      return errorResponse(
+        provider,
+        "Provider configuration check failed",
+      );
+    }
+  });
+
+  const responses = await Promise.all(tasks);
+
+  return responses.filter(
+    (response): response is ProviderSearchResponse =>
+      response !== null,
   );
 }
