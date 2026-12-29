@@ -812,6 +812,14 @@ if (form) {
     }
 
     try {
+      // Validate the search through the BusLens Edge Function.
+const gateway = await validateInventorySearch(
+  source,
+  destination,
+  date
+);
+
+console.log("BusLens gateway response:", gateway);
       const result = await searchBuses(
         source,
         destination,
