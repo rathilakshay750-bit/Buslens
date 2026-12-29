@@ -1,7 +1,8 @@
+
 project_id = "buslens"
 
 [functions.hyper-processor]
-verify_jwt = false
+verify_jwt = true
 
 [functions.buslens-simulator]
-verify_jwt = false
+verify_jwt = true
