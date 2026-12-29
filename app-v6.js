@@ -4,10 +4,11 @@ import {
   saveJourney,
   getCurrentUser,
   validateInventorySearch
-} from "./backend.js?v=11";
+} from "./backend.js?v=12";
+
 // ==========================================
 // BUSLENS V6 - SEARCH CONTROLLER
-// SEARCH + FILTER + SORT + RESULTS
+// Provider + database + demo result separation
 // ==========================================
 
 const $ = selector => document.querySelector(selector);
@@ -18,14 +19,9 @@ let searchInProgress = false;
 let demoMode = false;
 
 const form = $("#searchForm") || $("form");
-
 const fromInput = $("#fromCity") || $("#from");
 const toInput = $("#toCity") || $("#to");
-
-const dateInput =
-  $("#journeyDate") ||
-  $("#travelDate") ||
-  $("#date");
+const dateInput = $("#journeyDate") || $("#travelDate") || $("#date");
 
 const resultsBox =
   $("#busResults") ||
@@ -37,7 +33,7 @@ const resultsBox =
 // DEMO MODE SWITCH
 // ==========================================
 
-if (form) {
+if (form && !$("#blDemoToggle")) {
   const demoToggle = document.createElement("label");
 
   demoToggle.id = "blDemoToggle";
@@ -60,7 +56,6 @@ if (form) {
   demoToggle.querySelector("input").addEventListener("change", event => {
     demoMode = event.target.checked;
 
-    // Re-run the current search when the mode changes.
     if (
       fromInput?.value?.trim() &&
       toInput?.value?.trim() &&
@@ -69,6 +64,10 @@ if (form) {
       form.dispatchEvent(
         new Event("submit", { bubbles: true, cancelable: true })
       );
+    } else if (resultsBox) {
+      resultsBox.innerHTML = demoMode
+        ? `<div class="bl-empty"><p>Demo Mode is on. Enter a route and date to view sample listings.</p></div>`
+        : "";
     }
   });
 }
@@ -89,18 +88,12 @@ style.textContent = `
   margin: 18px 0;
   box-shadow: 0 8px 28px rgba(20,40,80,.07);
 }
-
-.buslens-filter-panel h3 {
-  margin: 0 0 14px;
-  font-size: 20px;
-}
-
+.buslens-filter-panel h3 { margin: 0 0 14px; font-size: 20px; }
 .buslens-filter-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
   gap: 14px;
 }
-
 .buslens-filter-panel label {
   display: flex;
   flex-direction: column;
@@ -108,7 +101,6 @@ style.textContent = `
   font-size: 13px;
   font-weight: 600;
 }
-
 .buslens-filter-panel input,
 .buslens-filter-panel select {
   width: 100%;
@@ -119,23 +111,9 @@ style.textContent = `
   background: #fff;
   color: #172033;
 }
-
-.buslens-filter-panel .bl-check {
-  flex-direction: row;
-  align-items: center;
-}
-
-.buslens-filter-panel .bl-check input {
-  width: auto;
-}
-
-.bl-filter-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-}
-
+.buslens-filter-panel .bl-check { flex-direction: row; align-items: center; }
+.buslens-filter-panel .bl-check input { width: auto; }
+.bl-filter-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .bl-filter-actions button {
   padding: 11px 18px;
   border-radius: 10px;
@@ -143,23 +121,9 @@ style.textContent = `
   cursor: pointer;
   font-weight: 700;
 }
-
-.bl-apply {
-  background: #164ee8;
-  color: white;
-}
-
-.bl-clear {
-  background: #e8edf5;
-  color: #172033;
-}
-
-.bl-filter-count {
-  color: #64748b;
-  margin: 12px 0;
-  font-size: 13px;
-}
-
+.bl-apply { background: #164ee8; color: white; }
+.bl-clear { background: #e8edf5; color: #172033; }
+.bl-filter-count { color: #64748b; margin: 12px 0; font-size: 13px; }
 .bl-bus-card {
   background: var(--card, #fff);
   color: var(--text, #172033);
@@ -169,22 +133,9 @@ style.textContent = `
   margin: 14px 0;
   box-shadow: 0 5px 20px rgba(20,40,80,.05);
 }
-
-.bl-bus-card h3 {
-  margin-top: 0;
-}
-
-.bl-bus-price {
-  font-size: 23px;
-  font-weight: 800;
-  color: #1555db;
-}
-
-.bl-bus-meta {
-  color: #64748b;
-  font-size: 13px;
-}
-
+.bl-bus-card h3 { margin-top: 0; }
+.bl-bus-price { font-size: 23px; font-weight: 800; color: #1555db; }
+.bl-bus-meta { color: #64748b; font-size: 13px; }
 .bl-demo-warning {
   color: #92400e;
   background: #fff3cd;
@@ -195,7 +146,16 @@ style.textContent = `
   font-weight: 800;
   margin-top: 10px;
 }
-
+.bl-source-label {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #edf2f7;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+}
 .bl-save-journey {
   margin-top: 12px;
   padding: 10px 14px;
@@ -206,12 +166,7 @@ style.textContent = `
   font-weight: 700;
   cursor: pointer;
 }
-
-.bl-save-journey:disabled {
-  opacity: .65;
-  cursor: not-allowed;
-}
-
+.bl-save-journey:disabled { opacity: .65; cursor: not-allowed; }
 .bl-empty {
   padding: 24px;
   text-align: center;
@@ -219,13 +174,15 @@ style.textContent = `
   background: var(--card, #fff);
   border: 1px solid #e0e6ef;
 }
-
-.bl-search-loading {
-  text-align: center;
-  padding: 25px;
-  font-weight: 600;
+.bl-search-loading { text-align: center; padding: 25px; font-weight: 600; }
+.bl-search-status {
+  padding: 12px 14px;
+  margin: 12px 0;
+  border-radius: 10px;
+  background: #edf2f7;
+  color: #334155;
+  font-size: 13px;
 }
-
 @media(max-width:480px) {
   .buslens-filter-panel { padding: 14px; }
   .bl-bus-card { padding: 14px; }
@@ -240,7 +197,7 @@ document.head.appendChild(style);
 
 function getValue(bus, names, fallback = "") {
   for (const name of names) {
-    if (bus[name] !== undefined && bus[name] !== null) {
+    if (bus?.[name] !== undefined && bus?.[name] !== null) {
       return bus[name];
     }
   }
@@ -248,42 +205,29 @@ function getValue(bus, names, fallback = "") {
 }
 
 function getFare(bus) {
-  return Number(
-    getValue(bus, ["fare", "price", "ticket_price"], 0)
-  ) || 0;
+  const fare = Number(getValue(bus, ["fare", "price", "ticket_price"], 0));
+  return Number.isFinite(fare) ? fare : 0;
 }
 
 function getBusType(bus) {
-  return String(
-    getValue(bus, ["bus_type", "busType", "type"], "")
-  ).toLowerCase();
+  return String(getValue(bus, ["bus_type", "busType", "type"], "")).toLowerCase();
 }
 
 function isAC(bus) {
-  const value = getValue(
-    bus,
-    ["is_ac", "ac", "air_conditioned"],
-    null
-  );
-
+  const value = getValue(bus, ["is_ac", "ac", "air_conditioned"], null);
   if (value === true || value === "true") return true;
   if (value === false || value === "false") return false;
-
   return /\bac\b|air.?condition/i.test(getBusType(bus));
 }
 
 function isSleeper(bus) {
   const type = getBusType(bus);
-
-  return /sleeper/i.test(type) &&
-    !/semi.?sleeper/i.test(type);
+  return /sleeper/i.test(type) && !/semi.?sleeper/i.test(type);
 }
 
 function isSeater(bus) {
   const type = getBusType(bus);
-
-  return /seater/i.test(type) &&
-    !/semi.?sleeper/i.test(type);
+  return /seater/i.test(type) && !/semi.?sleeper/i.test(type);
 }
 
 function isSemiSleeper(bus) {
@@ -291,94 +235,65 @@ function isSemiSleeper(bus) {
 }
 
 function getOperator(bus) {
-  return bus.operators?.name ||
-    bus.operator_name ||
-    bus.operator ||
+  return bus?.operators?.name ||
+    bus?.operator_name ||
+    bus?.providerName ||
+    bus?.operator ||
     "Bus Operator";
 }
 
 function getSeats(bus) {
-  return Number(
-    getValue(
-      bus,
-      ["available_seats", "seats_available", "seats"],
-      0
-    )
-  ) || 0;
+  const seats = Number(getValue(bus, ["available_seats", "availableSeats", "seats_available", "seats"], 0));
+  return Number.isFinite(seats) ? seats : 0;
+}
+
+function getDepartureValue(bus) {
+  return getValue(bus, ["departure_time", "departureTime", "departure", "depart_time"], "");
+}
+
+function getArrivalValue(bus) {
+  return getValue(bus, ["arrival_time", "arrivalTime", "arrival", "arrive_time"], "");
 }
 
 function getDepartureHour(bus) {
   const value = getDepartureValue(bus);
-
   if (!value) return -1;
 
   const date = new Date(value);
-
   if (!Number.isNaN(date.getTime())) {
-    return Number(
-      new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        hourCycle: "h23"
-      }).format(date)
-    );
+    return Number(new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      hourCycle: "h23"
+    }).format(date));
   }
 
-  const match = String(value).match(
-    /(\d{1,2}):(\d{2})\s*(AM|PM)?/i
-  );
-
+  const match = String(value).match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
   if (!match) return -1;
 
   let hour = Number(match[1]);
-
   if (/PM/i.test(match[3] || "") && hour < 12) hour += 12;
   if (/AM/i.test(match[3] || "") && hour === 12) hour = 0;
-
   return hour;
-}
-
-function getDepartureValue(bus) {
-  return getValue(
-    bus,
-    ["departure_time", "departure", "depart_time"],
-    ""
-  );
 }
 
 function getDuration(bus) {
   const start = new Date(getDepartureValue(bus));
+  const end = new Date(getArrivalValue(bus));
 
-  const end = new Date(
-    getValue(
-      bus,
-      ["arrival_time", "arrival", "arrive_time"],
-      ""
-    )
-  );
-
-  if (
-    Number.isNaN(start.getTime()) ||
-    Number.isNaN(end.getTime())
-  ) {
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
     return Infinity;
   }
 
   let duration = (end - start) / 60000;
-
   if (duration < 0) duration += 1440;
-
   return duration;
 }
 
 function formatTime(value) {
   if (!value) return "Not specified";
-
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return String(value);
-  }
+  if (Number.isNaN(date.getTime())) return String(value);
 
   return new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -389,14 +304,8 @@ function formatTime(value) {
 }
 
 function formatDuration(minutes) {
-  if (!Number.isFinite(minutes)) {
-    return "Not specified";
-  }
-
-  const hours = Math.floor(minutes / 60);
-  const mins = Math.round(minutes % 60);
-
-  return `${hours}h ${mins}m`;
+  if (!Number.isFinite(minutes)) return "Not specified";
+  return `${Math.floor(minutes / 60)}h ${Math.round(minutes % 60)}m`;
 }
 
 function safeText(value) {
@@ -410,11 +319,43 @@ function safeText(value) {
 }
 
 function isDemoBus(bus) {
-  return String(getValue(bus, ["data_source"], "UNKNOWN"))
-    .trim()
-    .toUpperCase() === "DEMO";
+  return bus?._buslensSource === "DEMO" ||
+    String(getValue(bus, ["data_source"], "UNKNOWN")).trim().toUpperCase() === "DEMO";
 }
 
+function isVerifiedLiveBus(bus) {
+  return bus?._buslensSource === "PROVIDER_LIVE" &&
+    bus.isLiveVerified === true;
+}
+
+function isDatabaseBus(bus) {
+  return bus?._buslensSource === "DATABASE";
+}
+
+function getListingLabel(bus) {
+  if (isDemoBus(bus)) return "DEMO — SAMPLE ONLY — NOT BOOKABLE";
+  if (isVerifiedLiveBus(bus)) return "VERIFIED LIVE PROVIDER RESULT";
+  return "DATABASE RECORD — NOT LIVE VERIFIED";
+}
+
+function getRouteName(bus, key, fallback) {
+  const route = bus?.routes || {};
+  if (key === "source") {
+    return route.source || bus.source || bus.from_city || fallback;
+  }
+  return route.destination || bus.destination || bus.to_city || fallback;
+}
+
+function showSearchStatus(message) {
+  let status = $("#blSearchStatus");
+  if (!status && resultsBox?.parentNode) {
+    status = document.createElement("div");
+    status.id = "blSearchStatus";
+    status.className = "bl-search-status";
+    resultsBox.parentNode.insertBefore(status, resultsBox);
+  }
+  if (status) status.textContent = message;
+}
 // ==========================================
 // FILTER PANEL
 // ==========================================
@@ -423,45 +364,18 @@ function createFilterPanel() {
   if ($("#buslensFilters")) return;
 
   const panel = document.createElement("section");
-
   panel.id = "buslensFilters";
   panel.className = "buslens-filter-panel";
 
   panel.innerHTML = `
     <h3>Filter & Sort Buses</h3>
-
     <div class="buslens-filter-grid">
-
-      <label class="bl-check">
-        <input type="checkbox" id="blAC">
-        AC only
-      </label>
-
-      <label class="bl-check">
-        <input type="checkbox" id="blSleeper">
-        Sleeper
-      </label>
-
-      <label class="bl-check">
-        <input type="checkbox" id="blSeater">
-        Seater
-      </label>
-
-      <label class="bl-check">
-        <input type="checkbox" id="blSemiSleeper">
-        Semi-sleeper
-      </label>
-
-      <label>
-        Minimum fare (₹)
-        <input type="number" id="blMinFare" min="0" placeholder="0">
-      </label>
-
-      <label>
-        Maximum fare (₹)
-        <input type="number" id="blMaxFare" min="0" placeholder="Any">
-      </label>
-
+      <label class="bl-check"><input type="checkbox" id="blAC"> AC only</label>
+      <label class="bl-check"><input type="checkbox" id="blSleeper"> Sleeper</label>
+      <label class="bl-check"><input type="checkbox" id="blSeater"> Seater</label>
+      <label class="bl-check"><input type="checkbox" id="blSemiSleeper"> Semi-sleeper</label>
+      <label>Minimum fare (₹)<input type="number" id="blMinFare" min="0" placeholder="0"></label>
+      <label>Maximum fare (₹)<input type="number" id="blMaxFare" min="0" placeholder="Any"></label>
       <label>
         Departure time
         <select id="blDeparture">
@@ -472,7 +386,6 @@ function createFilterPanel() {
           <option value="night">Night (10 PM–6 AM)</option>
         </select>
       </label>
-
       <label>
         Sort by
         <select id="blSort">
@@ -482,19 +395,11 @@ function createFilterPanel() {
           <option value="duration">Shortest journey</option>
         </select>
       </label>
-
     </div>
-
     <div class="bl-filter-actions">
-      <button type="button" class="bl-apply" id="blApply">
-        Apply Filters
-      </button>
-
-      <button type="button" class="bl-clear" id="blClear">
-        Clear All
-      </button>
+      <button type="button" class="bl-apply" id="blApply">Apply Filters</button>
+      <button type="button" class="bl-clear" id="blClear">Clear All</button>
     </div>
-
     <div class="bl-filter-count" id="blFilterCount"></div>
   `;
 
@@ -522,18 +427,12 @@ function applyFilters() {
 
   const minValue = $("#blMinFare").value;
   const maxValue = $("#blMaxFare").value;
-
   const minFare = minValue === "" ? 0 : Number(minValue);
   const maxFare = maxValue === "" ? Infinity : Number(maxValue);
-
   const departure = $("#blDeparture").value;
   const sort = $("#blSort").value;
 
-  if (
-    minFare < 0 ||
-    maxFare < 0 ||
-    minFare > maxFare
-  ) {
+  if (minFare < 0 || maxFare < 0 || minFare > maxFare) {
     alert("Please enter a valid fare range.");
     return;
   }
@@ -546,45 +445,27 @@ function applyFilters() {
     if (sleeper && !isSleeper(bus)) return false;
     if (seater && !isSeater(bus)) return false;
     if (semiSleeper && !isSemiSleeper(bus)) return false;
-
     if (fare < minFare || fare > maxFare) return false;
 
-    if (departure === "morning" && !(hour >= 6 && hour < 12)) {
-      return false;
-    }
-
-    if (departure === "afternoon" && !(hour >= 12 && hour < 18)) {
-      return false;
-    }
-
-    if (departure === "evening" && !(hour >= 18 && hour < 22)) {
-      return false;
-    }
-
-    if (departure === "night" && !(hour >= 22 || (hour >= 0 && hour < 6))) {
-      return false;
-    }
+    if (departure === "morning" && !(hour >= 6 && hour < 12)) return false;
+    if (departure === "afternoon" && !(hour >= 12 && hour < 18)) return false;
+    if (departure === "evening" && !(hour >= 18 && hour < 22)) return false;
+    if (departure === "night" && !(hour >= 22 || (hour >= 0 && hour < 6))) return false;
 
     return true;
   });
 
   if (sort === "cheapest") {
     filteredBuses.sort((a, b) => getFare(a) - getFare(b));
-  }
-
-  if (sort === "departure") {
+  } else if (sort === "departure") {
     filteredBuses.sort((a, b) => {
       const ah = getDepartureHour(a);
       const bh = getDepartureHour(b);
-
       if (ah < 0) return 1;
       if (bh < 0) return -1;
-
       return ah - bh;
     });
-  }
-
-  if (sort === "duration") {
+  } else if (sort === "duration") {
     filteredBuses.sort((a, b) => getDuration(a) - getDuration(b));
   }
 
@@ -592,39 +473,25 @@ function applyFilters() {
   updateFilterCount();
 }
 
-// ==========================================
-// CLEAR FILTERS
-// ==========================================
-
 function clearFilters() {
   $("#blAC").checked = false;
   $("#blSleeper").checked = false;
   $("#blSeater").checked = false;
   $("#blSemiSleeper").checked = false;
-
   $("#blMinFare").value = "";
   $("#blMaxFare").value = "";
-
   $("#blDeparture").value = "all";
   $("#blSort").value = "recommended";
 
   filteredBuses = [...allBuses];
-
   renderBuses(filteredBuses);
   updateFilterCount();
 }
 
-// ==========================================
-// FILTER COUNT
-// ==========================================
-
 function updateFilterCount() {
   const count = $("#blFilterCount");
-
   if (!count) return;
-
-  count.textContent =
-    `Showing ${filteredBuses.length} of ${allBuses.length} ${demoMode ? "sample" : "real"} buses`;
+  count.textContent = `Showing ${filteredBuses.length} of ${allBuses.length} listings`;
 }
 
 // ==========================================
@@ -637,10 +504,10 @@ function renderBuses(buses) {
   if (!buses.length) {
     resultsBox.innerHTML = `
       <div class="bl-empty">
-        <h3>No ${demoMode ? "demo" : "real"} buses found</h3>
+        <h3>No ${demoMode ? "demo" : "bus"} listings found</h3>
         <p>${demoMode
           ? "There are no sample buses for this route and date."
-          : "No real bus listings are available for this route and date. Try Demo Mode to view sample listings."}</p>
+          : "No database listings or verified live provider results are available for this route and date. Try Demo Mode to view clearly labelled samples."}</p>
       </div>
     `;
     return;
@@ -650,90 +517,50 @@ function renderBuses(buses) {
     const fare = getFare(bus);
     const operator = getOperator(bus);
     const route = bus.routes || {};
-
-    const source =
-      route.source ||
-      bus.source ||
-      bus.from_city ||
-      "";
-
-    const destination =
-      route.destination ||
-      bus.destination ||
-      bus.to_city ||
-      "";
-
+    const source = getRouteName(bus, "source", "");
+    const destination = getRouteName(bus, "destination", "");
     const departure = formatTime(getDepartureValue(bus));
-
-    const arrival = formatTime(
-      getValue(bus, ["arrival_time", "arrival", "arrive_time"], "")
-    );
-
+    const arrival = formatTime(getArrivalValue(bus));
     const type = getBusType(bus) || "Bus";
     const seats = getSeats(bus);
     const duration = formatDuration(getDuration(bus));
     const demo = isDemoBus(bus);
+    const verifiedLive = isVerifiedLiveBus(bus);
+    const databaseRecord = isDatabaseBus(bus);
+    const showSaveButton = databaseRecord && !demo;
 
-    const saveButton = demo
-      ? ""
-      : `
-        <button
-          type="button"
-          class="bl-save-journey"
-          data-route-id="${safeText(route.id || "")}"
-        >
+    const saveButton = showSaveButton
+      ? `
+        <button type="button" class="bl-save-journey"
+          data-route-id="${safeText(route.id || "")}">
           Save Journey
         </button>
-      `;
+      `
+      : "";
 
     return `
       <article class="bl-bus-card">
-
         <h3>${safeText(operator)}</h3>
 
-        ${demo ? `
-          <div class="bl-demo-warning">
-            DEMO — SAMPLE DATA ONLY — NOT BOOKABLE
-          </div>
-        ` : ""}
+        ${demo
+          ? `<div class="bl-demo-warning">${safeText(getListingLabel(bus))}</div>`
+          : `<div class="bl-source-label">${safeText(getListingLabel(bus))}</div>`}
 
-        <p>
-          <strong>${safeText(source)}</strong>
-          →
-          <strong>${safeText(destination)}</strong>
-        </p>
+        <p><strong>${safeText(source)}</strong> → <strong>${safeText(destination)}</strong></p>
+        <p><strong>Departure:</strong> ${safeText(departure)}</p>
+        <p><strong>Arrival:</strong> ${safeText(arrival)}</p>
+        <p><strong>Duration:</strong> ${safeText(duration)}</p>
+        <p><strong>Bus type:</strong> ${safeText(type)}</p>
+        <p><strong>Available seats:</strong> ${seats > 0 ? seats : "Not provided"}</p>
 
-        <p>
-          <strong>Departure:</strong>
-          ${safeText(departure)}
-        </p>
-
-        <p>
-          <strong>Arrival:</strong>
-          ${safeText(arrival)}
-        </p>
-
-        <p>
-          <strong>Duration:</strong>
-          ${safeText(duration)}
-        </p>
-
-        <p>
-          <strong>Bus type:</strong>
-          ${safeText(type)}
-        </p>
-
-        <p>
-          <strong>Available seats:</strong>
-          ${seats}
-        </p>
-
-        <div class="bl-bus-price">
-          ₹${fare.toLocaleString("en-IN")}
-        </div>
+        <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
 
         <p class="bl-bus-meta">
-          ${safeText(bus.currency || "INR")} · ${demo ? "Demo listing" : "Database listing"}
+          ${safeText(bus.currency || "INR")}
+          · ${verifiedLive ? "Provider inventory" : demo ? "Demo listing" : "Database listing"}
+          ${bus.last_updated || bus.lastUpdated
+            ? ` · Updated: ${safeText(bus.last_updated || bus.lastUpdated)}`
+            : ""}
         </p>
 
         ${saveButton}
@@ -741,7 +568,6 @@ function renderBuses(buses) {
     `;
   }).join("");
 
-  // Save Journey is available only for non-demo records.
   resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
     button.addEventListener("click", async () => {
       const routeId = button.dataset.routeId;
@@ -753,7 +579,6 @@ function renderBuses(buses) {
 
       try {
         const user = await getCurrentUser();
-
         if (!user) {
           alert("Please sign in to save a journey.");
           return;
@@ -761,9 +586,7 @@ function renderBuses(buses) {
 
         button.disabled = true;
         button.textContent = "Saving...";
-
         await saveJourney(routeId);
-
         button.textContent = "Saved ✓";
         alert("Journey saved successfully!");
       } catch (error) {
@@ -775,6 +598,70 @@ function renderBuses(buses) {
       }
     });
   });
+}
+
+// ==========================================
+// PROVIDER RESULT NORMALIZATION
+// ==========================================
+
+function getVerifiedProviderListings(gateway, searchedSource, searchedDestination) {
+  const providers = Array.isArray(gateway?.providers) ? gateway.providers : [];
+
+  return providers
+    .filter(provider =>
+      provider?.success === true &&
+      provider?.status === "LIVE" &&
+      Array.isArray(provider.results)
+    )
+    .flatMap(provider => provider.results)
+    .filter(bus =>
+      bus &&
+      bus.isLiveVerified === true &&
+      typeof bus.fare === "number" &&
+      Number.isFinite(bus.fare) &&
+      bus.fare >= 0
+    )
+    .map(bus => ({
+      providerId: bus.providerId,
+      providerTripId: bus.providerTripId,
+      providerName: bus.providerName || "Verified provider",
+      operator_name: bus.providerName || "Verified provider",
+      source: bus.source || searchedSource,
+      destination: bus.destination || searchedDestination,
+      departure_time: bus.departureTime,
+      arrival_time: bus.arrivalTime,
+      bus_type: bus.busType || "Bus",
+      is_ac: bus.isAC,
+      fare: bus.fare,
+      currency: bus.currency || "INR",
+      available_seats: bus.availableSeats,
+      bookingUrl: bus.bookingUrl || null,
+      isBookable: bus.isBookable === true,
+      isLiveVerified: true,
+      lastUpdated: bus.lastUpdated || null,
+      data_source: "PROVIDER_LIVE",
+      _buslensSource: "PROVIDER_LIVE"
+    }));
+}
+
+function getGatewayMessage(gateway) {
+  if (!gateway) {
+    return "Provider gateway could not be reached. Database listings, if any, are shown separately and are not live-verified.";
+  }
+
+  const summary = gateway.providerSummary || {};
+  const checked = Number(summary.checked ?? summary.total ?? 0);
+  const live = Number(summary.live ?? 0);
+
+  if (gateway.status === "READY_FOR_PROVIDER_INTEGRATION" || checked === 0) {
+    return "No authorized live bus inventory providers are connected yet. Database listings are not live-verified.";
+  }
+
+  if (live === 0) {
+    return "No provider returned verified live inventory for this search. Database listings are not live-verified.";
+  }
+
+  return `${live} provider(s) returned verified live inventory. Provider results are shown separately from database records.`;
 }
 
 // ==========================================
@@ -806,42 +693,52 @@ if (form) {
     if (resultsBox) {
       resultsBox.innerHTML = `
         <div class="bl-search-loading">
-          Searching ${demoMode ? "sample" : "real"} buses...
+          Searching ${demoMode ? "sample" : "bus"} listings...
         </div>
       `;
     }
 
     try {
-      // Validate the search through the BusLens Edge Function.
-let gateway = null;
+      if (demoMode) {
+        const demoRows = await searchBuses(source, destination, date, true);
+        allBuses = (Array.isArray(demoRows) ? demoRows : [])
+          .filter(bus => String(bus.data_source || "").toUpperCase() === "DEMO")
+          .map(bus => ({ ...bus, _buslensSource: "DEMO" }));
 
-try {
-  gateway = await validateInventorySearch(source, destination, date);
-  console.log("BusLens gateway response:", gateway);
-} catch (gatewayError) {
-  console.warn("Inventory gateway unavailable:", gatewayError);
-}
+        showSearchStatus("Demo Mode: these are sample listings only. They are not live inventory and cannot be booked.");
+      } else {
+        let gateway = null;
 
-      const result = await searchBuses(
-        source,
-        destination,
-        date,
-        demoMode
-      );
+        try {
+          gateway = await validateInventorySearch(source, destination, date);
+          console.log("BusLens gateway response:", gateway);
+        } catch (gatewayError) {
+          console.warn("BusLens inventory gateway unavailable:", gatewayError);
+        }
 
-      // The backend returns only DEMO records in Demo Mode,
-      // and excludes DEMO records in Real Search mode.
-      allBuses = Array.isArray(result) ? result : [];
+        const databaseRows = await searchBuses(source, destination, date, false);
+
+        const databaseListings = (Array.isArray(databaseRows) ? databaseRows : [])
+          .filter(bus => String(bus.data_source || "").trim().toUpperCase() !== "DEMO")
+          .map(bus => ({ ...bus, _buslensSource: "DATABASE" }));
+
+        const providerListings = getVerifiedProviderListings(
+          gateway,
+          source,
+          destination
+        );
+
+        allBuses = [...providerListings, ...databaseListings];
+        showSearchStatus(getGatewayMessage(gateway));
+      }
 
       filteredBuses = [...allBuses];
-
       createFilterPanel();
       renderBuses(filteredBuses);
       updateFilterCount();
 
     } catch (error) {
       console.error("BusLens search error:", error);
-
       allBuses = [];
       filteredBuses = [];
 
