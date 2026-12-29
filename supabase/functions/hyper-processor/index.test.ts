@@ -37,7 +37,7 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
     assertEquals(data.isBookable, false);
     assertEquals(
       data.message,
-      "Search validated. No inventory providers are registered yet.",
+      "Search validated. No authorized live inventory providers are connected.",
     );
   });
 
@@ -68,7 +68,7 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
     assertEquals(data.isBookable, false);
     assertEquals(
       data.message,
-      "No inventory providers are configured yet.",
+      "No authorized live inventory providers are configured yet.",
     );
   });
 
@@ -110,7 +110,7 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
     assertEquals(data.success, false);
     assertEquals(
       data.error,
-      "Request body is too large. Maximum size is 16 KB.",
+      "Request body exceeds 16 KB",
     );
   });
 
