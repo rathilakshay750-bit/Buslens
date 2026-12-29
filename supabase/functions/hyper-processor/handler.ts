@@ -187,8 +187,8 @@ function buildDiagnosticSummary(
   }
 
   return {
-    // Keep total for backward compatibility.
-    total: registeredCount,
+    // Backward compatibility: total means providers checked.
+    total: responses.length,
     registered: registeredCount,
     checked: responses.length,
     live,
