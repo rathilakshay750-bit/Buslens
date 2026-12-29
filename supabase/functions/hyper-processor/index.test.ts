@@ -1,21 +1,28 @@
+
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 import { handleRequest } from "./handler.ts";
 import { registerProvider } from "./providers/registry.ts";
 
+const MAX_REQUEST_SIZE = 16 * 1024;
+
+function createSearchRequest(body: string): Request {
+  return new Request("http://localhost/hyper-processor", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body,
+  });
+}
+
 Deno.test("BusLens gateway HTTP integration tests", async (t) => {
   await t.step("Returns a clear response when no providers are registered", async () => {
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        source: "Delhi",
-        destination: "Jaipur",
-        travelDate: "2026-12-30",
-      }),
-    });
+    const req = createSearchRequest(JSON.stringify({
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    }));
 
     const response = await handleRequest(req);
     const data = await response.json();
@@ -44,17 +51,11 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
       },
     });
 
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        source: "Delhi",
-        destination: "Jaipur",
-        travelDate: "2026-12-30",
-      }),
-    });
+    const req = createSearchRequest(JSON.stringify({
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+    }));
 
     const response = await handleRequest(req);
     const data = await response.json();
@@ -72,12 +73,9 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
   });
 
   await t.step("Rejects invalid JSON", async () => {
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "POST",
-      body: "{invalid-json",
-    });
-
-    const response = await handleRequest(req);
+    const response = await handleRequest(
+      createSearchRequest("{invalid-json"),
+    );
     const data = await response.json();
 
     assertEquals(response.status, 400);
@@ -86,29 +84,68 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
   });
 
   await t.step("Rejects missing fields", async () => {
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    const response = await handleRequest(
+      createSearchRequest(JSON.stringify({
         source: "Delhi",
-      }),
-    });
-
-    const response = await handleRequest(req);
+      })),
+    );
     const data = await response.json();
 
     assertEquals(response.status, 400);
     assertEquals(data.success, false);
   });
 
-  await t.step("Rejects unsupported methods", async () => {
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "GET",
+  await t.step("Rejects oversized request bodies", async () => {
+    const body = JSON.stringify({
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+      extra: "a".repeat(MAX_REQUEST_SIZE),
     });
 
-    const response = await handleRequest(req);
+    const response = await handleRequest(createSearchRequest(body));
+    const data = await response.json();
+
+    assertEquals(response.status, 413);
+    assertEquals(data.success, false);
+    assertEquals(
+      data.error,
+      "Request body is too large. Maximum size is 16 KB.",
+    );
+  });
+
+  await t.step("Accepts request bodies exactly 16 KB in size", async () => {
+    const searchBody: Record<string, string> = {
+      source: "Delhi",
+      destination: "Jaipur",
+      travelDate: "2026-12-30",
+      extra: "",
+    };
+
+    const baseLength = new TextEncoder().encode(
+      JSON.stringify(searchBody),
+    ).length;
+
+    searchBody.extra = "a".repeat(MAX_REQUEST_SIZE - baseLength);
+
+    const body = JSON.stringify(searchBody);
+
+    assertEquals(
+      new TextEncoder().encode(body).length,
+      MAX_REQUEST_SIZE,
+    );
+
+    const response = await handleRequest(createSearchRequest(body));
+
+    assertEquals(response.status, 200);
+  });
+
+  await t.step("Rejects unsupported methods", async () => {
+    const response = await handleRequest(
+      new Request("http://localhost/hyper-processor", {
+        method: "GET",
+      }),
+    );
     const data = await response.json();
 
     assertEquals(response.status, 405);
@@ -116,11 +153,11 @@ Deno.test("BusLens gateway HTTP integration tests", async (t) => {
   });
 
   await t.step("Handles CORS preflight requests", async () => {
-    const req = new Request("http://localhost/hyper-processor", {
-      method: "OPTIONS",
-    });
-
-    const response = await handleRequest(req);
+    const response = await handleRequest(
+      new Request("http://localhost/hyper-processor", {
+        method: "OPTIONS",
+      }),
+    );
 
     assertEquals(response.status, 200);
     assertEquals(
