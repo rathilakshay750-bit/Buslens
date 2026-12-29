@@ -8,6 +8,8 @@ import {
   validateSearchRequest,
 } from "./request-validation.ts";
 
+import type { ProviderSearchResponse } from "./providers/types.ts";
+
 const MAX_REQUEST_SIZE = 16 * 1024;
 
 const ALLOWED_ORIGINS = new Set([
@@ -144,6 +146,60 @@ async function readLimitedJSON(
   }
 }
 
+function buildDiagnosticSummary(
+  registeredCount: number,
+  responses: ProviderSearchResponse[],
+) {
+  const latencies = responses
+    .map((provider) => provider.latencyMs)
+    .filter(
+      (latency): latency is number =>
+        typeof latency === "number" &&
+        Number.isFinite(latency) &&
+        latency >= 0,
+    );
+
+  const totalLatencyMs = latencies.reduce(
+    (total, latency) => total + latency,
+    0,
+  );
+
+  const diagnosticCounts: Record<string, number> = {};
+
+  for (const provider of responses) {
+    const code = provider.diagnosticCode ?? "UNSPECIFIED";
+
+    diagnosticCounts[code] =
+      (diagnosticCounts[code] ?? 0) + 1;
+  }
+
+  return {
+    registered: registeredCount,
+    checked: responses.length,
+    live: responses.filter(
+      (provider) =>
+        provider.success && provider.status === "LIVE",
+    ).length,
+    unavailable: responses.filter(
+      (provider) => provider.status === "UNAVAILABLE",
+    ).length,
+    errors: responses.filter(
+      (provider) => provider.status === "ERROR",
+    ).length,
+    latency: {
+      measuredProviders: latencies.length,
+      totalMs: totalLatencyMs,
+      averageMs: latencies.length > 0
+        ? Math.round(totalLatencyMs / latencies.length)
+        : null,
+      maximumMs: latencies.length > 0
+        ? Math.max(...latencies)
+        : null,
+    },
+    diagnosticCounts,
+  };
+}
+
 export async function handleRequest(
   req: Request,
 ): Promise<Response> {
@@ -194,6 +250,28 @@ export async function handleRequest(
     const request = validation.data;
     const registeredProviders = getRegisteredProviders();
 
+    const providerResponses =
+      await searchAllProviders(request);
+
+    const diagnosticSummary = buildDiagnosticSummary(
+      registeredProviders.length,
+      providerResponses,
+    );
+
+    const liveProviders = providerResponses.filter(
+      (provider) =>
+        provider.success && provider.status === "LIVE",
+    );
+
+    const failedProviders = providerResponses.filter(
+      (provider) =>
+        !provider.success || provider.status !== "LIVE",
+    );
+
+    const results = liveProviders.flatMap(
+      (provider) => provider.results,
+    );
+
     if (registeredProviders.length === 0) {
       return jsonResponse(req, {
         success: true,
@@ -203,12 +281,11 @@ export async function handleRequest(
         providers: [],
         results: [],
         isBookable: false,
+        providerSummary: diagnosticSummary,
         message:
           "Search validated. No authorized live inventory providers are connected.",
       });
     }
-
-    const providerResponses = await searchAllProviders(request);
 
     if (providerResponses.length === 0) {
       return jsonResponse(req, {
@@ -219,23 +296,11 @@ export async function handleRequest(
         providers: [],
         results: [],
         isBookable: false,
+        providerSummary: diagnosticSummary,
         message:
           "No authorized live inventory providers are configured yet.",
       });
     }
-
-    const liveProviders = providerResponses.filter(
-      (provider) => provider.success && provider.status === "LIVE",
-    );
-
-    const failedProviders = providerResponses.filter(
-      (provider) => !provider.success ||
-        provider.status !== "LIVE",
-    );
-
-    const results = liveProviders.flatMap(
-      (provider) => provider.results,
-    );
 
     let overallStatus: string;
     let message: string;
@@ -262,16 +327,7 @@ export async function handleRequest(
       providers: providerResponses,
       results,
       isBookable: results.some((bus) => bus.isBookable),
-      providerSummary: {
-        total: providerResponses.length,
-        live: liveProviders.length,
-        unavailable: providerResponses.filter(
-          (provider) => provider.status === "UNAVAILABLE",
-        ).length,
-        errors: providerResponses.filter(
-          (provider) => provider.status === "ERROR",
-        ).length,
-      },
+      providerSummary: diagnosticSummary,
       message,
     });
   } catch {
