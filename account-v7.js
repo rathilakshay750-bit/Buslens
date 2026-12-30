@@ -499,6 +499,26 @@ async function blDashRender(section, user) {
 
         const actions = document.createElement("div");
         actions.className = "bl-saved-actions";
+        const useRoute = document.createElement("button");
+        useRoute.type = "button";
+        useRoute.textContent = "Use this route";
+        useRoute.onclick = () => {
+          const from = document.querySelector("#fromCity, #from, #source, [name='source']");
+          const to = document.querySelector("#toCity, #to, #destination, [name='destination']");
+          const searchForm = document.querySelector("#searchForm") || document.querySelector("form");
+          if (!from || !to || !searchForm) {
+            alert("Open the BusLens search form to reuse this route.");
+            return;
+          }
+          from.value = favourite.source || "";
+          to.value = favourite.destination || "";
+          from.dispatchEvent(new Event("input", {bubbles:true}));
+          to.dispatchEvent(new Event("input", {bubbles:true}));
+          dashboard.classList.remove("open");
+          searchForm.scrollIntoView({behavior:"smooth",block:"start"});
+          const journeyDate = document.querySelector("#journeyDate, #travelDate, #date, [name='journeyDate']");
+          if (journeyDate && !journeyDate.value) journeyDate.focus();
+        };
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "bl-saved-remove";
@@ -508,7 +528,7 @@ async function blDashRender(section, user) {
           localStorage.setItem("buslens_favourite_routes_v1",JSON.stringify(favourites));
           renderFavourites();
         };
-        actions.appendChild(remove);
+        actions.append(useRoute,remove);
         card.append(route,date,actions);
         list.appendChild(card);
       });
