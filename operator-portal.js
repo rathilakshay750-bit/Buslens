@@ -286,7 +286,16 @@ const evidenceUrl = field(
       showMessage("Please enter a valid fleet size.");
       return;
     }
+const evidenceUrlValue = evidenceUrl.value.trim();
 
+if (
+  !evidenceUrlValue ||
+  !evidenceUrlValue.startsWith("https://") ||
+  !["official_website", "public_registry", "other_public_source"].includes(evidenceType.value)
+) {
+  showMessage("Please provide a valid HTTPS public business evidence reference.");
+  return;
+}
     submit.disabled = true;
     showMessage("Submitting your application...");
 
