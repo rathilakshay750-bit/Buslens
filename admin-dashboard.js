@@ -350,9 +350,7 @@ if (!pendingRows.length && reviewedRows.length) {
     
 
 // Permanent review audit history with filters and pagination
-const auditRows = Array.isArray(data.auditHistory)
-  ? data.auditHistory
-  : [];
+const auditRows = allAuditHistory;
 
 list.appendChild(node("h3", "Permanent review audit history"));
 
