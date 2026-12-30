@@ -451,6 +451,106 @@ async function blDashRender(section, user) {
   // SAVED JOURNEYS V1
   // ==========================================
 
+  if (section === "recent") {
+    content.innerHTML = `
+      <div class="bl-saved-toolbar">
+        <div><h2>Recent Searches</h2><p class="bl-saved-count" id="blRecentCount">Your latest searches on this device.</p></div>
+        <button type="button" id="blClearRecent">Clear history</button>
+      </div>
+      <div id="blRecentList" class="bl-saved-list" aria-live="polite">
+        <div class="dash-card">Loading recent searches...</div>
+      </div>
+      <p class="bl-saved-count">Recent searches are stored only in this browser on this device. They are not synced across devices.</p>
+    `;
+
+    const list = document.getElementById("blRecentList");
+    const count = document.getElementById("blRecentCount");
+    const renderRecent = () => {
+      let searches = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem("buslens_recent_searches_v1") || "[]");
+        searches = Array.isArray(parsed) ? parsed.slice(0, 10) : [];
+      } catch (error) {
+        console.warn("Recent search history could not be read:", error);
+      }
+
+      list.innerHTML = "";
+      if (count) count.textContent = searches.length === 1 ? "1 recent search" : `${searches.length} recent searches`;
+
+      if (!searches.length) {
+        const empty = document.createElement("section");
+        empty.className = "bl-saved-empty";
+        const heading = document.createElement("h3");
+        heading.textContent = "No recent searches yet";
+        const message = document.createElement("p");
+        message.textContent = "Search for a bus route and your latest searches will appear here on this device.";
+        empty.append(heading, message);
+        list.appendChild(empty);
+        return;
+      }
+
+      searches.forEach(search => {
+        const card = document.createElement("article");
+        card.className = "bl-saved-card";
+        const route = document.createElement("h3");
+        route.className = "bl-saved-route";
+        route.textContent = `${search.source || "Unknown"} → ${search.destination || "Unknown"}`;
+
+        const details = document.createElement("div");
+        details.className = "bl-saved-meta";
+        const date = document.createElement("span");
+        const parsedDate = search.journeyDate ? new Date(search.journeyDate + "T00:00:00") : null;
+        date.textContent = parsedDate && !Number.isNaN(parsedDate.getTime())
+          ? "Travel date · " + parsedDate.toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"})
+          : "Travel date unavailable";
+        const mode = document.createElement("span");
+        mode.textContent = search.demoMode ? "Demo Mode search · samples only" : "Regular search";
+        details.append(date, mode);
+
+        const searchedAt = document.createElement("p");
+        searchedAt.className = "bl-saved-count";
+        const timestamp = new Date(search.searchedAt);
+        searchedAt.textContent = Number.isNaN(timestamp.getTime())
+          ? ""
+          : "Searched · " + timestamp.toLocaleString("en-IN", {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+
+        const cardActions = document.createElement("div");
+        cardActions.className = "bl-saved-actions";
+        const searchAgain = document.createElement("button");
+        searchAgain.type = "button";
+        searchAgain.textContent = "Search this route";
+        searchAgain.onclick = () => {
+          const from = document.querySelector("#from, #source, #fromCity, [name='source']");
+          const to = document.querySelector("#to, #destination, #toCity, [name='destination']");
+          const journeyDate = document.querySelector("#journeyDate, #travelDate, #date, [name='journeyDate']");
+          if (!from || !to || !journeyDate) {
+            alert("Open the BusLens search form to reuse this route.");
+            return;
+          }
+          from.value = search.source || "";
+          to.value = search.destination || "";
+          journeyDate.value = search.journeyDate || "";
+          if (search.demoMode) {
+            const demoToggle = document.querySelector("#demoMode, #blDemoMode, [name='demoMode']");
+            if (demoToggle) demoToggle.checked = true;
+          }
+          dashboard.classList.remove("open");
+          document.querySelector("form")?.scrollIntoView({behavior:"smooth",block:"start"});
+        };
+        cardActions.appendChild(searchAgain);
+        card.append(route, details, searchedAt, cardActions);
+        list.appendChild(card);
+      });
+    };
+
+    document.getElementById("blClearRecent").onclick = () => {
+      localStorage.removeItem("buslens_recent_searches_v1");
+      renderRecent();
+    };
+    renderRecent();
+    return;
+  }
+
   if (section === "saved") {
     if (!document.getElementById("blSavedJourneyStyles")) {
       const style = document.createElement("style");
