@@ -253,6 +253,16 @@ const evidenceUrl = field(
   true
 );
 
+const evidenceDocumentLabel = make("label", "Supporting business evidence document (PDF, JPG or PNG; max 10 MB)");
+const evidenceDocument = document.createElement("input");
+evidenceDocument.type = "file";
+evidenceDocument.name = "evidence_document";
+evidenceDocument.accept = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
+evidenceDocument.required = true;
+evidenceDocumentLabel.appendChild(evidenceDocument);
+form.appendChild(evidenceDocumentLabel);
+form.appendChild(make("p", "Upload a genuine business registration or other supporting document. It is stored privately and visible only to the applicant and authorised BusLens administrators."));
+
   fleet.min = "1";
   fleet.step = "1";
 
@@ -296,10 +306,44 @@ if (
   showMessage("Please provide a valid HTTPS public business evidence reference.");
   return;
 }
+
+const evidenceFile = evidenceDocument.files?.[0];
+const allowedTypes = ["application/pdf", "image/jpeg", "image/png"];
+if (!evidenceFile || !allowedTypes.includes(evidenceFile.type) || evidenceFile.size < 1 || evidenceFile.size > 10 * 1024 * 1024) {
+  showMessage("Upload one PDF, JPG or PNG supporting document no larger than 10 MB.");
+  return;
+}
+
+const fileBytes = new Uint8Array(await evidenceFile.slice(0, 8).arrayBuffer());
+const isPdf = evidenceFile.type === "application/pdf" &&
+  fileBytes.length >= 5 && String.fromCharCode(...fileBytes.slice(0, 5)) === "%PDF-";
+const isJpeg = evidenceFile.type === "image/jpeg" &&
+  fileBytes.length >= 3 && fileBytes[0] === 0xff && fileBytes[1] === 0xd8 && fileBytes[2] === 0xff;
+const isPng = evidenceFile.type === "image/png" &&
+  fileBytes.length >= 8 && [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a].every((byte, index) => fileBytes[index] === byte);
+if (!(isPdf || isJpeg || isPng)) {
+  showMessage("The selected file does not match its declared PDF, JPG or PNG format.");
+  return;
+}
+
     submit.disabled = true;
     showMessage("Submitting your application...");
 
+    let uploadedEvidencePath = null;
     try {
+      const extension = evidenceFile.type === "application/pdf" ? "pdf" :
+        evidenceFile.type === "image/jpeg" ? "jpg" : "png";
+      uploadedEvidencePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("operator-verification-docs")
+        .upload(uploadedEvidencePath, evidenceFile, {
+          contentType: evidenceFile.type,
+          cacheControl: "3600",
+          upsert: false
+        });
+      if (uploadError) throw uploadError;
+
       const { error } = await supabase
         .from("operators")
         .insert({
@@ -312,13 +356,15 @@ if (
           fleet_size: fleetSize,
           registration_reference: registration.value.trim() || null,
           evidence_reference_url: evidenceUrlValue,
-evidence_reference_type: evidenceType.value,
-review_notes: null,
+          evidence_reference_type: evidenceType.value,
+          evidence_document_path: uploadedEvidencePath,
+          review_notes: null,
           owner_user_id: user.id,
           verification_status: "pending"
         });
 
       if (error) throw error;
+      uploadedEvidencePath = null;
 
       showMessage(
         "Application submitted successfully. Your status is PENDING until BusLens administrator review."
@@ -326,6 +372,12 @@ review_notes: null,
 
       await loadPortal();
     } catch (error) {
+      if (uploadedEvidencePath) {
+        await supabase.storage
+          .from("operator-verification-docs")
+          .remove([uploadedEvidencePath])
+          .catch(() => {});
+      }
       showMessage(error.message || "Could not submit your application.");
       submit.disabled = false;
     }
