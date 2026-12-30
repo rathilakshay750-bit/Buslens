@@ -451,6 +451,77 @@ async function blDashRender(section, user) {
   // SAVED JOURNEYS V1
   // ==========================================
 
+  if (section === "favourites") {
+    content.innerHTML = `
+      <div class="bl-saved-toolbar">
+        <div><h2>Favourite Routes</h2><p class="bl-saved-count" id="blFavouriteCount">Routes saved on this device.</p></div>
+        <button type="button" id="blClearFavourites">Clear all</button>
+      </div>
+      <div id="blFavouriteList" class="bl-saved-list" aria-live="polite"></div>
+      <p class="bl-saved-count">Favourite routes are stored locally in this browser. They are not synced between devices.</p>
+    `;
+
+    const list = document.getElementById("blFavouriteList");
+    const count = document.getElementById("blFavouriteCount");
+    const renderFavourites = () => {
+      let favourites = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem("buslens_favourite_routes_v1") || "[]");
+        favourites = Array.isArray(parsed) ? parsed.slice(0, 30) : [];
+      } catch (error) {
+        console.warn("Favourite routes could not be read:", error);
+      }
+
+      list.innerHTML = "";
+      if (count) count.textContent = favourites.length === 1 ? "1 favourite route" : `${favourites.length} favourite routes`;
+      if (!favourites.length) {
+        const empty = document.createElement("section");
+        empty.className = "bl-saved-empty";
+        const heading = document.createElement("h3");
+        heading.textContent = "No favourite routes yet";
+        const message = document.createElement("p");
+        message.textContent = "Search for a route and tap Favourite route on a bus listing to add it here.";
+        empty.append(heading, message);
+        list.appendChild(empty);
+        return;
+      }
+
+      favourites.forEach((favourite,index) => {
+        const card = document.createElement("article");
+        card.className = "bl-saved-card";
+        const route = document.createElement("h3");
+        route.className = "bl-saved-route";
+        route.textContent = `${favourite.source || "Unknown"} → ${favourite.destination || "Unknown"}`;
+        const date = document.createElement("p");
+        date.className = "bl-saved-count";
+        const added = new Date(favourite.addedAt);
+        date.textContent = Number.isNaN(added.getTime()) ? "Favourite route" : "Added · " + added.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+
+        const actions = document.createElement("div");
+        actions.className = "bl-saved-actions";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "bl-saved-remove";
+        remove.textContent = "Remove favourite";
+        remove.onclick = () => {
+          favourites.splice(index,1);
+          localStorage.setItem("buslens_favourite_routes_v1",JSON.stringify(favourites));
+          renderFavourites();
+        };
+        actions.appendChild(remove);
+        card.append(route,date,actions);
+        list.appendChild(card);
+      });
+    };
+
+    document.getElementById("blClearFavourites").onclick = () => {
+      localStorage.removeItem("buslens_favourite_routes_v1");
+      renderFavourites();
+    };
+    renderFavourites();
+    return;
+  }
+
   if (section === "recent") {
     content.innerHTML = `
       <div class="bl-saved-toolbar">
