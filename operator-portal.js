@@ -1,4 +1,4 @@
-import { supabase, getCurrentUser } from "./backend.js?v=12";
+import { supabase, getCurrentUser } from "./backend.js?v=13";
 
 const style = document.createElement("style");
 
@@ -198,18 +198,35 @@ async function loadPortal() {
   }
 }
 
+
 function showRegistrationForm(user) {
   content.replaceChildren();
 
-  content.appendChild(make("h3", "Operator registration"));
+  content.appendChild(make("h3", "BusLens Operator Registration"));
   content.appendChild(make(
     "p",
-    "Registration is restricted to authorised adult representatives of actual bus operating businesses."
+    "Submit genuine business details for administrator review."
   ));
 
   const form = document.createElement("form");
 
-  const name = field(form, "Registered business / operator name", "name");
+  const businessName = field(form, "Registered business / operator name", "name");
+  const contactPerson = field(form, "Authorised adult representative", "contact_person");
+  const phone = field(form, "Business contact number", "business_phone", "tel");
+  const email = field(form, "Business email address", "business_email", "email");
+  const website = field(form, "Official website (optional)", "website_url", "url", false);
+  const cities = field(form, "Cities / routes operated", "operating_cities");
+  const fleet = field(form, "Approximate fleet size", "fleet_size", "number");
+  const registration = field(
+    form,
+    "Business registration reference (optional)",
+    "registration_reference",
+    "text",
+    false
+  );
+
+  fleet.min = "1";
+  fleet.step = "1";
 
   const confirmation = document.createElement("input");
   confirmation.type = "checkbox";
@@ -217,42 +234,66 @@ function showRegistrationForm(user) {
 
   const confirmLabel = make(
     "label",
-    "I am an adult and authorised to represent this bus operating business."
+    "I am an adult authorised representative of this genuine bus operating business, and these details are accurate."
   );
   confirmLabel.prepend(confirmation);
   form.appendChild(confirmLabel);
 
-  const submit = make("button", "Submit for review", "primary");
+  const submit = make("button", "Submit application for review", "primary");
   submit.type = "submit";
   form.appendChild(submit);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
+    const fleetSize = Number(fleet.value);
+    const phoneValue = phone.value.trim();
+
+    if (!/^[0-9+\-\s()]{7,20}$/.test(phoneValue)) {
+      showMessage("Please enter a valid business contact number.");
+      return;
+    }
+
+    if (!Number.isInteger(fleetSize) || fleetSize < 1) {
+      showMessage("Please enter a valid fleet size.");
+      return;
+    }
+
     submit.disabled = true;
-    showMessage("Submitting registration...");
+    showMessage("Submitting your application...");
 
     try {
       const { error } = await supabase
         .from("operators")
         .insert({
-          name: name.value.trim(),
+          name: businessName.value.trim(),
+          contact_person: contactPerson.value.trim(),
+          business_phone: phoneValue,
+          business_email: email.value.trim(),
+          website_url: website.value.trim() || null,
+          operating_cities: cities.value.trim(),
+          fleet_size: fleetSize,
+          registration_reference: registration.value.trim() || null,
           owner_user_id: user.id,
           verification_status: "pending"
         });
 
       if (error) throw error;
 
-      showMessage("Registration submitted. Await BusLens approval.");
+      showMessage(
+        "Application submitted successfully. Your status is PENDING until BusLens administrator review."
+      );
+
       await loadPortal();
     } catch (error) {
-      showMessage(error.message || "Registration failed.");
+      showMessage(error.message || "Could not submit your application.");
       submit.disabled = false;
     }
   });
 
   content.appendChild(form);
 }
+
 
 async function showOperatorDashboard(operator, user) {
   content.replaceChildren();
