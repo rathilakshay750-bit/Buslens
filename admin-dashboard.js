@@ -96,12 +96,30 @@ async function loadApplications() {
         "p",
         "Status: " + String(app.verification_status || "unknown").toUpperCase()
       ));
-      card.appendChild(node(
+            card.appendChild(node(
         "p",
         "Submitted: " +
           (app.created_at ? new Date(app.created_at).toLocaleString() : "Not available"),
         "admin-meta"
       ));
+
+      const details = [
+        ["Authorised representative", app.contact_person],
+        ["Business phone", app.business_phone],
+        ["Business email", app.business_email],
+        ["Official website", app.website_url],
+        ["Operating cities / routes", app.operating_cities],
+        ["Fleet size", app.fleet_size],
+        ["Registration reference", app.registration_reference]
+      ];
+
+      details.forEach(([label, value]) => {
+        card.appendChild(node(
+          "p",
+          `${label}: ${value === null || value === undefined || value === "" ? "Not provided" : value}`,
+          "admin-meta"
+        ));
+      });
 
       if (!app.owner_user_id) {
         card.appendChild(node(
