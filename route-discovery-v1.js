@@ -4,197 +4,340 @@ import {
   getOperators
 } from "./backend.js?v=13";
 
+/* =========================================
+   BUSLENS ROUTE DISCOVERY
+   ========================================= */
+
+const CITY_DATA = [
+  {
+    name: "Delhi",
+    aliases: ["delhi", "new delhi"],
+    image: "delhi.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg"
+  },
+  {
+    name: "Jaipur",
+    aliases: ["jaipur"],
+    image: "jaipur.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_Jaipur.jpg"
+  },
+  {
+    name: "Agra",
+    aliases: ["agra"],
+    image: "agra.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_Uttar_Pradesh.jpg"
+  },
+  {
+    name: "Pune",
+    aliases: ["pune"],
+    image: "pune.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:Shaniwar_Wada_Pune.jpg"
+  },
+  {
+    name: "Mysuru",
+    aliases: ["mysuru", "mysore"],
+    image: "mysuru.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg"
+  },
+  {
+    name: "Bengaluru",
+    aliases: ["bengaluru", "bangalore"],
+    image: "bengaluru.jpg",
+    credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg"
+  }
+];
+
+function normalizeCity(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function findCity(value) {
+  const key = normalizeCity(value);
+  return CITY_DATA.find(city =>
+    city.aliases.includes(key)
+  ) || null;
+}
+
+function cityImageUrl(city) {
+  return new URL(
+    `./assets/cities/${city.image}`,
+    import.meta.url
+  ).href;
+}
+
+/* =========================================
+   STYLES
+   ========================================= */
+
 const style = document.createElement("style");
 
 style.textContent = `
 #routeDiscovery {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 20px;
-}
-
-#routeDiscovery .rd-tools {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 18px 0;
-}
-
-#routeDiscovery input {
-  flex: 1;
-  min-width: 180px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface2);
-  color: var(--text);
-}
-
-#routeDiscovery .rd-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
-  gap: 16px;
-}
-
-#routeDiscovery .rd-card {
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  overflow: hidden;
-  min-width: 0;
-}
-
-#routeDiscovery .rd-photos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 155px;
-  position: relative;
-  overflow: hidden;
-}
-
-#routeDiscovery .rd-photo {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  background: linear-gradient(135deg,#263b55,#527b85);
-}
-
-#routeDiscovery .rd-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform .35s ease;
-}
-
-#routeDiscovery .rd-card:hover .rd-photo img {
-  transform: scale(1.05);
-}
-
-#routeDiscovery .rd-photo-name {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 24px 9px 10px;
-  color: white;
-  font-size: 13px;
-  font-weight: 850;
-  background: linear-gradient(transparent,rgba(0,0,0,.75));
-  overflow-wrap: anywhere;
-}
-
-#routeDiscovery .rd-photo-credit {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  font-size: 9px;
-  color: white;
-  background: rgba(0,0,0,.55);
-  padding: 4px 6px;
-  border-radius: 6px;
-  text-decoration: none;
-}
-
-#routeDiscovery .rd-photo-placeholder {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255,255,255,.85);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-align: center;
-  padding: 8px;
-}
-
-#routeDiscovery .rd-arrow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%,-50%);
-  z-index: 2;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: white;
-  color: #087d60;
-  font-size: 19px;
-  font-weight: 900;
-  box-shadow: 0 2px 12px #0003;
-}
-
-#routeDiscovery .rd-card-body {
-  padding: 16px;
-}
-
-#routeDiscovery .rd-card h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-#routeDiscovery .rd-card p {
-  margin: 5px 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-#routeDiscovery .rd-status {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 850;
-}
-
-#routeDiscovery .rd-use {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  padding: 12px;
-  border: 0;
-  border-radius: 11px;
-  background: linear-gradient(135deg,#22d4a0,#0fa878);
-  color: #062d21;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-#routeDiscovery .rd-use:hover {
-  filter: brightness(1.05);
-}
-
-#routeDiscovery .rd-empty {
-  color: var(--muted);
-  padding: 20px;
-  text-align: center;
-  border: 1px dashed var(--line);
-  border-radius: 14px;
-}
-
-#routeDiscovery .rd-heading {
-  margin: 27px 0 12px;
-  font-size: 19px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:20px;
+  margin-top:24px;
 }
 
 #routeDiscovery .rd-note {
-  color: var(--muted);
-  font-size: 12px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+#routeDiscovery .rd-tools {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+
+#routeDiscovery .rd-tools input {
+  flex:1;
+  min-width:180px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--surface2);
+  color:var(--text);
+}
+
+#routeDiscovery .rd-heading {
+  margin:26px 0 13px;
+  font-size:19px;
+}
+
+#routeDiscovery .rd-city-grid,
+#routeDiscovery .rd-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+}
+
+#routeDiscovery .rd-city-card {
+  position:relative;
+  height:180px;
+  min-width:0;
+  overflow:hidden;
+  border-radius:16px;
+  background:linear-gradient(135deg,#263b55,#527b85);
+}
+
+#routeDiscovery .rd-city-card img {
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  object-fit:cover !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  z-index:1;
+}
+
+#routeDiscovery .rd-city-card::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  background:linear-gradient(
+    transparent 35%,
+    rgba(0,0,0,.75)
+  );
+  pointer-events:none;
+}
+
+#routeDiscovery .rd-city-name {
+  position:absolute;
+  z-index:3;
+  left:12px;
+  right:12px;
+  bottom:12px;
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  text-shadow:0 2px 5px #000;
+}
+
+#routeDiscovery .rd-city-credit {
+  position:absolute;
+  z-index:4;
+  top:9px;
+  right:9px;
+  padding:5px 8px;
+  border-radius:7px;
+  background:#0009;
+  color:white;
+  font-size:10px;
+  text-decoration:none;
+}
+
+#routeDiscovery .rd-photo-fallback {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:12px;
+  font-weight:800;
+  text-align:center;
+  padding:12px;
+}
+
+#routeDiscovery .rd-card {
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--surface2);
+}
+
+#routeDiscovery .rd-photos {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  height:155px;
+  position:relative;
+  overflow:hidden;
+}
+
+#routeDiscovery .rd-photo {
+  position:relative;
+  min-width:0;
+  overflow:hidden;
+  background:linear-gradient(135deg,#263b55,#527b85);
+}
+
+#routeDiscovery .rd-photo img {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  display:block !important;
+  object-fit:cover !important;
+  z-index:1;
+}
+
+#routeDiscovery .rd-photo-name {
+  position:absolute;
+  z-index:3;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:24px 9px 10px;
+  color:white;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));
+  overflow-wrap:anywhere;
+}
+
+#routeDiscovery .rd-photo-credit {
+  position:absolute;
+  z-index:4;
+  top:7px;
+  right:7px;
+  font-size:9px;
+  color:white;
+  background:rgba(0,0,0,.6);
+  padding:4px 6px;
+  border-radius:6px;
+  text-decoration:none;
+}
+
+#routeDiscovery .rd-arrow {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:5;
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:white;
+  color:#087d60;
+  font-size:19px;
+  font-weight:900;
+  box-shadow:0 2px 12px #0003;
+}
+
+#routeDiscovery .rd-card-body {
+  padding:16px;
+}
+
+#routeDiscovery .rd-card h3 {
+  margin:0 0 8px;
+  font-size:16px;
+}
+
+#routeDiscovery .rd-card p {
+  margin:5px 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+#routeDiscovery .rd-status {
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:var(--surface);
+  color:var(--muted);
+  font-size:10px;
+  font-weight:850;
+}
+
+#routeDiscovery .rd-use {
+  display:block;
+  width:100%;
+  margin-top:14px;
+  padding:12px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(135deg,#22d4a0,#0fa878);
+  color:#062d21;
+  font-weight:900;
+  cursor:pointer;
+}
+
+#routeDiscovery .rd-empty {
+  color:var(--muted);
+  padding:20px;
+  text-align:center;
+  border:1px dashed var(--line);
+  border-radius:14px;
 }
 
 #routeDiscovery .rd-operator-card {
-  padding: 17px;
+  padding:17px;
+}
+
+@media(max-width:480px) {
+  #routeDiscovery {
+    padding:14px;
+  }
+
+  #routeDiscovery .rd-city-grid,
+  #routeDiscovery .rd-grid {
+    grid-template-columns:1fr;
+  }
+
+  #routeDiscovery .rd-city-card {
+    height:190px;
+  }
 }
 `;
 
 document.head.appendChild(style);
+
+/* =========================================
+   SECTION HTML
+   ========================================= */
 
 const section = document.createElement("section");
 section.id = "routeDiscovery";
@@ -206,7 +349,7 @@ section.innerHTML = `
       <h2>Explore Beautiful Routes</h2>
       <p>Discover cities and choose your next journey.</p>
     </div>
-    <span class="pill">DISCOVERY V3</span>
+    <span class="pill">DISCOVERY V4</span>
   </div>
 
   <p class="rd-note">
@@ -219,12 +362,15 @@ section.innerHTML = `
       id="rdSearch"
       type="search"
       placeholder="Search cities or operators..."
-      aria-label="Search routes and operators"
+      aria-label="Search cities, routes and operators"
     >
     <button class="primary" id="rdRefresh" type="button">
       Refresh
     </button>
   </div>
+
+  <h3 class="rd-heading">Popular Cities</h3>
+  <div class="rd-city-grid" id="rdCities"></div>
 
   <h3 class="rd-heading">Explore routes</h3>
   <div class="rd-grid" id="rdRoutes">
@@ -247,6 +393,11 @@ if (features) {
   document.querySelector("main")?.append(section);
 }
 
+/* =========================================
+   ELEMENT REFERENCES
+   ========================================= */
+
+const cityBox = document.querySelector("#rdCities");
 const routeBox = document.querySelector("#rdRoutes");
 const operatorBox = document.querySelector("#rdOperators");
 const searchInput = document.querySelector("#rdSearch");
@@ -256,107 +407,125 @@ const updatedLabel = document.querySelector("#rdUpdated");
 let routes = [];
 let operators = [];
 
-// Local city photographs.
-// Discovery images do not indicate live bus availability.
-const cityPhotos = {
-  "delhi": {
-    src: "./assets/cities/delhi.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
-    creditText: "Wikimedia Commons"
-  },
-  "new delhi": {
-    src: "./assets/cities/delhi.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
-    creditText: "Wikimedia Commons"
-  },
-  "jaipur": {
-    src: "./assets/cities/jaipur.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_Jaipur.jpg",
-    creditText: "Wikimedia Commons"
-  },
-  "agra": {
-    src: "./assets/cities/agra.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_Uttar_Pradesh.jpg",
-    creditText: "Wikimedia Commons · Gurtoos"
-  },
-  "pune": {
-    src: "./assets/cities/pune.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Shaniwar_Wada_Pune.jpg",
-    creditText: "Wikimedia Commons · Gaur Himanshu"
-  },
-  "mysuru": {
-    src: "./assets/cities/mysuru.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
-    creditText: "Wikimedia Commons"
-  },
-  "mysore": {
-    src: "./assets/cities/mysuru.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
-    creditText: "Wikimedia Commons"
-  },
-  "bengaluru": {
-    src: "./assets/cities/bengaluru.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
-    creditText: "Wikimedia Commons · SMit224"
-  },
-  "bangalore": {
-    src: "./assets/cities/bengaluru.jpg",
-    credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
-    creditText: "Wikimedia Commons · SMit224"
-  }
-};
+/* =========================================
+   CITY CARDS
+   ========================================= */
 
-function getCityPhoto(city) {
-  const key = String(city || "").trim().toLowerCase();
-  return cityPhotos[key] || null;
+function createCityCard(city) {
+  const card = document.createElement("article");
+  card.className = "rd-city-card";
+
+  const img = document.createElement("img");
+  img.alt = `${city.name} landmark`;
+  img.loading = "eager";
+  img.decoding = "async";
+
+  const fallback = document.createElement("div");
+  fallback.className = "rd-photo-fallback";
+  fallback.textContent = "PHOTO UNAVAILABLE";
+  fallback.hidden = true;
+
+  img.addEventListener("error", () => {
+    img.hidden = true;
+    fallback.hidden = false;
+  });
+
+  img.addEventListener("load", () => {
+    img.hidden = false;
+    fallback.hidden = true;
+  });
+
+  img.src = cityImageUrl(city);
+
+  const name = document.createElement("div");
+  name.className = "rd-city-name";
+  name.textContent = city.name;
+
+  const credit = document.createElement("a");
+  credit.className = "rd-city-credit";
+  credit.href = city.credit;
+  credit.target = "_blank";
+  credit.rel = "noopener noreferrer";
+  credit.textContent = "Photo source";
+
+  card.append(img, fallback, name, credit);
+
+  return card;
 }
 
-function createPhotoPanel(city) {
+function renderCities() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  cityBox.replaceChildren();
+
+  const matches = CITY_DATA.filter(city =>
+    city.name.toLowerCase().includes(query) ||
+    city.aliases.some(alias => alias.includes(query))
+  );
+
+  if (!matches.length) {
+    showEmpty(cityBox, "No matching cities found.");
+    return;
+  }
+
+  matches.forEach(city => {
+    cityBox.append(createCityCard(city));
+  });
+}
+
+/* =========================================
+   ROUTE PHOTO PANELS
+   ========================================= */
+
+function createPhotoPanel(cityName) {
   const panel = document.createElement("div");
   panel.className = "rd-photo";
 
-  const photo = getCityPhoto(city);
+  const city = findCity(cityName);
 
-  if (photo) {
+  if (city) {
     const img = document.createElement("img");
-    img.src = photo.src;
-    img.alt = `${city} city landmark`;
-    img.loading = "lazy";
+    img.alt = `${city.name} city landmark`;
+    img.loading = "eager";
     img.decoding = "async";
 
     img.addEventListener("error", () => {
-      img.remove();
+      img.hidden = true;
 
       const fallback = document.createElement("div");
-      fallback.className = "rd-photo-placeholder";
-      fallback.textContent = "CITY PHOTO UNAVAILABLE";
+      fallback.className = "rd-photo-fallback";
+      fallback.textContent = "PHOTO UNAVAILABLE";
       panel.prepend(fallback);
     });
 
+    img.src = cityImageUrl(city);
     panel.append(img);
 
     const credit = document.createElement("a");
     credit.className = "rd-photo-credit";
-    credit.href = photo.credit;
+    credit.href = city.credit;
     credit.target = "_blank";
     credit.rel = "noopener noreferrer";
     credit.textContent = "Photo source";
-    credit.title = photo.creditText;
     panel.append(credit);
   } else {
     const fallback = document.createElement("div");
-    fallback.className = "rd-photo-placeholder";
+    fallback.className = "rd-photo-fallback";
     fallback.textContent = "CITY PHOTO COMING SOON";
     panel.append(fallback);
   }
 
   const name = document.createElement("div");
   name.className = "rd-photo-name";
-  name.textContent = city || "Unknown city";
+  name.textContent = cityName || "Unknown city";
   panel.append(name);
 
   return panel;
 }
+
+/* =========================================
+   EMPTY STATE
+   ========================================= */
 
 function showEmpty(box, message) {
   box.replaceChildren();
@@ -367,6 +536,10 @@ function showEmpty(box, message) {
 
   box.append(empty);
 }
+
+/* =========================================
+   ROUTE CARDS
+   ========================================= */
 
 function makeRouteCard(route) {
   const source = route.source || "Unknown";
@@ -417,6 +590,10 @@ function makeRouteCard(route) {
   return card;
 }
 
+/* =========================================
+   OPERATOR CARDS
+   ========================================= */
+
 function makeOperatorCard(operator) {
   const card = document.createElement("article");
   card.className = "rd-card rd-operator-card";
@@ -434,6 +611,7 @@ function makeOperatorCard(operator) {
 
   const badge = document.createElement("span");
   badge.className = "rd-status";
+
   badge.textContent =
     status === "approved" ? "BUSLENS APPROVED" :
     status === "pending" ? "PENDING REVIEW" :
@@ -444,6 +622,10 @@ function makeOperatorCard(operator) {
 
   return card;
 }
+
+/* =========================================
+   USE ROUTE
+   ========================================= */
 
 function useRoute(route) {
   const from = document.querySelector("#from");
@@ -465,6 +647,9 @@ function useRoute(route) {
       `${from.value} → ${to.value} · Selected from route directory`;
   }
 
+  from.dispatchEvent(new Event("change", { bubbles: true }));
+  to.dispatchEvent(new Event("change", { bubbles: true }));
+
   form.scrollIntoView({
     behavior: "smooth",
     block: "center"
@@ -476,8 +661,14 @@ function useRoute(route) {
     `Selected ${from.value} → ${to.value}. Choose a date and tap Find my bus.`;
 }
 
+/* =========================================
+   RENDER DIRECTORY
+   ========================================= */
+
 function render() {
   const query = searchInput.value.trim().toLowerCase();
+
+  renderCities();
 
   const matchingRoutes = routes.filter(route =>
     `${route.source || ""} ${route.destination || ""}`
@@ -515,6 +706,10 @@ function render() {
     `Showing ${matchingRoutes.length} route(s) and ` +
     `${matchingOperators.length} operator(s).`;
 }
+
+/* =========================================
+   LOAD SUPABASE DATA
+   ========================================= */
 
 async function loadDirectory() {
   refreshButton.disabled = true;
@@ -575,7 +770,12 @@ async function loadDirectory() {
   }
 }
 
+/* =========================================
+   START
+   ========================================= */
+
 searchInput.addEventListener("input", render);
 refreshButton.addEventListener("click", loadDirectory);
 
+renderCities();
 loadDirectory();
