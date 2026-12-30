@@ -271,6 +271,8 @@ if (!pendingRows.length && reviewedRows.length) {
   ["Operating cities / routes", app.operating_cities],
   ["Fleet size", app.fleet_size],
   ["Registration reference", app.registration_reference],
+      ["Evidence source", app.evidence_reference_type],
+["Evidence reference URL", app.evidence_reference_url],  
   ["Reviewed by (admin user ID)", app.reviewed_by],
   ["Reviewed at", app.reviewed_at
     ? new Date(app.reviewed_at).toLocaleString()
