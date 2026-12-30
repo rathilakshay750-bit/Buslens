@@ -6,7 +6,8 @@ import {
   getUserProfile,
   getSavedJourneys,
   deleteSavedJourney
-} from "./backend.js?v=11";
+} from "./backend.js?v=13";
+
 // BUSLENS V7 ACCOUNT SYSTEM
 
 const style = document.createElement("style");
@@ -403,37 +404,37 @@ async function blDashRender(section, user) {
     referrals: "Referral rewards will be introduced in a future release."
   };
 
- if (section === "profile") {
-  content.innerHTML = `
-    <h2>My Profile</h2>
-    <div class="dash-card">
-      <h3>Account Information</h3>
-      <p>Email: <span id="blDashEmail"></span></p>
-      <p>Full Name: <span id="blDashName">Loading...</span></p>
-      <p>Account: Active</p>
-    </div>
-    <div class="dash-card">
-      <h3>Profile Details</h3>
-      <p>Manage your personal travel account.</p>
-    </div>
-  `;
+  if (section === "profile") {
+    content.innerHTML = `
+      <h2>My Profile</h2>
+      <div class="dash-card">
+        <h3>Account Information</h3>
+        <p>Email: <span id="blDashEmail"></span></p>
+        <p>Full Name: <span id="blDashName">Loading...</span></p>
+        <p>Account: Active</p>
+      </div>
+      <div class="dash-card">
+        <h3>Profile Details</h3>
+        <p>Manage your personal travel account.</p>
+      </div>
+    `;
 
-  document.getElementById("blDashEmail").textContent =
-    user?.email || "Not available";
+    document.getElementById("blDashEmail").textContent =
+      user?.email || "Not available";
 
-  try {
-    const profile = await getUserProfile();
+    try {
+      const profile = await getUserProfile();
 
-    document.getElementById("blDashName").textContent =
-      profile?.full_name || "Not added yet";
+      document.getElementById("blDashName").textContent =
+        profile?.full_name || "Not added yet";
     } catch (error) {
-    document.getElementById("blDashName").textContent =
-      "Profile error: " + error.message;
-    console.error("Profile loading error:", error.message);
-  }
+      document.getElementById("blDashName").textContent =
+        "Profile error: " + error.message;
+      console.error("Profile loading error:", error.message);
+    }
 
-  return;
- }
+    return;
+  }
 
   if (section === "wallet" || section === "referrals") {
     content.innerHTML = `
@@ -445,69 +446,113 @@ async function blDashRender(section, user) {
     `;
     return;
   }
-if (section === "saved") {
-  content.innerHTML = `
-    <h2>Saved Journeys</h2>
-    <div class="dash-card" id="blSavedList">
-      <p>Loading saved journeys...</p>
-    </div>
-  `;
 
-  (async () => {
-    const list = document.getElementById("blSavedList");
+  // ==========================================
+  // SAVED JOURNEYS V1
+  // ==========================================
 
-    try {
-      const journeys = await getSavedJourneys();
-      list.innerHTML = "";
+  if (section === "saved") {
+    content.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2>Saved Journeys</h2>
+        <button type="button" id="blRefreshSaved">↻ Refresh</button>
+      </div>
 
-      if (!journeys.length) {
-        list.textContent = "You haven't saved any journeys yet.";
-        return;
+      <div class="dash-card" id="blSavedList" aria-live="polite">
+        <p>Loading saved journeys...</p>
+      </div>
+    `;
+
+    const loadSavedJourneys = async () => {
+      const list = document.getElementById("blSavedList");
+      if (!list) return;
+
+      list.textContent = "Loading saved journeys...";
+
+      try {
+        const journeys = await getSavedJourneys();
+        list.innerHTML = "";
+
+        if (!journeys.length) {
+          list.textContent =
+            "You haven't saved any journeys yet. Search for a bus and choose Save Journey to add one here.";
+          return;
+        }
+
+        journeys.forEach(journey => {
+          const item = document.createElement("article");
+          item.style.padding = "14px 0";
+          item.style.borderBottom = "1px solid #ddd";
+
+          const route = document.createElement("p");
+          route.style.fontWeight = "700";
+          route.textContent =
+            `${journey.routes?.source || "Unknown"} → ${journey.routes?.destination || "Unknown"}`;
+
+          const travelDate = document.createElement("p");
+          travelDate.style.margin = "6px 0";
+
+          travelDate.textContent = journey.journey_date
+            ? "Journey date: " +
+              new Date(journey.journey_date + "T00:00:00").toLocaleDateString(
+                "en-IN",
+                {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric"
+                }
+              )
+            : "Journey date not recorded for this saved item.";
+
+          const savedOn = document.createElement("small");
+          savedOn.textContent = journey.created_at
+            ? "Saved on: " +
+              new Date(journey.created_at).toLocaleDateString("en-IN")
+            : "";
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.style.marginTop = "9px";
+
+          remove.onclick = async () => {
+            remove.disabled = true;
+            remove.textContent = "Removing...";
+
+            try {
+              await deleteSavedJourney(journey.id);
+              await loadSavedJourneys();
+            } catch (error) {
+              alert("Could not remove this journey. Please try again.");
+              remove.disabled = false;
+              remove.textContent = "Remove";
+            }
+          };
+
+          item.append(
+            route,
+            travelDate,
+            savedOn,
+            document.createElement("br"),
+            remove
+          );
+
+          list.appendChild(item);
+        });
+      } catch (error) {
+        console.error("Saved journeys loading error:", error);
+        list.textContent =
+          "Could not load saved journeys. Please try again.";
       }
+    };
 
-      journeys.forEach((journey) => {
-        const item = document.createElement("div");
-        item.style.padding = "14px 0";
-        item.style.borderBottom = "1px solid #ddd";
+    document.getElementById("blRefreshSaved").onclick =
+      loadSavedJourneys;
 
-        const route = document.createElement("p");
-        route.style.fontWeight = "600";
-        route.textContent =
-          `${journey.routes?.source || "Unknown"} → ${journey.routes?.destination || "Unknown"}`;
+    loadSavedJourneys();
+    return;
+  }
 
-        const date = document.createElement("small");
-        date.textContent = journey.created_at
-          ? new Date(journey.created_at).toLocaleDateString()
-          : "";
-
-        const remove = document.createElement("button");
-        remove.textContent = "Remove";
-        remove.style.marginTop = "8px";
-
-        remove.onclick = async () => {
-          remove.disabled = true;
-          remove.textContent = "Removing...";
-
-          try {
-            await deleteSavedJourney(journey.id);
-            blDashRender("saved", user);
-          } catch (error) {
-            alert("Could not remove this journey. Please try again.");
-            remove.disabled = false;
-            remove.textContent = "Remove";
-          }
-        };
-
-        item.append(route, date, document.createElement("br"), remove);
-        list.appendChild(item);
-      });
-    } catch (error) {
-      list.textContent = "Could not load saved journeys. Please try again.";
-    }
-  })();
-
-  return;
-}
   content.innerHTML = `
     <h2>${titles[section]}</h2>
     <div class="dash-card">
@@ -564,22 +609,22 @@ function addAccountButton() {
   button.textContent = "Sign in";
 
   button.onclick = async () => {
-  try {
-    const user = await getCurrentUser();
+    try {
+      const user = await getCurrentUser();
 
-    if (user) {
-      blDashSetup(user);
-      dashboard.classList.add("open");
-    } else {
+      if (user) {
+        blDashSetup(user);
+        dashboard.classList.add("open");
+      } else {
+        setMode("signin");
+        modal.classList.add("open");
+        await updateAccountButton();
+      }
+    } catch (error) {
       setMode("signin");
       modal.classList.add("open");
-      await updateAccountButton();
     }
-  } catch (error) {
-    setMode("signin");
-    modal.classList.add("open");
-  }
-};
+  };
 
   header.appendChild(button);
 }
