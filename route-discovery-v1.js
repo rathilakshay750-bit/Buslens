@@ -345,19 +345,6 @@ style.textContent = `
     transform:scale(1.06);
   }
 }
-  #routeDiscovery {
-    padding:14px;
-  }
-
-  #routeDiscovery .rd-city-grid,
-  #routeDiscovery .rd-grid {
-    grid-template-columns:1fr;
-  }
-
-  #routeDiscovery .rd-city-card {
-    height:190px;
-  }
-}
 `;
 
 document.head.appendChild(style);
@@ -397,7 +384,7 @@ section.innerHTML = `
     </button>
   </div>
 
-  <h3 class="rd-heading">Popular Cities</h3>
+  <h3 class="rd-heading">Popular Destinations</h3>
   <div class="rd-city-grid" id="rdCities"></div>
 
   <h3 class="rd-heading">Explore routes</h3>
@@ -405,7 +392,7 @@ section.innerHTML = `
     <div class="rd-empty">Loading routes...</div>
   </div>
 
-  <h3 class="rd-heading">Popular Destinations</h3>
+  <h3 class="rd-heading">Popular Operators</h3>
   <div class="rd-grid" id="rdOperators">
     <div class="rd-empty">Loading operators...</div>
   </div>
@@ -448,7 +435,6 @@ function createCityCard(city) {
   img.loading = "eager";
   img.decoding = "async";
 
-  // Hide only a failed image. Never display an unavailable label.
   img.addEventListener("error", () => {
     img.remove();
   });
