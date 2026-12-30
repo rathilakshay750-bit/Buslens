@@ -20,6 +20,7 @@ style.textContent = `
 #blAdminModal .admin-primary{background:#155eef;color:#fff}
 #blAdminModal .admin-reject{background:#fee2e2;color:#991b1b}
 #blAdminModal .admin-close{background:var(--surface2,#e8edf5);color:var(--text,#17243d)}
+#blAdminModal textarea,#blAdminModal input,#blAdminModal select{font:inherit}
 #blAdminButton{background:#ffffff12;color:#fff;border:1px solid #ffffff30;padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800}
 `;
 document.head.appendChild(style);
@@ -49,15 +50,15 @@ const close = () => modal.classList.remove("open");
 
 modal.querySelector("#blAdminClose").addEventListener("click", close);
 
-modal.addEventListener("click", e => {
-  if (e.target === modal) close();
+modal.addEventListener("click", event => {
+  if (event.target === modal) close();
 });
 
 function node(tag, text, className) {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  if (className) el.className = className;
-  return el;
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
 }
 
 async function callAdmin(action, extra = {}) {
@@ -106,16 +107,16 @@ async function loadApplications() {
       : [];
 
     const pending = rows.filter(
-      x => x.verification_status === "pending"
+      app => app.verification_status === "pending"
     );
 
     // Analytics
     const approvedCount = rows.filter(
-      x => x.verification_status === "approved"
+      app => app.verification_status === "approved"
     ).length;
 
     const rejectedCount = rows.filter(
-      x => x.verification_status === "rejected"
+      app => app.verification_status === "rejected"
     ).length;
 
     const pendingCount = pending.length;
@@ -142,12 +143,10 @@ async function loadApplications() {
       ["Rejected", rejectedCount, "#b42318"]
     ].forEach(([label, value, color]) => {
       const metric = node("div");
-
       metric.style.cssText =
         "padding:15px;border:1px solid var(--line,#ddd);border-radius:12px;";
 
       const number = node("strong", String(value));
-
       number.style.cssText =
         `display:block;font-size:26px;color:${color};margin-bottom:5px;`;
 
@@ -167,13 +166,11 @@ async function loadApplications() {
       "admin-meta"
     ));
 
-    const barData = [
+    [
       ["Pending", pendingCount, "#b7791f"],
       ["Approved", approvedCount, "#087c51"],
       ["Rejected", rejectedCount, "#b42318"]
-    ];
-
-    barData.forEach(([label, value, color]) => {
+    ].forEach(([label, value, color]) => {
       const line = node("div");
       line.style.cssText = "margin:12px 0;";
 
@@ -199,8 +196,8 @@ async function loadApplications() {
     analytics.appendChild(node("h3", "Recent Review Activity"));
 
     const recentReviews = rows
-      .filter(x =>
-        ["approved", "rejected"].includes(x.verification_status)
+      .filter(app =>
+        ["approved", "rejected"].includes(app.verification_status)
       )
       .sort((a, b) =>
         new Date(b.reviewed_at || 0) -
@@ -234,17 +231,15 @@ async function loadApplications() {
       `Loaded ${rows.length} application(s) · ${pending.length} pending review.`;
 
     if (!rows.length) {
-      list.appendChild(
-        node("p", "No operator applications found.")
-      );
+      list.appendChild(node("p", "No operator applications found."));
     }
 
-    const reviewedRows = rows.filter(app =>
-      ["approved", "rejected"].includes(app.verification_status)
+    const pendingRows = rows.filter(
+      app => app.verification_status === "pending"
     );
 
-    const pendingRows = rows.filter(app =>
-      !["approved", "rejected"].includes(app.verification_status)
+    const reviewedRows = rows.filter(
+      app => ["approved", "rejected"].includes(app.verification_status)
     );
 
     if (pendingRows.length) {
@@ -258,8 +253,8 @@ async function loadApplications() {
     [...pendingRows, ...reviewedRows].forEach((app, index) => {
       if (
         index === pendingRows.length &&
-        reviewedRows.length &&
-        pendingRows.length
+        pendingRows.length &&
+        reviewedRows.length
       ) {
         list.appendChild(node("h3", "Review history"));
       }
@@ -295,13 +290,14 @@ async function loadApplications() {
         ["Registration reference", app.registration_reference],
         ["Evidence source", app.evidence_reference_type],
         ["Evidence reference URL", app.evidence_reference_url],
-        ["Reviewed by (admin user ID)", app.reviewed_by],
+        ["Reviewed by", app.reviewed_by],
         [
           "Reviewed at",
           app.reviewed_at
             ? new Date(app.reviewed_at).toLocaleString()
             : "Not reviewed yet"
-        ]
+        ],
+        ["Review notes", app.review_notes]
       ];
 
       details.forEach(([label, value]) => {
@@ -335,17 +331,14 @@ async function loadApplications() {
         );
 
         checklist.appendChild(
-          node("strong", "Pre-approval verification checklist")
+          node("strong", "Operator review checklist")
         );
 
         const reviewNotes = document.createElement("textarea");
-
         reviewNotes.placeholder =
-          "Record what you checked and which public source supports the verification.";
-
+          "For approval: record the public source checked. For rejection: explain the reason.";
         reviewNotes.maxLength = 2000;
         reviewNotes.required = true;
-
         reviewNotes.style.cssText =
           "width:100%;min-height:90px;padding:10px;margin:10px 0;border:1px solid var(--line,#ddd);border-radius:9px;box-sizing:border-box;";
 
@@ -363,7 +356,6 @@ async function loadApplications() {
           const checkbox = document.createElement("input");
 
           checkbox.type = "checkbox";
-          checkbox.addEventListener("change", updateApproval);
 
           label.append(
             checkbox,
@@ -371,7 +363,6 @@ async function loadApplications() {
           );
 
           checklist.appendChild(label);
-
           return checkbox;
         });
 
@@ -394,13 +385,20 @@ async function loadApplications() {
           approve.disabled = !inputs.every(input => input.checked);
         }
 
+        inputs.forEach(input => {
+          input.addEventListener("change", updateApproval);
+        });
+
         approve.addEventListener("click", () => {
-          if (!inputs.every(input => input.checked)) return;
+          if (!inputs.every(input => input.checked)) {
+            status.textContent =
+              "Complete all four verification checks before approving.";
+            return;
+          }
 
           if (!reviewNotes.value.trim()) {
             status.textContent =
               "Please enter reviewer notes before approving.";
-
             reviewNotes.focus();
             return;
           }
@@ -426,9 +424,25 @@ async function loadApplications() {
           );
         });
 
-        reject.addEventListener("click", () =>
-          review(app.id, "rejected", reject, approve)
-        );
+        reject.addEventListener("click", () => {
+          if (!reviewNotes.value.trim()) {
+            status.textContent =
+              "Please enter reviewer notes explaining the rejection.";
+            reviewNotes.focus();
+            return;
+          }
+
+          review(
+            app.id,
+            "rejected",
+            reject,
+            approve,
+            null,
+            {
+              reviewNotes: reviewNotes.value.trim()
+            }
+          );
+        });
 
         card.append(checklist, approve, reject);
       }
@@ -443,32 +457,23 @@ async function loadApplications() {
       node("h3", "Permanent review audit history")
     );
 
-    const auditControls = node(
-      "div",
-      undefined,
-      "admin-card"
-    );
+    const auditControls = node("div", undefined, "admin-card");
 
     const auditSearch = document.createElement("input");
-
     auditSearch.type = "search";
     auditSearch.placeholder = "Search operator name...";
-
     auditSearch.setAttribute(
       "aria-label",
       "Search audit history by operator name"
     );
-
     auditSearch.style.cssText =
       "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;margin-bottom:10px;";
 
     const auditFilter = document.createElement("select");
-
     auditFilter.setAttribute(
       "aria-label",
       "Filter audit history by decision"
     );
-
     auditFilter.style.cssText =
       "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;";
 
@@ -478,21 +483,14 @@ async function loadApplications() {
       ["rejected", "Rejected only"]
     ].forEach(([value, label]) => {
       const option = document.createElement("option");
-
       option.value = value;
       option.textContent = label;
-
       auditFilter.appendChild(option);
     });
 
     const auditResults = node("div");
 
-    const pagination = node(
-      "div",
-      undefined,
-      "admin-card"
-    );
-
+    const pagination = node("div", undefined, "admin-card");
     pagination.style.cssText =
       "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
 
@@ -512,26 +510,20 @@ async function loadApplications() {
 
     previousButton.type = nextButton.type = "button";
 
-    pagination.append(
-      previousButton,
-      pageInfo,
-      nextButton
-    );
-
-    auditControls.append(
-      auditSearch,
-      auditFilter
-    );
+    pagination.append(previousButton, pageInfo, nextButton);
 
     const exportButton = node(
       "button",
       "Export Audit CSV",
       "admin-primary"
     );
-
     exportButton.type = "button";
 
-    auditControls.appendChild(exportButton);
+    auditControls.append(
+      auditSearch,
+      auditFilter,
+      exportButton
+    );
 
     list.append(
       auditControls,
@@ -542,15 +534,13 @@ async function loadApplications() {
     const pageSize = 10;
     let currentPage = 1;
 
-    function renderAuditHistory() {
-      auditResults.replaceChildren();
-
+    function getFilteredAuditRows() {
       const searchTerm =
         auditSearch.value.trim().toLowerCase();
 
       const decisionFilter = auditFilter.value;
 
-      const filteredRows = auditRows.filter(entry => {
+      return auditRows.filter(entry => {
         const name = String(
           entry.operator_name || ""
         ).toLowerCase();
@@ -565,6 +555,12 @@ async function loadApplications() {
             decision === decisionFilter
           );
       });
+    }
+
+    function renderAuditHistory() {
+      auditResults.replaceChildren();
+
+      const filteredRows = getFilteredAuditRows();
 
       const totalPages = Math.max(
         1,
@@ -630,7 +626,6 @@ async function loadApplications() {
           "admin-meta"
         ));
 
-        // Evidence and reviewer notes
         auditCard.appendChild(node(
           "p",
           "Evidence source: " +
@@ -693,26 +688,7 @@ async function loadApplications() {
 
     // CSV export
     exportButton.addEventListener("click", () => {
-      const searchTerm =
-        auditSearch.value.trim().toLowerCase();
-
-      const decisionFilter = auditFilter.value;
-
-      const filteredRows = auditRows.filter(entry => {
-        const name = String(
-          entry.operator_name || ""
-        ).toLowerCase();
-
-        const decision = String(
-          entry.decision || ""
-        ).toLowerCase();
-
-        return name.includes(searchTerm) &&
-          (
-            decisionFilter === "all" ||
-            decision === decisionFilter
-          );
-      });
+      const filteredRows = getFilteredAuditRows();
 
       const headers = [
         "Operator Name",
@@ -778,7 +754,6 @@ async function loadApplications() {
       const link = document.createElement("a");
 
       link.href = url;
-
       link.download =
         "BusLens-Operator-Audit-" +
         new Date().toISOString().slice(0, 10) +
@@ -788,7 +763,7 @@ async function loadApplications() {
       link.click();
       link.remove();
 
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
 
       status.textContent =
         `Exported ${filteredRows.length} audit record(s) to CSV.`;
@@ -838,8 +813,8 @@ async function review(
   reviewDetails = {}
 ) {
   const prompt = decision === "approved"
-    ? "Approve only after verifying the business and its representative."
-    : "Reject this operator application?";
+    ? "Approve only after independently verifying the business and its representative."
+    : "Reject this operator application using the reason entered in reviewer notes?";
 
   if (!confirm(prompt)) return;
 
@@ -853,7 +828,7 @@ async function review(
       operatorId,
       decision,
       ...(verificationChecks ? { verificationChecks } : {}),
-      ...(decision === "approved" ? reviewDetails : {})
+      ...reviewDetails
     });
 
     status.textContent =
