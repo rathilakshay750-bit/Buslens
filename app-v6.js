@@ -166,7 +166,24 @@ style.textContent = `
   font-weight: 700;
   cursor: pointer;
 }
-.bl-save-journey:disabled { opacity: .65; cursor: not-allowed; }
+.bl-save-journey:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.bl-book-now {
+  display: inline-block;
+  margin: 12px 0 0 8px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  background: #0f9d68;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+.bl-book-now:hover {
+  background: #087c51;
+}
 .bl-empty {
   padding: 24px;
   text-align: center;
