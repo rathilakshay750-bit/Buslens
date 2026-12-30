@@ -227,6 +227,7 @@ function showRegistrationForm(user) {
 
 const evidenceTypeLabel = make("label", "Public business evidence source");
 const evidenceType = document.createElement("select");
+evidenceType.name = "evidence_reference_type";
 evidenceType.required = true;
 
 [
