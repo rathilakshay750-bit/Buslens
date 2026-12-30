@@ -153,7 +153,7 @@ modal.addEventListener("click", event => {
 
 async function loadPortal() {
   content.replaceChildren();
-  showMessage("Checking your account...");
+  showMessage("Checking account and application status...");
 
   try {
     const user = await getCurrentUser();
@@ -169,7 +169,7 @@ async function loadPortal() {
 
     const { data: operator, error } = await supabase
       .from("operators")
-      .select("id,name,verification_status")
+      .select("id,name,verification_status,created_at,reviewed_at")
       .eq("owner_user_id", user.id)
       .maybeSingle();
 
@@ -180,19 +180,62 @@ async function loadPortal() {
       return;
     }
 
-    showMessage("Operator account status: " + operator.verification_status);
+    const status = String(operator.verification_status || "").toLowerCase();
+    showMessage("Operator application status: " + (status || "unknown"));
 
-    if (operator.verification_status !== "approved") {
-      content.appendChild(make("h3", "Verification pending"));
-      content.appendChild(make(
-        "p",
-        "Your operator profile must be approved by BusLens before you can submit routes and trips."
-      ));
-      content.appendChild(make("p", "Operator: " + operator.name));
+    const statusCard = make("section");
+    statusCard.className = "op-card";
+    statusCard.appendChild(make("h3", operator.name || "Operator application"));
+
+    const submitted = operator.created_at
+      ? new Date(operator.created_at).toLocaleString("en-IN")
+      : "Not available";
+    statusCard.appendChild(make("p", "Application submitted: " + submitted));
+
+    if (status === "approved") {
+      statusCard.appendChild(make("p", "Application approved. Operator inventory submission is enabled."));
+      if (operator.reviewed_at) {
+        statusCard.appendChild(make(
+          "p",
+          "Reviewed: " + new Date(operator.reviewed_at).toLocaleString("en-IN")
+        ));
+      }
+      content.appendChild(statusCard);
+      await showOperatorDashboard(operator, user);
       return;
     }
 
-    await showOperatorDashboard(operator, user);
+    if (status === "rejected") {
+      statusCard.appendChild(make("p", "Application not approved."));
+      if (operator.reviewed_at) {
+        statusCard.appendChild(make(
+          "p",
+          "Decision date: " + new Date(operator.reviewed_at).toLocaleString("en-IN")
+        ));
+      }
+      statusCard.appendChild(make(
+        "p",
+        "Please contact BusLens support before making any further submission. Do not create a duplicate application."
+      ));
+      content.appendChild(statusCard);
+      return;
+    }
+
+    if (status === "pending") {
+      statusCard.appendChild(make("p", "Your application is awaiting administrator review."));
+      statusCard.appendChild(make(
+        "p",
+        "You cannot submit routes or bus trips until the application is approved."
+      ));
+      content.appendChild(statusCard);
+      return;
+    }
+
+    statusCard.appendChild(make(
+      "p",
+      "The application has an unrecognised status. Please contact BusLens support."
+    ));
+    content.appendChild(statusCard);
   } catch (error) {
     showMessage(error.message || "Could not load the operator portal.");
   }
