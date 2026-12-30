@@ -219,7 +219,69 @@ if (!pendingRows.length && reviewedRows.length) {
         card.append(checklist, approve, reject);
             }
 
-      list.appendChild(card);
+            list.appendChild(card);
+    });
+
+    // Permanent review audit history
+    const auditRows = Array.isArray(data.auditHistory)
+      ? data.auditHistory
+      : [];
+
+    list.appendChild(node("h3", "Permanent review audit history"));
+
+    if (!auditRows.length) {
+      list.appendChild(node(
+        "p",
+        "No completed reviews have been recorded yet.",
+        "admin-meta"
+      ));
+    }
+
+    auditRows.forEach(entry => {
+      const auditCard = node("article", undefined, "admin-card");
+
+      auditCard.appendChild(node("h3", entry.operator_name || "Operator"));
+      auditCard.appendChild(node(
+        "p",
+        "Decision: " + String(entry.decision || "").toUpperCase()
+      ));
+      auditCard.appendChild(node(
+        "p",
+        "Reviewer ID: " + entry.reviewer_id,
+        "admin-meta"
+      ));
+      auditCard.appendChild(node(
+        "p",
+        "Reviewed at: " +
+          (entry.reviewed_at
+            ? new Date(entry.reviewed_at).toLocaleString()
+            : "Not available"),
+        "admin-meta"
+      ));
+
+      if (entry.decision === "approved" && entry.verification_checks) {
+        auditCard.appendChild(node("strong", "Verification confirmations"));
+
+        const labels = {
+          businessIdentityVerified: "Business identity verified",
+          representativeAuthorityVerified: "Representative authority verified",
+          contactDetailsVerified: "Contact details verified",
+          registrationEvidenceReviewed: "Registration evidence reviewed"
+        };
+
+        Object.entries(labels).forEach(([key, label]) => {
+          auditCard.appendChild(node(
+            "p",
+            label + ": " +
+              (entry.verification_checks[key] === true
+                ? "Confirmed"
+                : "Not confirmed"),
+            "admin-meta"
+          ));
+        });
+      }
+
+      list.appendChild(auditCard);
     });
   } catch (error) {
     status.textContent = error.message || "Could not load applications.";
