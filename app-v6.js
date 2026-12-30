@@ -1,4 +1,3 @@
-
 import {
   searchBuses,
   testBackendConnection,
@@ -746,13 +745,14 @@ if (form) {
       createFilterPanel();
       renderBuses(filteredBuses);
       updateFilterCount();
-
-      // Smoothly bring search results into view after the search completes.
+      // Smoothly scroll to bus results after search completes.
       if (resultsBox) {
         resultsBox.style.scrollMarginTop = "90px";
-        resultsBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        resultsBox.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
       }
-
     } catch (error) {
       console.error("BusLens search error:", error);
       allBuses = [];
