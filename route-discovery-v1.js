@@ -72,6 +72,9 @@ function cityImageUrl(city) {
 const style = document.createElement("style");
 
 style.textContent = `
+#routeDiscovery [hidden] {
+  display: none !important;
+}
 #routeDiscovery {
   background:var(--surface);
   border:1px solid var(--line);
