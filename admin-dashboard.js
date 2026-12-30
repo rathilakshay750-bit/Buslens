@@ -145,20 +145,48 @@ async function loadApplications() {
         ));
       }
 
-      if (app.verification_status === "pending" && app.owner_user_id) {
+            if (app.verification_status === "pending" && app.owner_user_id) {
+        const checklist = node("div", undefined, "admin-checklist");
+        checklist.appendChild(node("strong", "Pre-approval verification checklist"));
+
+        const checks = [
+          "Business identity has been independently verified.",
+          "The representative's identity and authority to represent the business have been confirmed.",
+          "Business contact details have been independently confirmed.",
+          "Available business registration evidence has been reviewed, or its absence has been documented."
+        ];
+
+        const inputs = checks.map(description => {
+          const label = node("label");
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.addEventListener("change", updateApproval);
+          label.append(checkbox, document.createTextNode(description));
+          checklist.appendChild(label);
+          return checkbox;
+        });
+
         const approve = node("button", "Approve application", "admin-primary");
         const reject = node("button", "Reject application", "admin-reject");
 
         approve.type = reject.type = "button";
-        approve.addEventListener("click", () =>
-          review(app.id, "approved", approve, reject)
-        );
+        approve.disabled = true;
+
+        function updateApproval() {
+          approve.disabled = !inputs.every(input => input.checked);
+        }
+
+        approve.addEventListener("click", () => {
+          if (!inputs.every(input => input.checked)) return;
+          review(app.id, "approved", approve, reject);
+        });
+
         reject.addEventListener("click", () =>
           review(app.id, "rejected", reject, approve)
         );
 
-        card.append(approve, reject);
-      }
+        card.append(checklist, approve, reject);
+            }
 
       list.appendChild(card);
     });
