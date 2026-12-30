@@ -638,7 +638,8 @@ async function review(
     await callAdmin("review", {
   operatorId,
   decision,
-  ...(verificationChecks ? { verificationChecks } : {})
+  ...(verificationChecks ? { verificationChecks } : {}),
+  ...(decision === "approved" ? reviewDetails : {})
 });
     status.textContent = "Application " + decision + ".";
     await loadApplications();
