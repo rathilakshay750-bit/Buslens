@@ -267,9 +267,16 @@ const pageInfo = node("span", "", "admin-meta");
 
 previousButton.type = nextButton.type = "button";
 
+
 pagination.append(previousButton, pageInfo, nextButton);
 auditControls.append(auditSearch, auditFilter);
+
+const exportButton = node("button", "Export Audit CSV", "admin-primary");
+exportButton.type = "button";
+auditControls.appendChild(exportButton);
+
 list.append(auditControls, auditResults, pagination);
+
 
 const pageSize = 10;
 let currentPage = 1;
