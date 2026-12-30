@@ -616,7 +616,14 @@ renderAuditHistory();
   }
 }
 
-async function review(operatorId, decision, button, other, verificationChecks = null) {
+async function review(
+  operatorId,
+  decision,
+  button,
+  other,
+  verificationChecks = null,
+  reviewDetails = {}
+) {
   const prompt = decision === "approved"
     ? "Approve only after verifying the business and its representative."
     : "Reject this operator application?";
