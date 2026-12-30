@@ -488,19 +488,29 @@ function applyFilters() {
   const departure = $("#blDeparture").value;
   const sort = $("#blSort").value;
 
-  if (minFare < 0 || maxFare < 0 || minFare > maxFare) {
-    alert("Please enter a valid fare range.");
+  if (
+    !Number.isFinite(minFare) ||
+    (maxValue !== "" && !Number.isFinite(maxFare)) ||
+    minFare < 0 ||
+    maxFare < 0 ||
+    minFare > maxFare
+  ) {
+    alert("Please enter a valid fare range using non-negative numbers.");
     return;
   }
+
+  const selectedBusTypes = [];
+  if (sleeper) selectedBusTypes.push(isSleeper);
+  if (seater) selectedBusTypes.push(isSeater);
+  if (semiSleeper) selectedBusTypes.push(isSemiSleeper);
 
   filteredBuses = allBuses.filter(bus => {
     const fare = getFare(bus);
     const hour = getDepartureHour(bus);
 
     if (acOnly && !isAC(bus)) return false;
-    if (sleeper && !isSleeper(bus)) return false;
-    if (seater && !isSeater(bus)) return false;
-    if (semiSleeper && !isSemiSleeper(bus)) return false;
+    // Multiple selected bus types are alternatives (OR), not cumulative requirements.
+    if (selectedBusTypes.length && !selectedBusTypes.some(matches => matches(bus))) return false;
     if (fare < minFare || fare > maxFare) return false;
 
     if (departure === "morning" && !(hour >= 6 && hour < 12)) return false;
