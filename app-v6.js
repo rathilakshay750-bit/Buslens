@@ -685,9 +685,13 @@ const journeyDate = dateInput?.value || null;
 
         button.disabled = true;
         button.textContent = "Saving...";
-        await saveJourney(routeId, journeyDate);
+        const saved = await saveJourney(routeId, journeyDate);
         button.textContent = "Saved ✓";
-        alert("Journey saved successfully!");
+        if (saved?.alreadySaved) {
+          alert("This journey is already in your Saved Journeys.");
+        } else {
+          alert("Journey saved successfully!");
+        }
       } catch (error) {
         console.error("BusLens save journey error:", error);
         button.textContent = "Save Journey";
