@@ -105,7 +105,26 @@ async function loadApplications() {
       return;
     }
 
-    rows.forEach(app => {
+    const reviewedRows = rows.filter(app =>
+  ["approved", "rejected"].includes(app.verification_status)
+);
+
+const pendingRows = rows.filter(app =>
+  !["approved", "rejected"].includes(app.verification_status)
+);
+
+if (pendingRows.length) {
+  list.appendChild(node("h3", "Pending applications"));
+}
+
+if (!pendingRows.length && reviewedRows.length) {
+  list.appendChild(node("h3", "Review history"));
+}
+
+[...pendingRows, ...reviewedRows].forEach((app, index) => {
+  if (index === pendingRows.length && reviewedRows.length && pendingRows.length) {
+    list.appendChild(node("h3", "Review history"));
+  }
       const card = node("article", undefined, "admin-card");
       card.appendChild(node("h3", app.name || "Unnamed operator"));
       card.appendChild(node(
