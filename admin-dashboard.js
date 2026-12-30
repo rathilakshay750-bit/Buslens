@@ -312,6 +312,48 @@ async function loadApplications() {
         ));
       });
 
+      card.appendChild(node(
+        "p",
+        "Private supporting document: " + (app.evidence_document_path ? "Uploaded" : "Not provided"),
+        "admin-meta"
+      ));
+
+      if (app.evidence_document_path) {
+        const documentButton = node(
+          "button",
+          "Open private supporting document",
+          "admin-primary"
+        );
+        documentButton.type = "button";
+        documentButton.addEventListener("click", async () => {
+          const documentWindow = window.open("about:blank", "_blank");
+          if (!documentWindow) {
+            status.textContent = "Pop-up blocked. Allow pop-ups for this site, then try again.";
+            return;
+          }
+          documentWindow.opener = null;
+          documentWindow.document.title = "BusLens private verification document";
+          documentWindow.document.body.textContent = "Preparing secure document link…";
+          documentButton.disabled = true;
+          status.textContent = "Creating a temporary private document link…";
+          try {
+            const { data, error } = await supabase.storage
+              .from("operator-verification-docs")
+              .createSignedUrl(app.evidence_document_path, 300);
+            if (error) throw error;
+            if (!data?.signedUrl) throw new Error("Could not create a secure document link.");
+            documentWindow.location.replace(data.signedUrl);
+            status.textContent = "Private document link created. It expires in 5 minutes.";
+          } catch (error) {
+            documentWindow.close();
+            status.textContent = error.message || "Could not open the private document.";
+          } finally {
+            documentButton.disabled = false;
+          }
+        });
+        card.appendChild(documentButton);
+      }
+
       if (!app.owner_user_id) {
         card.appendChild(node(
           "p",
