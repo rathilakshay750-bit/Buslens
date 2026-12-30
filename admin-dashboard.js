@@ -335,6 +335,12 @@ checklist.appendChild(reviewNotes);
    approve.addEventListener("click", () => {
   if (!inputs.every(input => input.checked)) return;
 
+if (!reviewNotes.value.trim()) {
+  status.textContent = "Please enter reviewer notes before approving.";
+  reviewNotes.focus();
+  return;
+}
+
   const verificationChecks = {
     businessIdentityVerified: inputs[0].checked,
     representativeAuthorityVerified: inputs[1].checked,
