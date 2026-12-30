@@ -97,6 +97,117 @@ async function loadApplications() {
     const rows = Array.isArray(data.applications) ? data.applications : [];
     const pending = rows.filter(x => x.verification_status === "pending");
 
+    // Admin analytics overview
+    const approvedCount = rows.filter(
+      x => x.verification_status === "approved"
+    ).length;
+
+    const rejectedCount = rows.filter(
+      x => x.verification_status === "rejected"
+    ).length;
+
+    const pendingCount = pending.length;
+    const totalCount = rows.length;
+
+    const reviewedCount = approvedCount + rejectedCount;
+
+    const approvalRate = reviewedCount
+      ? Math.round((approvedCount / reviewedCount) * 100)
+      : 0;
+
+    const analytics = node("section", undefined, "admin-card");
+    analytics.appendChild(node("h3", "Operator Application Analytics"));
+
+    const metrics = node("div");
+    metrics.style.cssText =
+      "display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:14px 0;";
+
+    [
+      ["Total applications", totalCount, "#155eef"],
+      ["Pending", pendingCount, "#b7791f"],
+      ["Approved", approvedCount, "#087c51"],
+      ["Rejected", rejectedCount, "#b42318"]
+    ].forEach(([label, value, color]) => {
+      const metric = node("div");
+      metric.style.cssText =
+        "padding:15px;border:1px solid var(--line,#ddd);border-radius:12px;";
+
+      const number = node("strong", String(value));
+      number.style.cssText =
+        `display:block;font-size:26px;color:${color};margin-bottom:5px;`;
+
+      metric.append(number, node("span", label, "admin-meta"));
+      metrics.appendChild(metric);
+    });
+
+    analytics.appendChild(metrics);
+
+    analytics.appendChild(node(
+      "p",
+      `Approval rate among reviewed applications: ${approvalRate}%`,
+      "admin-meta"
+    ));
+
+    const barData = [
+      ["Pending", pendingCount, "#b7791f"],
+      ["Approved", approvedCount, "#087c51"],
+      ["Rejected", rejectedCount, "#b42318"]
+    ];
+
+    barData.forEach(([label, value, color]) => {
+      const line = node("div");
+      line.style.cssText = "margin:12px 0;";
+
+      const caption = node(
+        "div",
+        `${label}: ${value} (${totalCount ? Math.round(value / totalCount * 100) : 0}%)`,
+        "admin-meta"
+      );
+
+      const track = node("div");
+      track.style.cssText =
+        "height:10px;background:var(--surface2,#eef3fb);border-radius:20px;overflow:hidden;margin-top:5px;";
+
+      const fill = node("div");
+      fill.style.cssText =
+        `height:100%;width:${totalCount ? value / totalCount * 100 : 0}%;background:${color};border-radius:20px;`;
+
+      track.appendChild(fill);
+      line.append(caption, track);
+      analytics.appendChild(line);
+    });
+
+    analytics.appendChild(node("h3", "Recent Review Activity"));
+
+    const recentReviews = rows
+      .filter(x => ["approved", "rejected"].includes(x.verification_status))
+      .sort((a, b) =>
+        new Date(b.reviewed_at || 0) - new Date(a.reviewed_at || 0)
+      )
+      .slice(0, 5);
+
+    if (!recentReviews.length) {
+      analytics.appendChild(node(
+        "p",
+        "No completed operator reviews yet.",
+        "admin-meta"
+      ));
+    } else {
+      recentReviews.forEach(app => {
+        analytics.appendChild(node(
+          "p",
+          `${app.name || "Operator"} — ${String(app.verification_status).toUpperCase()} — ${
+            app.reviewed_at
+              ? new Date(app.reviewed_at).toLocaleString()
+              : "Date unavailable"
+          }`,
+          "admin-meta"
+        ));
+      });
+    }
+
+    list.appendChild(analytics);
+
     status.textContent =
       `Loaded ${rows.length} application(s) · ${pending.length} pending review.`;
 
