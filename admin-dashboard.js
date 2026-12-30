@@ -120,14 +120,18 @@ async function loadApplications() {
       ));
 
       const details = [
-        ["Authorised representative", app.contact_person],
-        ["Business phone", app.business_phone],
-        ["Business email", app.business_email],
-        ["Official website", app.website_url],
-        ["Operating cities / routes", app.operating_cities],
-        ["Fleet size", app.fleet_size],
-        ["Registration reference", app.registration_reference]
-      ];
+  ["Authorised representative", app.contact_person],
+  ["Business phone", app.business_phone],
+  ["Business email", app.business_email],
+  ["Official website", app.website_url],
+  ["Operating cities / routes", app.operating_cities],
+  ["Fleet size", app.fleet_size],
+  ["Registration reference", app.registration_reference],
+  ["Reviewed by (admin user ID)", app.reviewed_by],
+  ["Reviewed at", app.reviewed_at
+    ? new Date(app.reviewed_at).toLocaleString()
+    : "Not reviewed yet"]
+];
 
       details.forEach(([label, value]) => {
         card.appendChild(node(
