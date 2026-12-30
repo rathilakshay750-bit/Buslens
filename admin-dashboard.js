@@ -11,24 +11,12 @@ style.textContent = `
 #blAdminModal .admin-status{font-size:13px;min-height:22px;margin:12px 0}
 #blAdminModal .admin-card{border:1px solid var(--line,#ddd);border-radius:14px;padding:15px;margin:12px 0}
 #blAdminModal .admin-card h3{margin:0 0 7px}
-#blAdminModal .admin-meta{font-size:12px;color:var(--muted,#667)}
-#blAdminModal .admin-checklist {
-  margin: 14px 0;
-  padding: 12px;
-  border: 1px solid var(--line,#ddd);
-  border-radius: 12px;
-}
-#blAdminModal .admin-checklist label {
-  display: flex;
-  gap: 9px;
-  align-items: flex-start;
-  margin: 10px 0;
-  font-size: 13px;
-}
-#blAdminModal .admin-checklist input {
-  margin-top: 3px;
-}
+#blAdminModal .admin-meta{font-size:12px;color:var(--muted,#667);overflow-wrap:anywhere}
+#blAdminModal .admin-checklist{margin:14px 0;padding:12px;border:1px solid var(--line,#ddd);border-radius:12px}
+#blAdminModal .admin-checklist label{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:13px}
+#blAdminModal .admin-checklist input{margin-top:3px}
 #blAdminModal button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer;margin:5px 6px 0 0}
+#blAdminModal button:disabled{opacity:.5;cursor:not-allowed}
 #blAdminModal .admin-primary{background:#155eef;color:#fff}
 #blAdminModal .admin-reject{background:#fee2e2;color:#991b1b}
 #blAdminModal .admin-close{background:var(--surface2,#e8edf5);color:var(--text,#17243d)}
@@ -58,7 +46,9 @@ const status = modal.querySelector("#blAdminStatus");
 const list = modal.querySelector("#blAdminList");
 
 const close = () => modal.classList.remove("open");
+
 modal.querySelector("#blAdminClose").addEventListener("click", close);
+
 modal.addEventListener("click", e => {
   if (e.target === modal) close();
 });
@@ -78,6 +68,7 @@ async function callAdmin(action, extra = {}) {
 
   if (error) throw new Error(error.message || "Admin request failed.");
   if (data?.error) throw new Error(data.error);
+
   return data;
 }
 
@@ -89,29 +80,36 @@ async function loadApplications() {
     const user = await getCurrentUser();
 
     if (!user) {
-      status.textContent = "Please sign in with an authorised administrator account.";
+      status.textContent =
+        "Please sign in with an authorised administrator account.";
       return;
     }
 
     const data = await callAdmin("list", {
-  auditPage: 1,
-  auditPageSize: 50
-});
+      auditPage: 1,
+      auditPageSize: 50
+    });
 
-const allAuditHistory = [...(data.auditHistory || [])];
+    const allAuditHistory = [...(data.auditHistory || [])];
 
-for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
-  const pageData = await callAdmin("list", {
-    auditPage: page,
-    auditPageSize: 50
-  });
+    for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
+      const pageData = await callAdmin("list", {
+        auditPage: page,
+        auditPageSize: 50
+      });
 
-  allAuditHistory.push(...(pageData.auditHistory || []));
-}
-    const rows = Array.isArray(data.applications) ? data.applications : [];
-    const pending = rows.filter(x => x.verification_status === "pending");
+      allAuditHistory.push(...(pageData.auditHistory || []));
+    }
 
-    // Admin analytics overview
+    const rows = Array.isArray(data.applications)
+      ? data.applications
+      : [];
+
+    const pending = rows.filter(
+      x => x.verification_status === "pending"
+    );
+
+    // Analytics
     const approvedCount = rows.filter(
       x => x.verification_status === "approved"
     ).length;
@@ -122,7 +120,6 @@ for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
 
     const pendingCount = pending.length;
     const totalCount = rows.length;
-
     const reviewedCount = approvedCount + rejectedCount;
 
     const approvalRate = reviewedCount
@@ -130,7 +127,9 @@ for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
       : 0;
 
     const analytics = node("section", undefined, "admin-card");
-    analytics.appendChild(node("h3", "Operator Application Analytics"));
+    analytics.appendChild(
+      node("h3", "Operator Application Analytics")
+    );
 
     const metrics = node("div");
     metrics.style.cssText =
@@ -143,14 +142,20 @@ for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
       ["Rejected", rejectedCount, "#b42318"]
     ].forEach(([label, value, color]) => {
       const metric = node("div");
+
       metric.style.cssText =
         "padding:15px;border:1px solid var(--line,#ddd);border-radius:12px;";
 
       const number = node("strong", String(value));
+
       number.style.cssText =
         `display:block;font-size:26px;color:${color};margin-bottom:5px;`;
 
-      metric.append(number, node("span", label, "admin-meta"));
+      metric.append(
+        number,
+        node("span", label, "admin-meta")
+      );
+
       metrics.appendChild(metric);
     });
 
@@ -194,9 +199,12 @@ for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
     analytics.appendChild(node("h3", "Recent Review Activity"));
 
     const recentReviews = rows
-      .filter(x => ["approved", "rejected"].includes(x.verification_status))
+      .filter(x =>
+        ["approved", "rejected"].includes(x.verification_status)
+      )
       .sort((a, b) =>
-        new Date(b.reviewed_at || 0) - new Date(a.reviewed_at || 0)
+        new Date(b.reviewed_at || 0) -
+        new Date(a.reviewed_at || 0)
       )
       .slice(0, 5);
 
@@ -226,63 +234,84 @@ for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
       `Loaded ${rows.length} application(s) · ${pending.length} pending review.`;
 
     if (!rows.length) {
-      list.appendChild(node("p", "No operator applications found."));
-      return;
+      list.appendChild(
+        node("p", "No operator applications found.")
+      );
     }
 
     const reviewedRows = rows.filter(app =>
-  ["approved", "rejected"].includes(app.verification_status)
-);
+      ["approved", "rejected"].includes(app.verification_status)
+    );
 
-const pendingRows = rows.filter(app =>
-  !["approved", "rejected"].includes(app.verification_status)
-);
+    const pendingRows = rows.filter(app =>
+      !["approved", "rejected"].includes(app.verification_status)
+    );
 
-if (pendingRows.length) {
-  list.appendChild(node("h3", "Pending applications"));
-}
+    if (pendingRows.length) {
+      list.appendChild(node("h3", "Pending applications"));
+    }
 
-if (!pendingRows.length && reviewedRows.length) {
-  list.appendChild(node("h3", "Review history"));
-}
+    if (!pendingRows.length && reviewedRows.length) {
+      list.appendChild(node("h3", "Review history"));
+    }
 
-[...pendingRows, ...reviewedRows].forEach((app, index) => {
-  if (index === pendingRows.length && reviewedRows.length && pendingRows.length) {
-    list.appendChild(node("h3", "Review history"));
-  }
+    [...pendingRows, ...reviewedRows].forEach((app, index) => {
+      if (
+        index === pendingRows.length &&
+        reviewedRows.length &&
+        pendingRows.length
+      ) {
+        list.appendChild(node("h3", "Review history"));
+      }
+
       const card = node("article", undefined, "admin-card");
-      card.appendChild(node("h3", app.name || "Unnamed operator"));
+
+      card.appendChild(
+        node("h3", app.name || "Unnamed operator")
+      );
+
       card.appendChild(node(
         "p",
-        "Status: " + String(app.verification_status || "unknown").toUpperCase()
+        "Status: " +
+          String(app.verification_status || "unknown").toUpperCase()
       ));
-            card.appendChild(node(
+
+      card.appendChild(node(
         "p",
         "Submitted: " +
-          (app.created_at ? new Date(app.created_at).toLocaleString() : "Not available"),
+          (app.created_at
+            ? new Date(app.created_at).toLocaleString()
+            : "Not available"),
         "admin-meta"
       ));
 
       const details = [
-  ["Authorised representative", app.contact_person],
-  ["Business phone", app.business_phone],
-  ["Business email", app.business_email],
-  ["Official website", app.website_url],
-  ["Operating cities / routes", app.operating_cities],
-  ["Fleet size", app.fleet_size],
-  ["Registration reference", app.registration_reference],
-      ["Evidence source", app.evidence_reference_type],
-["Evidence reference URL", app.evidence_reference_url],  
-  ["Reviewed by (admin user ID)", app.reviewed_by],
-  ["Reviewed at", app.reviewed_at
-    ? new Date(app.reviewed_at).toLocaleString()
-    : "Not reviewed yet"]
-];
+        ["Authorised representative", app.contact_person],
+        ["Business phone", app.business_phone],
+        ["Business email", app.business_email],
+        ["Official website", app.website_url],
+        ["Operating cities / routes", app.operating_cities],
+        ["Fleet size", app.fleet_size],
+        ["Registration reference", app.registration_reference],
+        ["Evidence source", app.evidence_reference_type],
+        ["Evidence reference URL", app.evidence_reference_url],
+        ["Reviewed by (admin user ID)", app.reviewed_by],
+        [
+          "Reviewed at",
+          app.reviewed_at
+            ? new Date(app.reviewed_at).toLocaleString()
+            : "Not reviewed yet"
+        ]
+      ];
 
       details.forEach(([label, value]) => {
         card.appendChild(node(
           "p",
-          `${label}: ${value === null || value === undefined || value === "" ? "Not provided" : value}`,
+          `${label}: ${
+            value === null || value === undefined || value === ""
+              ? "Not provided"
+              : value
+          }`,
           "admin-meta"
         ));
       });
@@ -295,16 +324,33 @@ if (!pendingRows.length && reviewedRows.length) {
         ));
       }
 
-            if (app.verification_status === "pending" && app.owner_user_id) {
-        const checklist = node("div", undefined, "admin-checklist");
-        checklist.appendChild(node("strong", "Pre-approval verification checklist"));
-const reviewNotes = document.createElement("textarea");
-reviewNotes.placeholder = "Record what you checked and which public source supports the verification.";
-reviewNotes.maxLength = 2000;
-reviewNotes.required = true;
-reviewNotes.style.cssText =
-  "width:100%;min-height:90px;padding:10px;margin:10px 0;border:1px solid var(--line,#ddd);border-radius:9px;box-sizing:border-box;";
-checklist.appendChild(reviewNotes);
+      if (
+        app.verification_status === "pending" &&
+        app.owner_user_id
+      ) {
+        const checklist = node(
+          "div",
+          undefined,
+          "admin-checklist"
+        );
+
+        checklist.appendChild(
+          node("strong", "Pre-approval verification checklist")
+        );
+
+        const reviewNotes = document.createElement("textarea");
+
+        reviewNotes.placeholder =
+          "Record what you checked and which public source supports the verification.";
+
+        reviewNotes.maxLength = 2000;
+        reviewNotes.required = true;
+
+        reviewNotes.style.cssText =
+          "width:100%;min-height:90px;padding:10px;margin:10px 0;border:1px solid var(--line,#ddd);border-radius:9px;box-sizing:border-box;";
+
+        checklist.appendChild(reviewNotes);
+
         const checks = [
           "Business identity has been independently verified.",
           "The representative's identity and authority to represent the business have been confirmed.",
@@ -315,15 +361,31 @@ checklist.appendChild(reviewNotes);
         const inputs = checks.map(description => {
           const label = node("label");
           const checkbox = document.createElement("input");
+
           checkbox.type = "checkbox";
           checkbox.addEventListener("change", updateApproval);
-          label.append(checkbox, document.createTextNode(description));
+
+          label.append(
+            checkbox,
+            document.createTextNode(description)
+          );
+
           checklist.appendChild(label);
+
           return checkbox;
         });
 
-        const approve = node("button", "Approve application", "admin-primary");
-        const reject = node("button", "Reject application", "admin-reject");
+        const approve = node(
+          "button",
+          "Approve application",
+          "admin-primary"
+        );
+
+        const reject = node(
+          "button",
+          "Reject application",
+          "admin-reject"
+        );
 
         approve.type = reject.type = "button";
         approve.disabled = true;
@@ -332,289 +394,434 @@ checklist.appendChild(reviewNotes);
           approve.disabled = !inputs.every(input => input.checked);
         }
 
-   approve.addEventListener("click", () => {
-  if (!inputs.every(input => input.checked)) return;
+        approve.addEventListener("click", () => {
+          if (!inputs.every(input => input.checked)) return;
 
-if (!reviewNotes.value.trim()) {
-  status.textContent = "Please enter reviewer notes before approving.";
-  reviewNotes.focus();
-  return;
-}
+          if (!reviewNotes.value.trim()) {
+            status.textContent =
+              "Please enter reviewer notes before approving.";
 
-  const verificationChecks = {
-    businessIdentityVerified: inputs[0].checked,
-    representativeAuthorityVerified: inputs[1].checked,
-    contactDetailsVerified: inputs[2].checked,
-    registrationEvidenceReviewed: inputs[3].checked
-  };
+            reviewNotes.focus();
+            return;
+          }
 
- review(app.id, "approved", approve, reject, verificationChecks, {
-  evidenceReferenceUrl: app.evidence_reference_url,
-  evidenceReferenceType: app.evidence_reference_type,
-  reviewNotes: reviewNotes.value.trim()
-});
-});
+          const verificationChecks = {
+            businessIdentityVerified: inputs[0].checked,
+            representativeAuthorityVerified: inputs[1].checked,
+            contactDetailsVerified: inputs[2].checked,
+            registrationEvidenceReviewed: inputs[3].checked
+          };
+
+          review(
+            app.id,
+            "approved",
+            approve,
+            reject,
+            verificationChecks,
+            {
+              evidenceReferenceUrl: app.evidence_reference_url,
+              evidenceReferenceType: app.evidence_reference_type,
+              reviewNotes: reviewNotes.value.trim()
+            }
+          );
+        });
 
         reject.addEventListener("click", () =>
           review(app.id, "rejected", reject, approve)
         );
 
         card.append(checklist, approve, reject);
-            }
+      }
 
-            list.appendChild(card);
+      list.appendChild(card);
     });
 
-    
+    // Permanent review audit history
+    const auditRows = allAuditHistory;
 
-// Permanent review audit history with filters and pagination
-const auditRows = allAuditHistory;
+    list.appendChild(
+      node("h3", "Permanent review audit history")
+    );
 
-list.appendChild(node("h3", "Permanent review audit history"));
+    const auditControls = node(
+      "div",
+      undefined,
+      "admin-card"
+    );
 
-const auditControls = node("div", undefined, "admin-card");
+    const auditSearch = document.createElement("input");
 
-const auditSearch = document.createElement("input");
-auditSearch.type = "search";
-auditSearch.placeholder = "Search operator name...";
-auditSearch.setAttribute("aria-label", "Search audit history by operator name");
-auditSearch.style.cssText =
-  "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;margin-bottom:10px;";
+    auditSearch.type = "search";
+    auditSearch.placeholder = "Search operator name...";
 
-const auditFilter = document.createElement("select");
-auditFilter.setAttribute("aria-label", "Filter audit history by decision");
-auditFilter.style.cssText =
-  "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;";
+    auditSearch.setAttribute(
+      "aria-label",
+      "Search audit history by operator name"
+    );
 
-[
-  ["all", "All decisions"],
-  ["approved", "Approved only"],
-  ["rejected", "Rejected only"]
-].forEach(([value, label]) => {
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = label;
-  auditFilter.appendChild(option);
-});
+    auditSearch.style.cssText =
+      "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;margin-bottom:10px;";
 
-const auditResults = node("div");
-const pagination = node("div", undefined, "admin-card");
-pagination.style.cssText =
-  "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
+    const auditFilter = document.createElement("select");
 
-const previousButton = node("button", "← Previous", "admin-close");
-const nextButton = node("button", "Next →", "admin-primary");
-const pageInfo = node("span", "", "admin-meta");
+    auditFilter.setAttribute(
+      "aria-label",
+      "Filter audit history by decision"
+    );
 
-previousButton.type = nextButton.type = "button";
+    auditFilter.style.cssText =
+      "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;";
 
+    [
+      ["all", "All decisions"],
+      ["approved", "Approved only"],
+      ["rejected", "Rejected only"]
+    ].forEach(([value, label]) => {
+      const option = document.createElement("option");
 
-pagination.append(previousButton, pageInfo, nextButton);
-auditControls.append(auditSearch, auditFilter);
+      option.value = value;
+      option.textContent = label;
 
-const exportButton = node("button", "Export Audit CSV", "admin-primary");
-exportButton.type = "button";
-auditControls.appendChild(exportButton);
+      auditFilter.appendChild(option);
+    });
 
-list.append(auditControls, auditResults, pagination);
+    const auditResults = node("div");
 
+    const pagination = node(
+      "div",
+      undefined,
+      "admin-card"
+    );
 
-const pageSize = 10;
-let currentPage = 1;
+    pagination.style.cssText =
+      "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
 
-function renderAuditHistory() {
-  auditResults.replaceChildren();
+    const previousButton = node(
+      "button",
+      "← Previous",
+      "admin-close"
+    );
 
-  const searchTerm = auditSearch.value.trim().toLowerCase();
-  const decisionFilter = auditFilter.value;
+    const nextButton = node(
+      "button",
+      "Next →",
+      "admin-primary"
+    );
 
-  const filteredRows = auditRows.filter(entry => {
-    const name = String(entry.operator_name || "").toLowerCase();
-    const decision = String(entry.decision || "").toLowerCase();
+    const pageInfo = node("span", "", "admin-meta");
 
-    return name.includes(searchTerm) &&
-      (decisionFilter === "all" || decision === decisionFilter);
-  });
+    previousButton.type = nextButton.type = "button";
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-  currentPage = Math.min(currentPage, totalPages);
+    pagination.append(
+      previousButton,
+      pageInfo,
+      nextButton
+    );
 
-  const start = (currentPage - 1) * pageSize;
-  const pageRows = filteredRows.slice(start, start + pageSize);
+    auditControls.append(
+      auditSearch,
+      auditFilter
+    );
 
-  auditResults.appendChild(node(
-    "p",
-    `${filteredRows.length} review record(s) found.`,
-    "admin-meta"
-  ));
+    const exportButton = node(
+      "button",
+      "Export Audit CSV",
+      "admin-primary"
+    );
 
-  if (!filteredRows.length) {
-    auditResults.appendChild(node(
-      "p",
-      auditRows.length === 0
-  ? "No review history available yet. Completed operator reviews will appear here."
-  : "No matching review records found.",
-      "admin-meta"
-    ));
-  }
+    exportButton.type = "button";
 
-  pageRows.forEach(entry => {
-    const auditCard = node("article", undefined, "admin-card");
+    auditControls.appendChild(exportButton);
 
-    auditCard.appendChild(node(
-      "h3",
-      entry.operator_name || "Operator"
-    ));
+    list.append(
+      auditControls,
+      auditResults,
+      pagination
+    );
 
-    auditCard.appendChild(node(
-      "p",
-      "Decision: " + String(entry.decision || "").toUpperCase()
-    ));
+    const pageSize = 10;
+    let currentPage = 1;
 
-    auditCard.appendChild(node(
-      "p",
-      "Reviewer ID: " + (entry.reviewer_id || "Not available"),
-      "admin-meta"
-    ));
+    function renderAuditHistory() {
+      auditResults.replaceChildren();
 
-    auditCard.appendChild(node(
-      "p",
-      "Reviewed at: " +
-        (entry.reviewed_at
-          ? new Date(entry.reviewed_at).toLocaleString()
-          : "Not available"),
-      "admin-meta"
-    ));
+      const searchTerm =
+        auditSearch.value.trim().toLowerCase();
 
-    if (entry.decision === "approved" && entry.verification_checks) {
-      auditCard.appendChild(node("strong", "Verification confirmations"));
+      const decisionFilter = auditFilter.value;
 
-      const labels = {
-        businessIdentityVerified: "Business identity verified",
-        representativeAuthorityVerified: "Representative authority verified",
-        contactDetailsVerified: "Contact details verified",
-        registrationEvidenceReviewed: "Registration evidence reviewed"
-      };
+      const filteredRows = auditRows.filter(entry => {
+        const name = String(
+          entry.operator_name || ""
+        ).toLowerCase();
 
-      Object.entries(labels).forEach(([key, label]) => {
-        auditCard.appendChild(node(
+        const decision = String(
+          entry.decision || ""
+        ).toLowerCase();
+
+        return name.includes(searchTerm) &&
+          (
+            decisionFilter === "all" ||
+            decision === decisionFilter
+          );
+      });
+
+      const totalPages = Math.max(
+        1,
+        Math.ceil(filteredRows.length / pageSize)
+      );
+
+      currentPage = Math.min(currentPage, totalPages);
+
+      const start = (currentPage - 1) * pageSize;
+
+      const pageRows = filteredRows.slice(
+        start,
+        start + pageSize
+      );
+
+      auditResults.appendChild(node(
+        "p",
+        `${filteredRows.length} review record(s) found.`,
+        "admin-meta"
+      ));
+
+      if (!filteredRows.length) {
+        auditResults.appendChild(node(
           "p",
-          label + ": " +
-            (entry.verification_checks[key] === true
-              ? "Confirmed"
-              : "Not confirmed"),
+          auditRows.length === 0
+            ? "No review history available yet. Completed operator reviews will appear here."
+            : "No matching review records found.",
           "admin-meta"
         ));
+      }
+
+      pageRows.forEach(entry => {
+        const auditCard = node(
+          "article",
+          undefined,
+          "admin-card"
+        );
+
+        auditCard.appendChild(node(
+          "h3",
+          entry.operator_name || "Operator"
+        ));
+
+        auditCard.appendChild(node(
+          "p",
+          "Decision: " +
+            String(entry.decision || "").toUpperCase()
+        ));
+
+        auditCard.appendChild(node(
+          "p",
+          "Reviewer ID: " +
+            (entry.reviewer_id || "Not available"),
+          "admin-meta"
+        ));
+
+        auditCard.appendChild(node(
+          "p",
+          "Reviewed at: " +
+            (entry.reviewed_at
+              ? new Date(entry.reviewed_at).toLocaleString()
+              : "Not available"),
+          "admin-meta"
+        ));
+
+        // Evidence and reviewer notes
+        auditCard.appendChild(node(
+          "p",
+          "Evidence source: " +
+            (entry.evidence_reference_type || "Not available"),
+          "admin-meta"
+        ));
+
+        auditCard.appendChild(node(
+          "p",
+          "Evidence URL: " +
+            (entry.evidence_reference_url || "Not available"),
+          "admin-meta"
+        ));
+
+        auditCard.appendChild(node(
+          "p",
+          "Reviewer notes: " +
+            (entry.review_notes || "Not provided"),
+          "admin-meta"
+        ));
+
+        if (
+          entry.decision === "approved" &&
+          entry.verification_checks
+        ) {
+          auditCard.appendChild(
+            node("strong", "Verification confirmations")
+          );
+
+          const labels = {
+            businessIdentityVerified: "Business identity verified",
+            representativeAuthorityVerified: "Representative authority verified",
+            contactDetailsVerified: "Contact details verified",
+            registrationEvidenceReviewed: "Registration evidence reviewed"
+          };
+
+          Object.entries(labels).forEach(([key, label]) => {
+            auditCard.appendChild(node(
+              "p",
+              label + ": " +
+                (
+                  entry.verification_checks[key] === true
+                    ? "Confirmed"
+                    : "Not confirmed"
+                ),
+              "admin-meta"
+            ));
+          });
+        }
+
+        auditResults.appendChild(auditCard);
       });
+
+      pageInfo.textContent =
+        `Page ${currentPage} of ${totalPages}`;
+
+      previousButton.disabled = currentPage === 1;
+      nextButton.disabled = currentPage >= totalPages;
     }
 
-    auditResults.appendChild(auditCard);
-  });
+    // CSV export
+    exportButton.addEventListener("click", () => {
+      const searchTerm =
+        auditSearch.value.trim().toLowerCase();
 
-  pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
-  previousButton.disabled = currentPage === 1;
-  nextButton.disabled = currentPage >= totalPages;
-}
+      const decisionFilter = auditFilter.value;
 
-exportButton.addEventListener("click", () => {
-  const searchTerm = auditSearch.value.trim().toLowerCase();
-  const decisionFilter = auditFilter.value;
+      const filteredRows = auditRows.filter(entry => {
+        const name = String(
+          entry.operator_name || ""
+        ).toLowerCase();
 
-  const filteredRows = auditRows.filter(entry => {
-    const name = String(entry.operator_name || "").toLowerCase();
-    const decision = String(entry.decision || "").toLowerCase();
+        const decision = String(
+          entry.decision || ""
+        ).toLowerCase();
 
-    return name.includes(searchTerm) &&
-      (decisionFilter === "all" || decision === decisionFilter);
-  });
+        return name.includes(searchTerm) &&
+          (
+            decisionFilter === "all" ||
+            decision === decisionFilter
+          );
+      });
 
-  const headers = [
-    "Operator Name",
-    "Decision",
-    "Reviewer ID",
-    "Reviewed At",
-    "Business Identity Verified",
-    "Representative Authority Verified",
-    "Contact Details Verified",
-    "Registration Evidence Reviewed"
-  ];
+      const headers = [
+        "Operator Name",
+        "Decision",
+        "Reviewer ID",
+        "Reviewed At",
+        "Business Identity Verified",
+        "Representative Authority Verified",
+        "Contact Details Verified",
+        "Registration Evidence Reviewed",
+        "Evidence Source",
+        "Evidence Reference URL",
+        "Reviewer Notes"
+      ];
 
-  const csvCell = value => {
-    let text = String(value ?? "");
+      const csvCell = value => {
+        let text = String(value ?? "");
 
-    // Prevent spreadsheet formula execution from untrusted text.
-    if (/^[=+\-@]/.test(text)) text = "'" + text;
+        // Prevent spreadsheet formula execution.
+        if (/^[=+\-@]/.test(text)) {
+          text = "'" + text;
+        }
 
-    return '"' + text.replace(/"/g, '""') + '"';
-  };
+        return '"' + text.replace(/"/g, '""') + '"';
+      };
 
-  const rows = filteredRows.map(entry => {
-    const checks = entry.verification_checks || {};
+      const csvRows = filteredRows.map(entry => {
+        const checks = entry.verification_checks || {};
 
-    return [
-      entry.operator_name || "Operator",
-      entry.decision || "",
-      entry.reviewer_id || "",
-      entry.reviewed_at || "",
-      checks.businessIdentityVerified === true ? "Confirmed" : "Not confirmed",
-      checks.representativeAuthorityVerified === true ? "Confirmed" : "Not confirmed",
-      checks.contactDetailsVerified === true ? "Confirmed" : "Not confirmed",
-      checks.registrationEvidenceReviewed === true ? "Confirmed" : "Not confirmed"
-    ];
-  });
+        return [
+          entry.operator_name || "Operator",
+          entry.decision || "",
+          entry.reviewer_id || "",
+          entry.reviewed_at || "",
+          checks.businessIdentityVerified === true
+            ? "Confirmed"
+            : "Not confirmed",
+          checks.representativeAuthorityVerified === true
+            ? "Confirmed"
+            : "Not confirmed",
+          checks.contactDetailsVerified === true
+            ? "Confirmed"
+            : "Not confirmed",
+          checks.registrationEvidenceReviewed === true
+            ? "Confirmed"
+            : "Not confirmed",
+          entry.evidence_reference_type || "",
+          entry.evidence_reference_url || "",
+          entry.review_notes || ""
+        ];
+      });
 
-  const csv = [headers, ...rows]
-    .map(row => row.map(csvCell).join(","))
-    .join("\r\n");
+      const csv = [headers, ...csvRows]
+        .map(row => row.map(csvCell).join(","))
+        .join("\r\n");
 
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8;"
-  });
+      const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type: "text/csv;charset=utf-8;" }
+      );
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
 
-  link.href = url;
-  link.download = "BusLens-Operator-Audit-" +
-    new Date().toISOString().slice(0, 10) + ".csv";
+      link.href = url;
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+      link.download =
+        "BusLens-Operator-Audit-" +
+        new Date().toISOString().slice(0, 10) +
+        ".csv";
 
-  URL.revokeObjectURL(url);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
 
-  status.textContent =
-    `Exported ${filteredRows.length} audit record(s) to CSV.`;
-});
+      URL.revokeObjectURL(url);
 
-previousButton.addEventListener("click", () => {
-  if (currentPage > 1) {
-    currentPage--;
+      status.textContent =
+        `Exported ${filteredRows.length} audit record(s) to CSV.`;
+    });
+
+    previousButton.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderAuditHistory();
+      }
+    });
+
+    nextButton.addEventListener("click", () => {
+      currentPage++;
+      renderAuditHistory();
+    });
+
+    auditSearch.addEventListener("input", () => {
+      currentPage = 1;
+      renderAuditHistory();
+    });
+
+    auditFilter.addEventListener("change", () => {
+      currentPage = 1;
+      renderAuditHistory();
+    });
+
     renderAuditHistory();
-  }
-});
-
-nextButton.addEventListener("click", () => {
-  currentPage++;
-  renderAuditHistory();
-});
-
-auditSearch.addEventListener("input", () => {
-  currentPage = 1;
-  renderAuditHistory();
-});
-
-auditFilter.addEventListener("change", () => {
-  currentPage = 1;
-  renderAuditHistory();
-});
-
-renderAuditHistory();
-
 
   } catch (error) {
-    status.textContent = error.message || "Could not load applications.";
+    status.textContent =
+      error.message || "Could not load applications.";
+
     list.appendChild(node(
       "p",
       "Only an account with the protected Supabase app_metadata role set to admin can use this dashboard."
@@ -638,19 +845,26 @@ async function review(
 
   button.disabled = true;
   other.disabled = true;
+
   status.textContent = "Saving review decision…";
 
   try {
     await callAdmin("review", {
-  operatorId,
-  decision,
-  ...(verificationChecks ? { verificationChecks } : {}),
-  ...(decision === "approved" ? reviewDetails : {})
-});
-    status.textContent = "Application " + decision + ".";
+      operatorId,
+      decision,
+      ...(verificationChecks ? { verificationChecks } : {}),
+      ...(decision === "approved" ? reviewDetails : {})
+    });
+
+    status.textContent =
+      "Application " + decision + ".";
+
     await loadApplications();
+
   } catch (error) {
-    status.textContent = error.message || "Review failed.";
+    status.textContent =
+      error.message || "Review failed.";
+
     button.disabled = false;
     other.disabled = false;
   }
@@ -659,10 +873,14 @@ async function review(
 function addButton() {
   if (document.getElementById("blAdminButton")) return;
 
-  const actions = document.querySelector(".topbar .nav-actions");
+  const actions = document.querySelector(
+    ".topbar .nav-actions"
+  );
+
   if (!actions) return;
 
   const button = node("button", "Admin Review");
+
   button.id = "blAdminButton";
   button.type = "button";
 
