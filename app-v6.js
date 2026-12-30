@@ -767,6 +767,32 @@ function getGatewayMessage(gateway) {
   return `${live} provider(s) returned verified live inventory. Provider results are shown separately from database records.`;
 }
 
+// Store a small, device-local history of successful searches.
+function rememberRecentSearch(source, destination, date, demoMode) {
+  try {
+    const key = "buslens_recent_searches_v1";
+    const existing = JSON.parse(localStorage.getItem(key) || "[]");
+    const entry = {
+      source,
+      destination,
+      journeyDate: date,
+      demoMode: Boolean(demoMode),
+      searchedAt: new Date().toISOString()
+    };
+    const deduped = Array.isArray(existing)
+      ? existing.filter(item =>
+          !(String(item.source).toLowerCase() === source.toLowerCase() &&
+            String(item.destination).toLowerCase() === destination.toLowerCase() &&
+            String(item.journeyDate || "") === date &&
+            Boolean(item.demoMode) === Boolean(demoMode))
+        )
+      : [];
+    localStorage.setItem(key, JSON.stringify([entry, ...deduped].slice(0, 10)));
+  } catch (error) {
+    console.warn("Could not save recent BusLens search on this device:", error);
+  }
+}
+
 // ==========================================
 // BUS SEARCH
 // ==========================================
@@ -880,6 +906,7 @@ if (form) {
       createFilterPanel();
       renderBuses(filteredBuses);
       updateFilterCount();
+      rememberRecentSearch(source, destination, date, demoMode);
       // Smoothly scroll to bus results after search completes.
       if (resultsBox) {
         resultsBox.style.scrollMarginTop = "90px";
