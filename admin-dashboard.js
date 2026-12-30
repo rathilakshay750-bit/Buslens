@@ -223,7 +223,8 @@ if (!pendingRows.length && reviewedRows.length) {
     });
 
     
-// Permanent review audit history with filters
+
+// Permanent review audit history with filters and pagination
 const auditRows = Array.isArray(data.auditHistory)
   ? data.auditHistory
   : [];
@@ -256,9 +257,22 @@ auditFilter.style.cssText =
 });
 
 const auditResults = node("div");
+const pagination = node("div", undefined, "admin-card");
+pagination.style.cssText =
+  "display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;";
 
+const previousButton = node("button", "← Previous", "admin-close");
+const nextButton = node("button", "Next →", "admin-primary");
+const pageInfo = node("span", "", "admin-meta");
+
+previousButton.type = nextButton.type = "button";
+
+pagination.append(previousButton, pageInfo, nextButton);
 auditControls.append(auditSearch, auditFilter);
-list.append(auditControls, auditResults);
+list.append(auditControls, auditResults, pagination);
+
+const pageSize = 10;
+let currentPage = 1;
 
 function renderAuditHistory() {
   auditResults.replaceChildren();
@@ -270,12 +284,15 @@ function renderAuditHistory() {
     const name = String(entry.operator_name || "").toLowerCase();
     const decision = String(entry.decision || "").toLowerCase();
 
-    const matchesName = name.includes(searchTerm);
-    const matchesDecision =
-      decisionFilter === "all" || decision === decisionFilter;
-
-    return matchesName && matchesDecision;
+    return name.includes(searchTerm) &&
+      (decisionFilter === "all" || decision === decisionFilter);
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  currentPage = Math.min(currentPage, totalPages);
+
+  const start = (currentPage - 1) * pageSize;
+  const pageRows = filteredRows.slice(start, start + pageSize);
 
   auditResults.appendChild(node(
     "p",
@@ -289,10 +306,9 @@ function renderAuditHistory() {
       "No matching review records found.",
       "admin-meta"
     ));
-    return;
   }
 
-  filteredRows.forEach(entry => {
+  pageRows.forEach(entry => {
     const auditCard = node("article", undefined, "admin-card");
 
     auditCard.appendChild(node(
@@ -321,10 +337,7 @@ function renderAuditHistory() {
     ));
 
     if (entry.decision === "approved" && entry.verification_checks) {
-      auditCard.appendChild(node(
-        "strong",
-        "Verification confirmations"
-      ));
+      auditCard.appendChild(node("strong", "Verification confirmations"));
 
       const labels = {
         businessIdentityVerified: "Business identity verified",
@@ -347,12 +360,36 @@ function renderAuditHistory() {
 
     auditResults.appendChild(auditCard);
   });
+
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+  previousButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage >= totalPages;
 }
 
-auditSearch.addEventListener("input", renderAuditHistory);
-auditFilter.addEventListener("change", renderAuditHistory);
+previousButton.addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderAuditHistory();
+  }
+});
+
+nextButton.addEventListener("click", () => {
+  currentPage++;
+  renderAuditHistory();
+});
+
+auditSearch.addEventListener("input", () => {
+  currentPage = 1;
+  renderAuditHistory();
+});
+
+auditFilter.addEventListener("change", () => {
+  currentPage = 1;
+  renderAuditHistory();
+});
 
 renderAuditHistory();
+
 
   } catch (error) {
     status.textContent = error.message || "Could not load applications.";
