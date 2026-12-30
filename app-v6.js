@@ -302,9 +302,10 @@ function getDuration(bus) {
     return Infinity;
   }
 
-  let duration = (end - start) / 60000;
-  if (duration < 0) duration += 1440;
-  return duration;
+  const duration = (end - start) / 60000;
+  // Arrival timestamps must be later than departure timestamps.
+  // Do not silently convert invalid dates into an overnight journey.
+  return duration > 0 ? duration : Infinity;
 }
 
 function formatTime(value) {
@@ -486,11 +487,14 @@ function applyFilters() {
     filteredBuses.sort((a, b) => getFare(a) - getFare(b));
   } else if (sort === "departure") {
     filteredBuses.sort((a, b) => {
-      const ah = getDepartureHour(a);
-      const bh = getDepartureHour(b);
-      if (ah < 0) return 1;
-      if (bh < 0) return -1;
-      return ah - bh;
+      const at = new Date(getDepartureValue(a)).getTime();
+      const bt = new Date(getDepartureValue(b)).getTime();
+      const aValid = Number.isFinite(at);
+      const bValid = Number.isFinite(bt);
+      if (!aValid && !bValid) return 0;
+      if (!aValid) return 1;
+      if (!bValid) return -1;
+      return at - bt;
     });
   } else if (sort === "duration") {
     filteredBuses.sort((a, b) => getDuration(a) - getDuration(b));
