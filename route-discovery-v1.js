@@ -74,6 +74,18 @@ style.textContent = `
   color: var(--muted);
   font-size: 12px;
 }
+#routeDiscovery .rd-use {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg,#22d4a0,#0fa878);
+  color: #062d21;
+  font-weight: 900;
+  cursor: pointer;
+}
 `;
 
 document.head.appendChild(style);
@@ -86,13 +98,13 @@ section.innerHTML = `
   <div class="sectionhead">
     <div>
       <h2>Route & Operator Discovery</h2>
-      <p>Explore route records and operator information.</p>
+      <p>Explore routes and operator directory records.</p>
     </div>
-    <span class="pill">DISCOVERY V1</span>
+    <span class="pill">DISCOVERY V2</span>
   </div>
 
   <p class="rd-note">
-    Directory information is not a confirmation of bus schedules,
+    Directory information does not confirm bus schedules,
     fares, seats or booking availability.
   </p>
 
@@ -138,7 +150,7 @@ const updatedLabel = document.querySelector("#rdUpdated");
 let routes = [];
 let operators = [];
 
-function makeCard(title, description, status) {
+function makeCard(title, description, status, action) {
   const card = document.createElement("article");
   card.className = "rd-card";
 
@@ -153,6 +165,16 @@ function makeCard(title, description, status) {
   badge.textContent = status;
 
   card.append(heading, detail, badge);
+
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "rd-use";
+    button.textContent = "Use this route";
+    button.addEventListener("click", action);
+    card.append(button);
+  }
+
   return card;
 }
 
@@ -166,13 +188,42 @@ function showEmpty(box, message) {
   box.append(empty);
 }
 
+function useRoute(route) {
+  const from = document.querySelector("#from");
+  const to = document.querySelector("#to");
+  const form = document.querySelector("#searchForm");
+
+  if (!from || !to || !form) {
+    updatedLabel.textContent =
+      "Could not find the bus search form.";
+    return;
+  }
+
+  from.value = route.source || "";
+  to.value = route.destination || "";
+
+  document.querySelector("#routeText").textContent =
+    `${from.value} → ${to.value} · Selected from route directory`;
+
+  form.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  from.focus({ preventScroll: true });
+
+  updatedLabel.textContent =
+    `Selected ${from.value} → ${to.value}. Choose a date and tap Find my bus.`;
+}
+
 function render() {
   const query = searchInput.value.trim().toLowerCase();
 
-  const matchingRoutes = routes.filter(route => {
-    const text = `${route.source || ""} ${route.destination || ""}`;
-    return text.toLowerCase().includes(query);
-  });
+  const matchingRoutes = routes.filter(route =>
+    `${route.source || ""} ${route.destination || ""}`
+      .toLowerCase()
+      .includes(query)
+  );
 
   const matchingOperators = operators.filter(operator =>
     String(operator.name || "")
@@ -190,7 +241,8 @@ function render() {
         makeCard(
           `${route.source || "Unknown"} → ${route.destination || "Unknown"}`,
           "Route record only. No timetable or live bus availability is confirmed.",
-          "NOT A VERIFIED SCHEDULE"
+          "NOT A VERIFIED SCHEDULE",
+          () => useRoute(route)
         )
       );
     });
@@ -206,15 +258,11 @@ function render() {
         operator.verification_status || ""
       ).toLowerCase();
 
-      let label = "VERIFICATION STATUS UNKNOWN";
-
-      if (status === "approved") {
-        label = "BUSLENS APPROVED";
-      } else if (status === "pending") {
-        label = "PENDING REVIEW";
-      } else if (status === "rejected") {
-        label = "NOT APPROVED";
-      }
+      const label =
+        status === "approved" ? "BUSLENS APPROVED" :
+        status === "pending" ? "PENDING REVIEW" :
+        status === "rejected" ? "NOT APPROVED" :
+        "VERIFICATION STATUS UNKNOWN";
 
       operatorBox.append(
         makeCard(
@@ -244,21 +292,23 @@ async function loadDirectory() {
       getOperators()
     ]);
 
-    if (results[0].status === "fulfilled") {
-      routes = Array.isArray(results[0].value)
+    routes =
+      results[0].status === "fulfilled" &&
+      Array.isArray(results[0].value)
         ? results[0].value
         : [];
-    } else {
-      routes = [];
+
+    operators =
+      results[1].status === "fulfilled" &&
+      Array.isArray(results[1].value)
+        ? results[1].value
+        : [];
+
+    if (results[0].status === "rejected") {
       console.error("Route directory error:", results[0].reason);
     }
 
-    if (results[1].status === "fulfilled") {
-      operators = Array.isArray(results[1].value)
-        ? results[1].value
-        : [];
-    } else {
-      operators = [];
+    if (results[1].status === "rejected") {
       console.error("Operator directory error:", results[1].reason);
     }
 
@@ -266,11 +316,13 @@ async function loadDirectory() {
 
     updatedLabel.textContent +=
       " Directory refreshed from the BusLens database.";
+
   } catch (error) {
     console.error("BusLens directory error:", error);
 
     showEmpty(routeBox, "Could not load route records.");
     showEmpty(operatorBox, "Could not load operator records.");
+
   } finally {
     refreshButton.disabled = false;
     refreshButton.textContent = "Refresh";
