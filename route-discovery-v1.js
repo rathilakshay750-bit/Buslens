@@ -53,6 +53,7 @@ function normalizeCity(value) {
 
 function findCity(value) {
   const key = normalizeCity(value);
+
   return CITY_DATA.find(city =>
     city.aliases.includes(key)
   ) || null;
@@ -75,6 +76,7 @@ style.textContent = `
 #routeDiscovery [hidden] {
   display: none !important;
 }
+
 #routeDiscovery {
   background:var(--surface);
   border:1px solid var(--line);
@@ -175,19 +177,6 @@ style.textContent = `
   color:white;
   font-size:10px;
   text-decoration:none;
-}
-
-#routeDiscovery .rd-photo-fallback {
-  position:absolute;
-  inset:0;
-  z-index:1;
-  display:grid;
-  place-items:center;
-  color:white;
-  font-size:12px;
-  font-weight:800;
-  text-align:center;
-  padding:12px;
 }
 
 #routeDiscovery .rd-card {
@@ -352,7 +341,7 @@ section.innerHTML = `
       <h2>Explore Beautiful Routes</h2>
       <p>Discover cities and choose your next journey.</p>
     </div>
-    <span class="pill">DISCOVERY V4</span>
+    <span class="pill">DISCOVERY V5</span>
   </div>
 
   <p class="rd-note">
@@ -367,6 +356,7 @@ section.innerHTML = `
       placeholder="Search cities or operators..."
       aria-label="Search cities, routes and operators"
     >
+
     <button class="primary" id="rdRefresh" type="button">
       Refresh
     </button>
@@ -400,12 +390,12 @@ if (features) {
    ELEMENT REFERENCES
    ========================================= */
 
-const cityBox = document.querySelector("#rdCities");
-const routeBox = document.querySelector("#rdRoutes");
-const operatorBox = document.querySelector("#rdOperators");
-const searchInput = document.querySelector("#rdSearch");
-const refreshButton = document.querySelector("#rdRefresh");
-const updatedLabel = document.querySelector("#rdUpdated");
+const cityBox = section.querySelector("#rdCities");
+const routeBox = section.querySelector("#rdRoutes");
+const operatorBox = section.querySelector("#rdOperators");
+const searchInput = section.querySelector("#rdSearch");
+const refreshButton = section.querySelector("#rdRefresh");
+const updatedLabel = section.querySelector("#rdUpdated");
 
 let routes = [];
 let operators = [];
@@ -423,19 +413,9 @@ function createCityCard(city) {
   img.loading = "eager";
   img.decoding = "async";
 
-  const fallback = document.createElement("div");
-  fallback.className = "rd-photo-fallback";
-  fallback.textContent = "PHOTO UNAVAILABLE";
-  fallback.hidden = true;
-
+  // Hide only a failed image. Never display an unavailable label.
   img.addEventListener("error", () => {
-    img.hidden = true;
-    fallback.hidden = false;
-  });
-
-  img.addEventListener("load", () => {
-    img.hidden = false;
-    fallback.hidden = true;
+    img.remove();
   });
 
   img.src = cityImageUrl(city);
@@ -451,7 +431,7 @@ function createCityCard(city) {
   credit.rel = "noopener noreferrer";
   credit.textContent = "Photo source";
 
-  card.append(img, fallback, name, credit);
+  card.append(img, name, credit);
 
   return card;
 }
@@ -488,17 +468,13 @@ function createPhotoPanel(cityName) {
 
   if (city) {
     const img = document.createElement("img");
+
     img.alt = `${city.name} city landmark`;
     img.loading = "eager";
     img.decoding = "async";
 
     img.addEventListener("error", () => {
-      img.hidden = true;
-
-      const fallback = document.createElement("div");
-      fallback.className = "rd-photo-fallback";
-      fallback.textContent = "PHOTO UNAVAILABLE";
-      panel.prepend(fallback);
+      img.remove();
     });
 
     img.src = cityImageUrl(city);
@@ -510,17 +486,14 @@ function createPhotoPanel(cityName) {
     credit.target = "_blank";
     credit.rel = "noopener noreferrer";
     credit.textContent = "Photo source";
+
     panel.append(credit);
-  } else {
-    const fallback = document.createElement("div");
-    fallback.className = "rd-photo-fallback";
-    fallback.textContent = "CITY PHOTO COMING SOON";
-    panel.append(fallback);
   }
 
   const name = document.createElement("div");
   name.className = "rd-photo-name";
   name.textContent = cityName || "Unknown city";
+
   panel.append(name);
 
   return panel;
@@ -562,6 +535,7 @@ function makeRouteCard(route) {
   const arrow = document.createElement("div");
   arrow.className = "rd-arrow";
   arrow.textContent = "→";
+
   photos.append(arrow);
 
   const body = document.createElement("div");
