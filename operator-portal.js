@@ -218,12 +218,39 @@ function showRegistrationForm(user) {
   const cities = field(form, "Cities / routes operated", "operating_cities");
   const fleet = field(form, "Approximate fleet size", "fleet_size", "number");
   const registration = field(
-    form,
-    "Business registration reference (optional)",
-    "registration_reference",
-    "text",
-    false
-  );
+  form,
+  "Business registration reference (optional)",
+  "registration_reference",
+  "text",
+  false
+);
+
+const evidenceTypeLabel = make("label", "Public business evidence source");
+const evidenceType = document.createElement("select");
+evidenceType.required = true;
+
+[
+  ["", "Choose a source"],
+  ["official_website", "Official business website"],
+  ["public_registry", "Public business registry"],
+  ["other_public_source", "Other public business source"]
+].forEach(([value, label]) => {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  evidenceType.appendChild(option);
+});
+
+evidenceTypeLabel.appendChild(evidenceType);
+form.appendChild(evidenceTypeLabel);
+
+const evidenceUrl = field(
+  form,
+  "Public evidence reference URL (HTTPS)",
+  "evidence_reference_url",
+  "url",
+  true
+);
 
   fleet.min = "1";
   fleet.step = "1";
