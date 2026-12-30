@@ -529,7 +529,21 @@ function renderBuses(buses) {
     const verifiedLive = isVerifiedLiveBus(bus);
     const databaseRecord = isDatabaseBus(bus);
     const showSaveButton = databaseRecord && !demo;
+const bookingUrl = isVerifiedLiveBus(bus) && bus.isBookable === true
+  ? (() => {
+      try {
+        const url = new URL(bus.bookingUrl);
+        return url.protocol === "https:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    })()
+  : "";
 
+const bookingButton = bookingUrl
+  ? `<a class="bl-book-now" href="${safeText(bookingUrl)}"
+       target="_blank" rel="noopener noreferrer">Book Now →</a>`
+  : "";
     const saveButton = showSaveButton
       ? `
         <button type="button" class="bl-save-journey"
