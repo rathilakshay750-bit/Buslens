@@ -298,7 +298,13 @@ if (!pendingRows.length && reviewedRows.length) {
             if (app.verification_status === "pending" && app.owner_user_id) {
         const checklist = node("div", undefined, "admin-checklist");
         checklist.appendChild(node("strong", "Pre-approval verification checklist"));
-
+const reviewNotes = document.createElement("textarea");
+reviewNotes.placeholder = "Record what you checked and which public source supports the verification.";
+reviewNotes.maxLength = 2000;
+reviewNotes.required = true;
+reviewNotes.style.cssText =
+  "width:100%;min-height:90px;padding:10px;margin:10px 0;border:1px solid var(--line,#ddd);border-radius:9px;box-sizing:border-box;";
+checklist.appendChild(reviewNotes);
         const checks = [
           "Business identity has been independently verified.",
           "The representative's identity and authority to represent the business have been confirmed.",
