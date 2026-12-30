@@ -560,7 +560,9 @@ function clearFilters() {
 function updateFilterCount() {
   const count = $("#blFilterCount");
   if (!count) return;
-  count.textContent = `Showing ${filteredBuses.length} of ${allBuses.length} listings`;
+  count.textContent = filteredBuses.length === allBuses.length
+    ? `Showing all ${allBuses.length} listings`
+    : `Showing ${filteredBuses.length} of ${allBuses.length} listings after filters`;
 }
 
 // ==========================================
@@ -571,14 +573,24 @@ function renderBuses(buses) {
   if (!resultsBox) return;
 
   if (!buses.length) {
-    resultsBox.innerHTML = `
-      <div class="bl-empty">
-        <h3>No ${demoMode ? "demo" : "bus"} listings found</h3>
-        <p>${demoMode
-          ? "There are no sample buses for this route and date."
-          : "No database listings or verified live provider results are available for this route and date. Try Demo Mode to view clearly labelled samples."}</p>
-      </div>
-    `;
+    const filtersRemovedAllResults = allBuses.length > 0;
+    resultsBox.innerHTML = filtersRemovedAllResults
+      ? `
+        <div class="bl-empty bl-filter-empty">
+          <h3>No buses match your filters</h3>
+          <p>${allBuses.length} listing(s) were found, but none match the selected fare, bus type or departure-time filters.</p>
+          <button type="button" id="blResetEmptyFilters" class="bl-clear">Clear filters and show all buses</button>
+        </div>
+      `
+      : `
+        <div class="bl-empty">
+          <h3>No ${demoMode ? "demo" : "bus"} listings found</h3>
+          <p>${demoMode
+            ? "There are no sample buses for this route and date."
+            : "No database listings or verified live provider results are available for this route and date. Try Demo Mode to view clearly labelled samples."}</p>
+        </div>
+      `;
+    $("#blResetEmptyFilters")?.addEventListener("click", clearFilters);
     return;
   }
 
