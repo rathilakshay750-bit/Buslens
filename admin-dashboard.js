@@ -93,7 +93,21 @@ async function loadApplications() {
       return;
     }
 
-    const data = await callAdmin("list");
+    const data = await callAdmin("list", {
+  auditPage: 1,
+  auditPageSize: 50
+});
+
+const allAuditHistory = [...(data.auditHistory || [])];
+
+for (let page = 2; page <= (data.auditTotalPages || 1); page++) {
+  const pageData = await callAdmin("list", {
+    auditPage: page,
+    auditPageSize: 50
+  });
+
+  allAuditHistory.push(...(pageData.auditHistory || []));
+}
     const rows = Array.isArray(data.applications) ? data.applications : [];
     const pending = rows.filter(x => x.verification_status === "pending");
 
