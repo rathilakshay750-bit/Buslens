@@ -370,7 +370,7 @@ section.innerHTML = `
     <div class="rd-empty">Loading routes...</div>
   </div>
 
-  <h3 class="rd-heading">Operator directory</h3>
+  <h3 class="rd-heading">Popular Destinations</h3>
   <div class="rd-grid" id="rdOperators">
     <div class="rd-empty">Loading operators...</div>
   </div>
