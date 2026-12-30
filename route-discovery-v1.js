@@ -518,11 +518,20 @@ async function loadDirectory() {
     updatedLabel.textContent +=
       " Directory refreshed from BusLens database.";
 
-  } catch (error) {
+    } catch (error) {
     console.error("BusLens directory error:", error);
 
-    showEmpty(routeBox, "Could not load route records.");
-    showEmpty(operatorBox, "Could not load operator records.");
+    const detail = error?.message || String(error);
+
+    showEmpty(
+      routeBox,
+      "Could not load route records: " + detail
+    );
+
+    showEmpty(
+      operatorBox,
+      "Could not load operator records: " + detail
+    );
 
   } finally {
     refreshButton.disabled = false;
