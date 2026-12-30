@@ -632,6 +632,11 @@ const bookingButton = bookingUrl
         </button>
       `
       : "";
+    const favouriteButton = source && destination
+      ? `<button type="button" class="bl-favourite-route"
+          data-source="${safeText(source)}"
+          data-destination="${safeText(destination)}">☆ Favourite route</button>`
+      : "";
 
     return `
       <article class="bl-bus-card">
@@ -653,7 +658,7 @@ const bookingButton = bookingUrl
         </div>
         <div class="bl-card-footer">
           <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
-          <div>${saveButton}${bookingButton}</div>
+          <div>${saveButton}${favouriteButton}${bookingButton}</div>
         </div>
         <p class="bl-bus-meta">
           ${safeText(bus.currency || "INR")}
@@ -665,6 +670,33 @@ const bookingButton = bookingUrl
       </article>
     `;
   }).join("");
+
+  resultsBox.querySelectorAll(".bl-favourite-route").forEach(button => {
+    button.addEventListener("click", () => {
+      const key = "buslens_favourite_routes_v1";
+      const source = button.dataset.source || "";
+      const destination = button.dataset.destination || "";
+      try {
+        const stored = JSON.parse(localStorage.getItem(key) || "[]");
+        const favourites = Array.isArray(stored) ? stored : [];
+        const exists = favourites.some(item =>
+          String(item.source).toLowerCase() === source.toLowerCase() &&
+          String(item.destination).toLowerCase() === destination.toLowerCase()
+        );
+        if (exists) {
+          button.textContent = "★ Already favourited";
+          return;
+        }
+        favourites.unshift({source, destination, addedAt: new Date().toISOString()});
+        localStorage.setItem(key, JSON.stringify(favourites.slice(0, 30)));
+        button.textContent = "★ Added to favourites";
+        button.disabled = true;
+      } catch (error) {
+        console.error("BusLens favourite route error:", error);
+        alert("Could not save this favourite route on this device.");
+      }
+    });
+  });
 
   resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
     button.addEventListener("click", async () => {
