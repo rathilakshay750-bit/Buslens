@@ -128,12 +128,40 @@ style.textContent = `
   background: var(--card, #fff);
   color: var(--text, #172033);
   border: 1px solid #e0e6ef;
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 18px;
   margin: 14px 0;
   box-shadow: 0 5px 20px rgba(20,40,80,.05);
 }
-.bl-bus-card h3 { margin-top: 0; }
+.bl-bus-card h3 { margin: 0 0 10px; font-size: 18px; }
+.bl-card-route { font-size: 15px; margin: 12px 0; }
+.bl-card-schedule {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 13px;
+  background: rgba(100,116,139,.08);
+}
+.bl-card-schedule strong { display: block; font-size: 17px; }
+.bl-card-schedule small { display: block; color: #64748b; font-size: 11px; margin-top: 3px; }
+.bl-card-schedule .bl-schedule-duration { text-align: center; color: #64748b; font-size: 11px; }
+.bl-card-details { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+.bl-card-details span { font-size: 13px; color: var(--text, #172033); }
+.bl-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bl-bus-meta { overflow-wrap: anywhere; }
+#busResults, #results, #searchResults, #resultsContainer { scroll-margin-top: 96px; }
+#blSearchStatus { overflow-wrap: anywhere; }
+@media(max-width:480px) {
+  .bl-card-schedule { gap: 6px; padding: 11px 8px; }
+  .bl-card-schedule strong { font-size: 15px; }
+  .bl-card-schedule .bl-schedule-duration { font-size: 10px; }
+  .bl-card-details { gap: 8px 12px; }
+  .bl-card-footer { align-items: flex-start; flex-direction: column; }
+  .bl-bus-price { font-size: 22px; }
+}
 .bl-bus-price { font-size: 23px; font-weight: 800; color: #1555db; }
 .bl-bus-meta { color: #64748b; font-size: 13px; }
 .bl-demo-warning {
@@ -591,15 +619,20 @@ const bookingButton = bookingUrl
           ? `<div class="bl-demo-warning">${safeText(getListingLabel(bus))}</div>`
           : `<div class="bl-source-label">${safeText(getListingLabel(bus))}</div>`}
 
-        <p><strong>${safeText(source)}</strong> → <strong>${safeText(destination)}</strong></p>
-        <p><strong>Departure:</strong> ${safeText(departure)}</p>
-        <p><strong>Arrival:</strong> ${safeText(arrival)}</p>
-        <p><strong>Duration:</strong> ${safeText(duration)}</p>
-        <p><strong>Bus type:</strong> ${safeText(type)}</p>
-        <p><strong>Available seats:</strong> ${seats > 0 ? seats : "Not provided"}</p>
-
-        <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
-
+        <p class="bl-card-route"><strong>${safeText(source)}</strong> → <strong>${safeText(destination)}</strong></p>
+        <div class="bl-card-schedule" aria-label="Journey schedule">
+          <div><strong>${safeText(departure)}</strong><small>DEPARTURE</small></div>
+          <div class="bl-schedule-duration">${safeText(duration)}<small>JOURNEY</small></div>
+          <div style="text-align:right"><strong>${safeText(arrival)}</strong><small>ARRIVAL</small></div>
+        </div>
+        <div class="bl-card-details">
+          <span>🚌 ${safeText(type)}</span>
+          <span>💺 ${seats > 0 ? seats + " seats shown" : "Seats not provided"}</span>
+        </div>
+        <div class="bl-card-footer">
+          <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
+          <div>${saveButton}${bookingButton}</div>
+        </div>
         <p class="bl-bus-meta">
           ${safeText(bus.currency || "INR")}
           · ${verifiedLive ? "Verified live provider inventory" : demo ? "Demo sample" : isOperatorSubmittedBus(bus) ? "Operator-submitted database record" : "Unverified database record"}
@@ -607,9 +640,6 @@ const bookingButton = bookingUrl
             ? ` · Updated: ${safeText(bus.last_updated || bus.lastUpdated)}`
             : ""}
         </p>
-
-        ${saveButton}
-${bookingButton}
       </article>
     `;
   }).join("");
