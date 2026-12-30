@@ -222,67 +222,138 @@ if (!pendingRows.length && reviewedRows.length) {
             list.appendChild(card);
     });
 
-    // Permanent review audit history
-    const auditRows = Array.isArray(data.auditHistory)
-      ? data.auditHistory
-      : [];
+    
+// Permanent review audit history with filters
+const auditRows = Array.isArray(data.auditHistory)
+  ? data.auditHistory
+  : [];
 
-    list.appendChild(node("h3", "Permanent review audit history"));
+list.appendChild(node("h3", "Permanent review audit history"));
 
-    if (!auditRows.length) {
-      list.appendChild(node(
-        "p",
-        "No completed reviews have been recorded yet.",
-        "admin-meta"
+const auditControls = node("div", undefined, "admin-card");
+
+const auditSearch = document.createElement("input");
+auditSearch.type = "search";
+auditSearch.placeholder = "Search operator name...";
+auditSearch.setAttribute("aria-label", "Search audit history by operator name");
+auditSearch.style.cssText =
+  "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;margin-bottom:10px;";
+
+const auditFilter = document.createElement("select");
+auditFilter.setAttribute("aria-label", "Filter audit history by decision");
+auditFilter.style.cssText =
+  "width:100%;padding:12px;border:1px solid var(--line,#ddd);border-radius:9px;";
+
+[
+  ["all", "All decisions"],
+  ["approved", "Approved only"],
+  ["rejected", "Rejected only"]
+].forEach(([value, label]) => {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  auditFilter.appendChild(option);
+});
+
+const auditResults = node("div");
+
+auditControls.append(auditSearch, auditFilter);
+list.append(auditControls, auditResults);
+
+function renderAuditHistory() {
+  auditResults.replaceChildren();
+
+  const searchTerm = auditSearch.value.trim().toLowerCase();
+  const decisionFilter = auditFilter.value;
+
+  const filteredRows = auditRows.filter(entry => {
+    const name = String(entry.operator_name || "").toLowerCase();
+    const decision = String(entry.decision || "").toLowerCase();
+
+    const matchesName = name.includes(searchTerm);
+    const matchesDecision =
+      decisionFilter === "all" || decision === decisionFilter;
+
+    return matchesName && matchesDecision;
+  });
+
+  auditResults.appendChild(node(
+    "p",
+    `${filteredRows.length} review record(s) found.`,
+    "admin-meta"
+  ));
+
+  if (!filteredRows.length) {
+    auditResults.appendChild(node(
+      "p",
+      "No matching review records found.",
+      "admin-meta"
+    ));
+    return;
+  }
+
+  filteredRows.forEach(entry => {
+    const auditCard = node("article", undefined, "admin-card");
+
+    auditCard.appendChild(node(
+      "h3",
+      entry.operator_name || "Operator"
+    ));
+
+    auditCard.appendChild(node(
+      "p",
+      "Decision: " + String(entry.decision || "").toUpperCase()
+    ));
+
+    auditCard.appendChild(node(
+      "p",
+      "Reviewer ID: " + (entry.reviewer_id || "Not available"),
+      "admin-meta"
+    ));
+
+    auditCard.appendChild(node(
+      "p",
+      "Reviewed at: " +
+        (entry.reviewed_at
+          ? new Date(entry.reviewed_at).toLocaleString()
+          : "Not available"),
+      "admin-meta"
+    ));
+
+    if (entry.decision === "approved" && entry.verification_checks) {
+      auditCard.appendChild(node(
+        "strong",
+        "Verification confirmations"
       ));
+
+      const labels = {
+        businessIdentityVerified: "Business identity verified",
+        representativeAuthorityVerified: "Representative authority verified",
+        contactDetailsVerified: "Contact details verified",
+        registrationEvidenceReviewed: "Registration evidence reviewed"
+      };
+
+      Object.entries(labels).forEach(([key, label]) => {
+        auditCard.appendChild(node(
+          "p",
+          label + ": " +
+            (entry.verification_checks[key] === true
+              ? "Confirmed"
+              : "Not confirmed"),
+          "admin-meta"
+        ));
+      });
     }
 
-    auditRows.forEach(entry => {
-      const auditCard = node("article", undefined, "admin-card");
+    auditResults.appendChild(auditCard);
+  });
+}
 
-      auditCard.appendChild(node("h3", entry.operator_name || "Operator"));
-      auditCard.appendChild(node(
-        "p",
-        "Decision: " + String(entry.decision || "").toUpperCase()
-      ));
-      auditCard.appendChild(node(
-        "p",
-        "Reviewer ID: " + entry.reviewer_id,
-        "admin-meta"
-      ));
-      auditCard.appendChild(node(
-        "p",
-        "Reviewed at: " +
-          (entry.reviewed_at
-            ? new Date(entry.reviewed_at).toLocaleString()
-            : "Not available"),
-        "admin-meta"
-      ));
+auditSearch.addEventListener("input", renderAuditHistory);
+auditFilter.addEventListener("change", renderAuditHistory);
 
-      if (entry.decision === "approved" && entry.verification_checks) {
-        auditCard.appendChild(node("strong", "Verification confirmations"));
+renderAuditHistory();
 
-        const labels = {
-          businessIdentityVerified: "Business identity verified",
-          representativeAuthorityVerified: "Representative authority verified",
-          contactDetailsVerified: "Contact details verified",
-          registrationEvidenceReviewed: "Registration evidence reviewed"
-        };
-
-        Object.entries(labels).forEach(([key, label]) => {
-          auditCard.appendChild(node(
-            "p",
-            label + ": " +
-              (entry.verification_checks[key] === true
-                ? "Confirmed"
-                : "Not confirmed"),
-            "admin-meta"
-          ));
-        });
-      }
-
-      list.appendChild(auditCard);
-    });
   } catch (error) {
     status.textContent = error.message || "Could not load applications.";
     list.appendChild(node(
