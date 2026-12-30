@@ -452,103 +452,127 @@ async function blDashRender(section, user) {
   // ==========================================
 
   if (section === "saved") {
+    if (!document.getElementById("blSavedJourneyStyles")) {
+      const style = document.createElement("style");
+      style.id = "blSavedJourneyStyles";
+      style.textContent = `
+        .bl-saved-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+        .bl-saved-toolbar h2{margin:0}
+        .bl-saved-count{color:var(--muted,#64748b);font-size:13px;margin:5px 0 0}
+        .bl-saved-list{display:grid;gap:12px}
+        .bl-saved-card{padding:16px;border:1px solid var(--border,#e2e8f0);border-radius:16px;background:var(--card,#fff);min-width:0}
+        .bl-saved-route{font-size:17px;font-weight:750;overflow-wrap:anywhere;margin:0 0 12px}
+        .bl-saved-meta{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--muted,#64748b);font-size:13px}
+        .bl-saved-actions{display:flex;justify-content:flex-end;margin-top:14px}
+        .bl-saved-remove{border:1px solid #dc6b6b;border-radius:10px;padding:8px 13px;background:transparent;color:#b42318;cursor:pointer}
+        .bl-saved-remove:disabled{opacity:.6;cursor:wait}
+        .bl-saved-empty{text-align:center;padding:26px 16px;border:1px dashed var(--border,#cbd5e1);border-radius:16px}
+        .bl-saved-empty h3{margin:0 0 8px}
+        .bl-saved-empty p{margin:0;color:var(--muted,#64748b);line-height:1.5}
+        @media(max-width:480px){.bl-saved-card{padding:13px}.bl-saved-route{font-size:16px}.bl-saved-actions{justify-content:stretch}.bl-saved-remove{width:100%}}
+      `;
+      document.head.appendChild(style);
+    }
+
     content.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <h2>Saved Journeys</h2>
+      <div class="bl-saved-toolbar">
+        <div><h2>Saved Journeys</h2><p class="bl-saved-count" id="blSavedCount">Your favourite routes, all in one place.</p></div>
         <button type="button" id="blRefreshSaved">↻ Refresh</button>
       </div>
-
-      <div class="dash-card" id="blSavedList" aria-live="polite">
-        <p>Loading saved journeys...</p>
+      <div id="blSavedList" class="bl-saved-list" aria-live="polite" aria-busy="true">
+        <div class="dash-card">Loading your saved journeys...</div>
       </div>
     `;
 
     const loadSavedJourneys = async () => {
       const list = document.getElementById("blSavedList");
+      const count = document.getElementById("blSavedCount");
+      const refresh = document.getElementById("blRefreshSaved");
       if (!list) return;
 
-      list.textContent = "Loading saved journeys...";
+      list.setAttribute("aria-busy", "true");
+      list.innerHTML = '<div class="dash-card">Loading your saved journeys...</div>';
+      if (refresh) refresh.disabled = true;
 
       try {
         const journeys = await getSavedJourneys();
         list.innerHTML = "";
+        list.setAttribute("aria-busy", "false");
+        if (count) count.textContent = journeys.length === 1 ? "1 saved route" : `${journeys.length} saved routes`;
 
         if (!journeys.length) {
-          list.textContent =
-            "You haven't saved any journeys yet. Search for a bus and choose Save Journey to add one here.";
+          const empty = document.createElement("section");
+          empty.className = "bl-saved-empty";
+          const heading = document.createElement("h3");
+          heading.textContent = "No saved journeys yet";
+          const message = document.createElement("p");
+          message.textContent = "Search for a route and select Save Journey on an eligible listing. Your saved routes will appear here.";
+          empty.append(heading, message);
+          list.appendChild(empty);
           return;
         }
 
         journeys.forEach(journey => {
           const item = document.createElement("article");
-          item.style.padding = "14px 0";
-          item.style.borderBottom = "1px solid #ddd";
+          item.className = "bl-saved-card";
+          const route = document.createElement("h3");
+          route.className = "bl-saved-route";
+          route.textContent = `${journey.routes?.source || "Unknown"} → ${journey.routes?.destination || "Unknown"}`;
 
-          const route = document.createElement("p");
-          route.style.fontWeight = "700";
-          route.textContent =
-            `${journey.routes?.source || "Unknown"} → ${journey.routes?.destination || "Unknown"}`;
+          const details = document.createElement("div");
+          details.className = "bl-saved-meta";
+          const travelDate = document.createElement("span");
+          if (journey.journey_date) {
+            const date = new Date(journey.journey_date + "T00:00:00");
+            travelDate.textContent = Number.isNaN(date.getTime()) ? "Travel date unavailable" : "Travel date · " + date.toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"});
+          } else {
+            travelDate.textContent = "No travel date selected";
+          }
 
-          const travelDate = document.createElement("p");
-          travelDate.style.margin = "6px 0";
+          const savedOn = document.createElement("span");
+          if (journey.created_at) {
+            const date = new Date(journey.created_at);
+            savedOn.textContent = Number.isNaN(date.getTime()) ? "Saved date unavailable" : "Saved · " + date.toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"});
+          }
+          details.appendChild(travelDate);
+          if (savedOn.textContent) details.appendChild(savedOn);
 
-          travelDate.textContent = journey.journey_date
-            ? "Journey date: " +
-              new Date(journey.journey_date + "T00:00:00").toLocaleDateString(
-                "en-IN",
-                {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric"
-                }
-              )
-            : "Journey date not recorded for this saved item.";
-
-          const savedOn = document.createElement("small");
-          savedOn.textContent = journey.created_at
-            ? "Saved on: " +
-              new Date(journey.created_at).toLocaleDateString("en-IN")
-            : "";
-
+          const actions = document.createElement("div");
+          actions.className = "bl-saved-actions";
           const remove = document.createElement("button");
           remove.type = "button";
-          remove.textContent = "Remove";
-          remove.style.marginTop = "9px";
-
+          remove.className = "bl-saved-remove";
+          remove.textContent = "Remove saved route";
+          remove.setAttribute("aria-label", `Remove ${route.textContent} from saved journeys`);
           remove.onclick = async () => {
             remove.disabled = true;
             remove.textContent = "Removing...";
-
             try {
               await deleteSavedJourney(journey.id);
               await loadSavedJourneys();
             } catch (error) {
+              console.error("Saved journey removal error:", error);
               alert("Could not remove this journey. Please try again.");
               remove.disabled = false;
-              remove.textContent = "Remove";
+              remove.textContent = "Remove saved route";
             }
           };
 
-          item.append(
-            route,
-            travelDate,
-            savedOn,
-            document.createElement("br"),
-            remove
-          );
-
+          actions.appendChild(remove);
+          item.append(route, details, actions);
           list.appendChild(item);
         });
       } catch (error) {
         console.error("Saved journeys loading error:", error);
-        list.textContent =
-          "Could not load saved journeys. Please try again.";
+        list.setAttribute("aria-busy", "false");
+        list.textContent = "Could not load saved journeys. Please check your connection and try again.";
+        if (count) count.textContent = "Saved routes unavailable";
+      } finally {
+        if (refresh) refresh.disabled = false;
       }
     };
 
-    document.getElementById("blRefreshSaved").onclick =
-      loadSavedJourneys;
-
+    document.getElementById("blRefreshSaved").onclick = loadSavedJourneys;
     loadSavedJourneys();
     return;
   }
