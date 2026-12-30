@@ -314,6 +314,41 @@ style.textContent = `
     padding:14px;
   }
 
+  #routeDiscovery .rd-city-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+
+  #routeDiscovery .rd-grid {
+    grid-template-columns:1fr;
+  }
+
+  #routeDiscovery .rd-city-card {
+    height:145px;
+    border-radius:14px;
+  }
+
+  #routeDiscovery .rd-city-name {
+    left:9px;
+    right:9px;
+    bottom:10px;
+    font-size:15px;
+  }
+}
+
+@media(hover:hover) {
+  #routeDiscovery .rd-city-card img {
+    transition:transform .35s ease;
+  }
+
+  #routeDiscovery .rd-city-card:hover img {
+    transform:scale(1.06);
+  }
+}
+  #routeDiscovery {
+    padding:14px;
+  }
+
   #routeDiscovery .rd-city-grid,
   #routeDiscovery .rd-grid {
     grid-template-columns:1fr;
