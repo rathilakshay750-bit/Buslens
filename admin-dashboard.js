@@ -373,6 +373,78 @@ function renderAuditHistory() {
   nextButton.disabled = currentPage >= totalPages;
 }
 
+exportButton.addEventListener("click", () => {
+  const searchTerm = auditSearch.value.trim().toLowerCase();
+  const decisionFilter = auditFilter.value;
+
+  const filteredRows = auditRows.filter(entry => {
+    const name = String(entry.operator_name || "").toLowerCase();
+    const decision = String(entry.decision || "").toLowerCase();
+
+    return name.includes(searchTerm) &&
+      (decisionFilter === "all" || decision === decisionFilter);
+  });
+
+  const headers = [
+    "Operator Name",
+    "Decision",
+    "Reviewer ID",
+    "Reviewed At",
+    "Business Identity Verified",
+    "Representative Authority Verified",
+    "Contact Details Verified",
+    "Registration Evidence Reviewed"
+  ];
+
+  const csvCell = value => {
+    let text = String(value ?? "");
+
+    // Prevent spreadsheet formula execution from untrusted text.
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
+
+  const rows = filteredRows.map(entry => {
+    const checks = entry.verification_checks || {};
+
+    return [
+      entry.operator_name || "Operator",
+      entry.decision || "",
+      entry.reviewer_id || "",
+      entry.reviewed_at || "",
+      checks.businessIdentityVerified === true ? "Confirmed" : "Not confirmed",
+      checks.representativeAuthorityVerified === true ? "Confirmed" : "Not confirmed",
+      checks.contactDetailsVerified === true ? "Confirmed" : "Not confirmed",
+      checks.registrationEvidenceReviewed === true ? "Confirmed" : "Not confirmed"
+    ];
+  });
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(csvCell).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "BusLens-Operator-Audit-" +
+    new Date().toISOString().slice(0, 10) + ".csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+
+  status.textContent =
+    `Exported ${filteredRows.length} audit record(s) to CSV.`;
+});
+
 previousButton.addEventListener("click", () => {
   if (currentPage > 1) {
     currentPage--;
