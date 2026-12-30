@@ -342,7 +342,11 @@ checklist.appendChild(reviewNotes);
     registrationEvidenceReviewed: inputs[3].checked
   };
 
-  review(app.id, "approved", approve, reject, verificationChecks);
+ review(app.id, "approved", approve, reject, verificationChecks, {
+  evidenceReferenceUrl: app.evidence_reference_url,
+  evidenceReferenceType: app.evidence_reference_type,
+  reviewNotes: reviewNotes.value.trim()
+});
 });
 
         reject.addEventListener("click", () =>
