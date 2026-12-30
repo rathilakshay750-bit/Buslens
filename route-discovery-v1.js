@@ -11,14 +11,16 @@ style.textContent = `
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 24px;
+  padding: 20px;
 }
+
 #routeDiscovery .rd-tools {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   margin: 18px 0;
 }
+
 #routeDiscovery input {
   flex: 1;
   min-width: 180px;
@@ -28,27 +30,119 @@ style.textContent = `
   background: var(--surface2);
   color: var(--text);
 }
+
 #routeDiscovery .rd-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
-  gap: 13px;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap: 16px;
 }
+
 #routeDiscovery .rd-card {
   background: var(--surface2);
   border: 1px solid var(--line);
-  border-radius: 15px;
-  padding: 17px;
+  border-radius: 17px;
+  overflow: hidden;
   min-width: 0;
 }
+
+#routeDiscovery .rd-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 155px;
+  position: relative;
+  overflow: hidden;
+}
+
+#routeDiscovery .rd-photo {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg,#263b55,#527b85);
+}
+
+#routeDiscovery .rd-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+
+#routeDiscovery .rd-card:hover .rd-photo img {
+  transform: scale(1.05);
+}
+
+#routeDiscovery .rd-photo-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px 9px 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: 850;
+  background: linear-gradient(transparent,rgba(0,0,0,.75));
+  overflow-wrap: anywhere;
+}
+
+#routeDiscovery .rd-photo-credit {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 9px;
+  color: white;
+  background: rgba(0,0,0,.55);
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+#routeDiscovery .rd-photo-placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,.85);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  padding: 8px;
+}
+
+#routeDiscovery .rd-arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  color: #087d60;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 2px 12px #0003;
+}
+
+#routeDiscovery .rd-card-body {
+  padding: 16px;
+}
+
 #routeDiscovery .rd-card h3 {
   margin: 0 0 8px;
   font-size: 16px;
 }
+
 #routeDiscovery .rd-card p {
   margin: 5px 0;
   color: var(--muted);
   font-size: 12px;
 }
+
 #routeDiscovery .rd-status {
   display: inline-block;
   margin-top: 10px;
@@ -59,6 +153,24 @@ style.textContent = `
   font-size: 10px;
   font-weight: 850;
 }
+
+#routeDiscovery .rd-use {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg,#22d4a0,#0fa878);
+  color: #062d21;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#routeDiscovery .rd-use:hover {
+  filter: brightness(1.05);
+}
+
 #routeDiscovery .rd-empty {
   color: var(--muted);
   padding: 20px;
@@ -66,25 +178,19 @@ style.textContent = `
   border: 1px dashed var(--line);
   border-radius: 14px;
 }
+
 #routeDiscovery .rd-heading {
   margin: 27px 0 12px;
   font-size: 19px;
 }
+
 #routeDiscovery .rd-note {
   color: var(--muted);
   font-size: 12px;
 }
-#routeDiscovery .rd-use {
-  display: block;
-  width: 100%;
-  margin-top: 14px;
-  padding: 11px 14px;
-  border: 0;
-  border-radius: 11px;
-  background: linear-gradient(135deg,#22d4a0,#0fa878);
-  color: #062d21;
-  font-weight: 900;
-  cursor: pointer;
+
+#routeDiscovery .rd-operator-card {
+  padding: 17px;
 }
 `;
 
@@ -97,15 +203,15 @@ section.className = "container";
 section.innerHTML = `
   <div class="sectionhead">
     <div>
-      <h2>Route & Operator Discovery</h2>
-      <p>Explore routes and operator directory records.</p>
+      <h2>Explore Beautiful Routes</h2>
+      <p>Discover cities and choose your next journey.</p>
     </div>
-    <span class="pill">DISCOVERY V2</span>
+    <span class="pill">DISCOVERY V3</span>
   </div>
 
   <p class="rd-note">
-    Directory information does not confirm bus schedules,
-    fares, seats or booking availability.
+    City photographs are for discovery only.
+    Route records do not confirm live buses or bookings.
   </p>
 
   <div class="rd-tools">
@@ -120,14 +226,14 @@ section.innerHTML = `
     </button>
   </div>
 
-  <h3 class="rd-heading">Available route records</h3>
+  <h3 class="rd-heading">Explore routes</h3>
   <div class="rd-grid" id="rdRoutes">
-    <div class="rd-empty">Loading route records...</div>
+    <div class="rd-empty">Loading routes...</div>
   </div>
 
   <h3 class="rd-heading">Operator directory</h3>
   <div class="rd-grid" id="rdOperators">
-    <div class="rd-empty">Loading operator records...</div>
+    <div class="rd-empty">Loading operators...</div>
   </div>
 
   <p class="rd-note" id="rdUpdated"></p>
@@ -147,35 +253,75 @@ const searchInput = document.querySelector("#rdSearch");
 const refreshButton = document.querySelector("#rdRefresh");
 const updatedLabel = document.querySelector("#rdUpdated");
 
-let routes = [];
-let operators = [];
+// Free Wikimedia Commons photographs.
+// Each image includes a visible source-credit link.
+const cityPhotos = {
+  "delhi": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
+    creditText: "Wikimedia Commons · Shajankumar"
+  },
+  "new delhi": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
+    creditText: "Wikimedia Commons · Shajankumar"
+  },
+  "jaipur": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hawa_Mahal,_Jaipur.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_Jaipur.jpg",
+    creditText: "Wikimedia Commons · Public domain"
+  }
+};
 
-function makeCard(title, description, status, action) {
-  const card = document.createElement("article");
-  card.className = "rd-card";
+function getCityPhoto(city) {
+  const key = String(city || "").trim().toLowerCase();
+  return cityPhotos[key] || null;
+}
 
-  const heading = document.createElement("h3");
-  heading.textContent = title;
+function createPhotoPanel(city) {
+  const panel = document.createElement("div");
+  panel.className = "rd-photo";
 
-  const detail = document.createElement("p");
-  detail.textContent = description;
+  const photo = getCityPhoto(city);
 
-  const badge = document.createElement("span");
-  badge.className = "rd-status";
-  badge.textContent = status;
+  if (photo) {
+    const img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = `${city} city landmark`;
+    img.loading = "lazy";
+    img.decoding = "async";
 
-  card.append(heading, detail, badge);
+    img.addEventListener("error", () => {
+      img.remove();
 
-  if (action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "rd-use";
-    button.textContent = "Use this route";
-    button.addEventListener("click", action);
-    card.append(button);
+      const fallback = document.createElement("div");
+      fallback.className = "rd-photo-placeholder";
+      fallback.textContent = "CITY PHOTO UNAVAILABLE";
+      panel.prepend(fallback);
+    });
+
+    panel.append(img);
+
+    const credit = document.createElement("a");
+    credit.className = "rd-photo-credit";
+    credit.href = photo.credit;
+    credit.target = "_blank";
+    credit.rel = "noopener noreferrer";
+    credit.textContent = "Photo source";
+    panel.append(credit);
+  } else {
+    const fallback = document.createElement("div");
+    fallback.className = "rd-photo-placeholder";
+    fallback.textContent = "CITY PHOTO COMING SOON";
+    panel.append(fallback);
   }
 
-  return card;
+  const name = document.createElement("div");
+  name.className = "rd-photo-name";
+  name.textContent = city || "Unknown city";
+  panel.append(name);
+
+  return panel;
 }
 
 function showEmpty(box, message) {
@@ -186,6 +332,83 @@ function showEmpty(box, message) {
   empty.textContent = message;
 
   box.append(empty);
+}
+
+function makeRouteCard(route) {
+  const source = route.source || "Unknown";
+  const destination = route.destination || "Unknown";
+
+  const card = document.createElement("article");
+  card.className = "rd-card";
+
+  const photos = document.createElement("div");
+  photos.className = "rd-photos";
+
+  photos.append(
+    createPhotoPanel(source),
+    createPhotoPanel(destination)
+  );
+
+  const arrow = document.createElement("div");
+  arrow.className = "rd-arrow";
+  arrow.textContent = "→";
+  photos.append(arrow);
+
+  const body = document.createElement("div");
+  body.className = "rd-card-body";
+
+  const heading = document.createElement("h3");
+  heading.textContent = `${source} → ${destination}`;
+
+  const detail = document.createElement("p");
+  detail.textContent =
+    "Explore this city-to-city journey with BusLens.";
+
+  const badge = document.createElement("span");
+  badge.className = "rd-status";
+  badge.textContent = "ROUTE RECORD · NOT A LIVE SCHEDULE";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "rd-use";
+  button.textContent = "Use this route";
+
+  button.addEventListener("click", () => {
+    useRoute(route);
+  });
+
+  body.append(heading, detail, badge, button);
+  card.append(photos, body);
+
+  return card;
+}
+
+function makeOperatorCard(operator) {
+  const card = document.createElement("article");
+  card.className = "rd-card rd-operator-card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = operator.name || "Unnamed operator";
+
+  const detail = document.createElement("p");
+  detail.textContent =
+    "Operator directory record. Active services are not confirmed.";
+
+  const status = String(
+    operator.verification_status || ""
+  ).toLowerCase();
+
+  const badge = document.createElement("span");
+  badge.className = "rd-status";
+  badge.textContent =
+    status === "approved" ? "BUSLENS APPROVED" :
+    status === "pending" ? "PENDING REVIEW" :
+    status === "rejected" ? "NOT APPROVED" :
+    "VERIFICATION STATUS UNKNOWN";
+
+  card.append(heading, detail, badge);
+
+  return card;
 }
 
 function useRoute(route) {
@@ -237,54 +460,31 @@ function render() {
     showEmpty(routeBox, "No matching route records found.");
   } else {
     matchingRoutes.forEach(route => {
-      routeBox.append(
-        makeCard(
-          `${route.source || "Unknown"} → ${route.destination || "Unknown"}`,
-          "Route record only. No timetable or live bus availability is confirmed.",
-          "NOT A VERIFIED SCHEDULE",
-          () => useRoute(route)
-        )
-      );
+      routeBox.append(makeRouteCard(route));
     });
   }
 
   operatorBox.replaceChildren();
 
   if (!matchingOperators.length) {
-    showEmpty(operatorBox, "No matching operator records found.");
+    showEmpty(operatorBox, "No matching operators found.");
   } else {
     matchingOperators.forEach(operator => {
-      const status = String(
-        operator.verification_status || ""
-      ).toLowerCase();
-
-      const label =
-        status === "approved" ? "BUSLENS APPROVED" :
-        status === "pending" ? "PENDING REVIEW" :
-        status === "rejected" ? "NOT APPROVED" :
-        "VERIFICATION STATUS UNKNOWN";
-
-      operatorBox.append(
-        makeCard(
-          operator.name || "Unnamed operator",
-          "Operator directory record. This does not confirm active services.",
-          label
-        )
-      );
+      operatorBox.append(makeOperatorCard(operator));
     });
   }
 
   updatedLabel.textContent =
-    `Showing ${matchingRoutes.length} route record(s) and ` +
-    `${matchingOperators.length} operator record(s).`;
+    `Showing ${matchingRoutes.length} route(s) and ` +
+    `${matchingOperators.length} operator(s).`;
 }
 
 async function loadDirectory() {
   refreshButton.disabled = true;
   refreshButton.textContent = "Loading...";
 
-  showEmpty(routeBox, "Loading route records...");
-  showEmpty(operatorBox, "Loading operator records...");
+  showEmpty(routeBox, "Loading routes...");
+  showEmpty(operatorBox, "Loading operators...");
 
   try {
     const results = await Promise.allSettled([
@@ -315,7 +515,7 @@ async function loadDirectory() {
     render();
 
     updatedLabel.textContent +=
-      " Directory refreshed from the BusLens database.";
+      " Directory refreshed from BusLens database.";
 
   } catch (error) {
     console.error("BusLens directory error:", error);
