@@ -242,7 +242,11 @@ async function review(operatorId, decision, button, other, verificationChecks = 
   status.textContent = "Saving review decision…";
 
   try {
-    await callAdmin("review", { operatorId, decision });
+    await callAdmin("review", {
+  operatorId,
+  decision,
+  ...(verificationChecks ? { verificationChecks } : {})
+});
     status.textContent = "Application " + decision + ".";
     await loadApplications();
   } catch (error) {
