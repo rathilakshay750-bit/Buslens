@@ -199,10 +199,18 @@ if (!pendingRows.length && reviewedRows.length) {
           approve.disabled = !inputs.every(input => input.checked);
         }
 
-        approve.addEventListener("click", () => {
-          if (!inputs.every(input => input.checked)) return;
-          review(app.id, "approved", approve, reject);
-        });
+   approve.addEventListener("click", () => {
+  if (!inputs.every(input => input.checked)) return;
+
+  const verificationChecks = {
+    businessIdentityVerified: inputs[0].checked,
+    representativeAuthorityVerified: inputs[1].checked,
+    contactDetailsVerified: inputs[2].checked,
+    registrationEvidenceReviewed: inputs[3].checked
+  };
+
+  review(app.id, "approved", approve, reject, verificationChecks);
+});
 
         reject.addEventListener("click", () =>
           review(app.id, "rejected", reject, approve)
