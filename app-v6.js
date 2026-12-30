@@ -579,6 +579,7 @@ const bookingButton = bookingUrl
         </p>
 
         ${saveButton}
+${bookingButton}
       </article>
     `;
   }).join("");
