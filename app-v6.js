@@ -571,7 +571,8 @@ function renderBuses(buses) {
 
   resultsBox.querySelectorAll(".bl-save-journey").forEach(button => {
     button.addEventListener("click", async () => {
-      const routeId = button.dataset.routeId;
+  const routeId = button.dataset.routeId;
+const journeyDate = dateInput?.value || null;
 
       if (!routeId) {
         alert("Route ID is missing.");
