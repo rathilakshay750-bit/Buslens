@@ -230,7 +230,7 @@ if (!pendingRows.length && reviewedRows.length) {
   }
 }
 
-async function review(operatorId, decision, button, other) {
+async function review(operatorId, decision, button, other, verificationChecks = null) {
   const prompt = decision === "approved"
     ? "Approve only after verifying the business and its representative."
     : "Reject this operator application?";
