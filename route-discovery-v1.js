@@ -1,3 +1,4 @@
+
 import {
   getRoutes,
   getOperators
@@ -255,51 +256,51 @@ const updatedLabel = document.querySelector("#rdUpdated");
 let routes = [];
 let operators = [];
 
-// City photographs with source-credit links.
+// Local city photographs.
 // Discovery images do not indicate live bus availability.
 const cityPhotos = {
   "delhi": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
+    src: "./assets/cities/delhi.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
     creditText: "Wikimedia Commons"
   },
   "new delhi": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
+    src: "./assets/cities/delhi.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
     creditText: "Wikimedia Commons"
   },
   "jaipur": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hawa_Mahal,_Jaipur.jpg?width=1200",
+    src: "./assets/cities/jaipur.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_Jaipur.jpg",
     creditText: "Wikimedia Commons"
   },
   "agra": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal,_Agra,_Uttar_Pradesh.jpg?width=1200",
+    src: "./assets/cities/agra.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_Uttar_Pradesh.jpg",
     creditText: "Wikimedia Commons · Gurtoos"
   },
   "pune": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Shaniwar_Wada_Pune.jpg?width=1200",
+    src: "./assets/cities/pune.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Shaniwar_Wada_Pune.jpg",
     creditText: "Wikimedia Commons · Gaur Himanshu"
   },
   "mysuru": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mysore_palace,_karnataka.jpg?width=1200",
+    src: "./assets/cities/mysuru.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
     creditText: "Wikimedia Commons"
   },
   "mysore": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mysore_palace,_karnataka.jpg?width=1200",
+    src: "./assets/cities/mysuru.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
     creditText: "Wikimedia Commons"
   },
   "bengaluru": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Bangalore_palace.jpg?width=1200",
+    src: "./assets/cities/bengaluru.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
     creditText: "Wikimedia Commons · SMit224"
   },
   "bangalore": {
-    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Bangalore_palace.jpg?width=1200",
+    src: "./assets/cities/bengaluru.jpg",
     credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
     creditText: "Wikimedia Commons · SMit224"
   }
