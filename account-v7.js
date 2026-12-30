@@ -730,6 +730,29 @@ async function blDashRender(section, user) {
 
           const actions = document.createElement("div");
           actions.className = "bl-saved-actions";
+          const useRoute = document.createElement("button");
+          useRoute.type = "button";
+          useRoute.textContent = "Search this journey";
+          useRoute.onclick = () => {
+            const from = document.querySelector("#fromCity, #from, #source, [name='source']");
+            const to = document.querySelector("#toCity, #to, #destination, [name='destination']");
+            const dateInput = document.querySelector("#journeyDate, #travelDate, #date, [name='journeyDate']");
+            const searchForm = document.querySelector("#searchForm") || document.querySelector("form");
+            if (!from || !to || !searchForm) {
+              alert("Open the BusLens search form to reuse this journey.");
+              return;
+            }
+            from.value = journey.routes?.source || "";
+            to.value = journey.routes?.destination || "";
+            from.dispatchEvent(new Event("input", {bubbles:true}));
+            to.dispatchEvent(new Event("input", {bubbles:true}));
+            if (dateInput && journey.journey_date) {
+              dateInput.value = journey.journey_date;
+              dateInput.dispatchEvent(new Event("change", {bubbles:true}));
+            }
+            dashboard.classList.remove("open");
+            searchForm.scrollIntoView({behavior:"smooth",block:"start"});
+          };
           const remove = document.createElement("button");
           remove.type = "button";
           remove.className = "bl-saved-remove";
@@ -749,7 +772,7 @@ async function blDashRender(section, user) {
             }
           };
 
-          actions.appendChild(remove);
+          actions.append(useRoute, remove);
           item.append(route, details, actions);
           list.appendChild(item);
         });
