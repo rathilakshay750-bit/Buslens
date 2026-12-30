@@ -433,7 +433,9 @@ function renderAuditHistory() {
   if (!filteredRows.length) {
     auditResults.appendChild(node(
       "p",
-      "No matching review records found.",
+      auditRows.length === 0
+  ? "No review history available yet. Completed operator reviews will appear here."
+  : "No matching review records found.",
       "admin-meta"
     ));
   }
