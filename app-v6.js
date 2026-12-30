@@ -588,7 +588,7 @@ const journeyDate = dateInput?.value || null;
 
         button.disabled = true;
         button.textContent = "Saving...";
-        await saveJourney(routeId);
+        await saveJourney(routeId, journeyDate);
         button.textContent = "Saved ✓";
         alert("Journey saved successfully!");
       } catch (error) {
