@@ -311,6 +311,9 @@ if (
           operating_cities: cities.value.trim(),
           fleet_size: fleetSize,
           registration_reference: registration.value.trim() || null,
+          evidence_reference_url: evidenceUrlValue,
+evidence_reference_type: evidenceType.value,
+review_notes: null,
           owner_user_id: user.id,
           verification_status: "pending"
         });
