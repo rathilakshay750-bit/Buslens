@@ -12,6 +12,22 @@ style.textContent = `
 #blAdminModal .admin-card{border:1px solid var(--line,#ddd);border-radius:14px;padding:15px;margin:12px 0}
 #blAdminModal .admin-card h3{margin:0 0 7px}
 #blAdminModal .admin-meta{font-size:12px;color:var(--muted,#667)}
+#blAdminModal .admin-checklist {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line,#ddd);
+  border-radius: 12px;
+}
+#blAdminModal .admin-checklist label {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 10px 0;
+  font-size: 13px;
+}
+#blAdminModal .admin-checklist input {
+  margin-top: 3px;
+}
 #blAdminModal button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer;margin:5px 6px 0 0}
 #blAdminModal .admin-primary{background:#155eef;color:#fff}
 #blAdminModal .admin-reject{background:#fee2e2;color:#991b1b}
