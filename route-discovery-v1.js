@@ -252,7 +252,8 @@ const operatorBox = document.querySelector("#rdOperators");
 const searchInput = document.querySelector("#rdSearch");
 const refreshButton = document.querySelector("#rdRefresh");
 const updatedLabel = document.querySelector("#rdUpdated");
-
+let routes = [];
+let operators = [];
 // Free Wikimedia Commons photographs.
 // Each image includes a visible source-credit link.
 const cityPhotos = {
