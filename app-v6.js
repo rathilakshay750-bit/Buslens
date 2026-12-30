@@ -727,6 +727,39 @@ if (form) {
       return;
     }
 
+    // Validate the date as a real YYYY-MM-DD calendar date.
+    const dateMatch = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(date);
+    if (!dateMatch) {
+      alert("Please select a valid journey date.");
+      return;
+    }
+
+    const selectedDate = new Date(
+      Number(dateMatch[1]),
+      Number(dateMatch[2]) - 1,
+      Number(dateMatch[3])
+    );
+    if (
+      selectedDate.getFullYear() !== Number(dateMatch[1]) ||
+      selectedDate.getMonth() !== Number(dateMatch[2]) - 1 ||
+      selectedDate.getDate() !== Number(dateMatch[3])
+    ) {
+      alert("Please select a valid journey date.");
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (selectedDate < today) {
+      alert("Journey date cannot be in the past.");
+      return;
+    }
+
+    if (!Number.isInteger(passengerCount) || passengerCount < 1 || passengerCount > 5) {
+      alert("Please select between 1 and 5 passengers.");
+      return;
+    }
+
     if (source.toLowerCase() === destination.toLowerCase()) {
       alert("Source and destination must be different.");
       return;
