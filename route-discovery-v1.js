@@ -1,4 +1,3 @@
-
 import {
   getRoutes,
   getOperators
@@ -252,25 +251,57 @@ const operatorBox = document.querySelector("#rdOperators");
 const searchInput = document.querySelector("#rdSearch");
 const refreshButton = document.querySelector("#rdRefresh");
 const updatedLabel = document.querySelector("#rdUpdated");
+
 let routes = [];
 let operators = [];
-// Free Wikimedia Commons photographs.
-// Each image includes a visible source-credit link.
+
+// City photographs with source-credit links.
+// Discovery images do not indicate live bus availability.
 const cityPhotos = {
   "delhi": {
     src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
     credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
-    creditText: "Wikimedia Commons · Shajankumar"
+    creditText: "Wikimedia Commons"
   },
   "new delhi": {
     src: "https://commons.wikimedia.org/wiki/Special:FilePath/India_Gate_New_Delhi.jpg?width=1200",
     credit: "https://commons.wikimedia.org/wiki/File:India_Gate_New_Delhi.jpg",
-    creditText: "Wikimedia Commons · Shajankumar"
+    creditText: "Wikimedia Commons"
   },
   "jaipur": {
     src: "https://commons.wikimedia.org/wiki/Special:FilePath/Hawa_Mahal,_Jaipur.jpg?width=1200",
     credit: "https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_Jaipur.jpg",
-    creditText: "Wikimedia Commons · Public domain"
+    creditText: "Wikimedia Commons"
+  },
+  "agra": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Taj_Mahal,_Agra,_Uttar_Pradesh.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_Uttar_Pradesh.jpg",
+    creditText: "Wikimedia Commons · Gurtoos"
+  },
+  "pune": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Shaniwar_Wada_Pune.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Shaniwar_Wada_Pune.jpg",
+    creditText: "Wikimedia Commons · Gaur Himanshu"
+  },
+  "mysuru": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mysore_palace,_karnataka.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
+    creditText: "Wikimedia Commons"
+  },
+  "mysore": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Mysore_palace,_karnataka.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Mysore_palace,_karnataka.jpg",
+    creditText: "Wikimedia Commons"
+  },
+  "bengaluru": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Bangalore_palace.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
+    creditText: "Wikimedia Commons · SMit224"
+  },
+  "bangalore": {
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Bangalore_palace.jpg?width=1200",
+    credit: "https://commons.wikimedia.org/wiki/File:Bangalore_palace.jpg",
+    creditText: "Wikimedia Commons · SMit224"
   }
 };
 
@@ -309,6 +340,7 @@ function createPhotoPanel(city) {
     credit.target = "_blank";
     credit.rel = "noopener noreferrer";
     credit.textContent = "Photo source";
+    credit.title = photo.creditText;
     panel.append(credit);
   } else {
     const fallback = document.createElement("div");
@@ -416,6 +448,7 @@ function useRoute(route) {
   const from = document.querySelector("#from");
   const to = document.querySelector("#to");
   const form = document.querySelector("#searchForm");
+  const routeText = document.querySelector("#routeText");
 
   if (!from || !to || !form) {
     updatedLabel.textContent =
@@ -426,8 +459,10 @@ function useRoute(route) {
   from.value = route.source || "";
   to.value = route.destination || "";
 
-  document.querySelector("#routeText").textContent =
-    `${from.value} → ${to.value} · Selected from route directory`;
+  if (routeText) {
+    routeText.textContent =
+      `${from.value} → ${to.value} · Selected from route directory`;
+  }
 
   form.scrollIntoView({
     behavior: "smooth",
@@ -518,7 +553,7 @@ async function loadDirectory() {
     updatedLabel.textContent +=
       " Directory refreshed from BusLens database.";
 
-    } catch (error) {
+  } catch (error) {
     console.error("BusLens directory error:", error);
 
     const detail = error?.message || String(error);
