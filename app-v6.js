@@ -345,14 +345,23 @@ function isVerifiedLiveBus(bus) {
     bus.isLiveVerified === true;
 }
 
+function isOperatorSubmittedBus(bus) {
+  return String(getValue(bus, ["data_source"], "")).trim().toUpperCase() === "OPERATOR_SUBMITTED";
+}
+
 function isDatabaseBus(bus) {
   return bus?._buslensSource === "DATABASE";
 }
 
 function getListingLabel(bus) {
   if (isDemoBus(bus)) return "DEMO — SAMPLE ONLY — NOT BOOKABLE";
-  if (isVerifiedLiveBus(bus)) return "VERIFIED LIVE PROVIDER RESULT";
-  return "DATABASE RECORD — NOT LIVE VERIFIED";
+  if (isVerifiedLiveBus(bus)) return bus.isBookable === true
+    ? "VERIFIED LIVE PROVIDER — BOOKING LINK AVAILABLE"
+    : "VERIFIED LIVE PROVIDER — BOOKING NOT AVAILABLE";
+  if (isOperatorSubmittedBus(bus)) {
+    return "OPERATOR-SUBMITTED — NOT LIVE VERIFIED — NOT BOOKABLE";
+  }
+  return "DATABASE RECORD — NOT LIVE VERIFIED — NOT BOOKABLE";
 }
 
 function getRouteName(bus, key, fallback) {
@@ -589,7 +598,7 @@ const bookingButton = bookingUrl
 
         <p class="bl-bus-meta">
           ${safeText(bus.currency || "INR")}
-          · ${verifiedLive ? "Provider inventory" : demo ? "Demo listing" : "Database listing"}
+          · ${verifiedLive ? "Verified live provider inventory" : demo ? "Demo sample" : isOperatorSubmittedBus(bus) ? "Operator-submitted database record" : "Unverified database record"}
           ${bus.last_updated || bus.lastUpdated
             ? ` · Updated: ${safeText(bus.last_updated || bus.lastUpdated)}`
             : ""}
