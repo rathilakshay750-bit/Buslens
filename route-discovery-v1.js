@@ -53,17 +53,11 @@ function normalizeCity(value) {
 
 function findCity(value) {
   const key = normalizeCity(value);
-
-  return CITY_DATA.find(city =>
-    city.aliases.includes(key)
-  ) || null;
+  return CITY_DATA.find(city => city.aliases.includes(key)) || null;
 }
 
 function cityImageUrl(city) {
-  return new URL(
-    `./assets/cities/${city.image}`,
-    import.meta.url
-  ).href;
+  return new URL(`./assets/cities/${city.image}`, import.meta.url).href;
 }
 
 /* =========================================
@@ -74,7 +68,7 @@ const style = document.createElement("style");
 
 style.textContent = `
 #routeDiscovery [hidden] {
-  display: none !important;
+  display:none !important;
 }
 
 #routeDiscovery {
@@ -119,6 +113,8 @@ style.textContent = `
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
   gap:16px;
 }
+
+/* DESTINATION CARDS */
 
 #routeDiscovery .rd-city-card {
   position:relative;
@@ -179,18 +175,29 @@ style.textContent = `
   text-decoration:none;
 }
 
+/* PREMIUM ROUTE CARDS */
+
 #routeDiscovery .rd-card {
   min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
   overflow:hidden;
   border:1px solid var(--line);
-  border-radius:17px;
+  border-radius:20px;
   background:var(--surface2);
+  box-shadow:0 8px 24px rgba(15,35,65,.08);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+
+#routeDiscovery .rd-card:hover {
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px rgba(15,35,65,.13);
 }
 
 #routeDiscovery .rd-photos {
   display:grid;
   grid-template-columns:1fr 1fr;
-  height:155px;
+  min-height:218px;
   position:relative;
   overflow:hidden;
 }
@@ -259,43 +266,72 @@ style.textContent = `
 }
 
 #routeDiscovery .rd-card-body {
-  padding:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  padding:20px;
+  min-width:0;
 }
 
 #routeDiscovery .rd-card h3 {
-  margin:0 0 8px;
-  font-size:16px;
+  margin:0 0 9px;
+  font-size:clamp(16px,2vw,20px);
+  line-height:1.3;
+  overflow-wrap:anywhere;
 }
 
 #routeDiscovery .rd-card p {
   margin:5px 0;
   color:var(--muted);
-  font-size:12px;
+  font-size:13px;
+  line-height:1.55;
 }
 
 #routeDiscovery .rd-status {
-  display:inline-block;
-  margin-top:10px;
-  padding:5px 9px;
+  display:inline-flex;
+  align-items:center;
+  margin-top:12px;
+  padding:7px 10px;
+  border:1px solid var(--line);
   border-radius:20px;
   background:var(--surface);
   color:var(--muted);
   font-size:10px;
+  line-height:1.35;
   font-weight:850;
 }
 
 #routeDiscovery .rd-use {
-  display:block;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
   width:100%;
-  margin-top:14px;
-  padding:12px;
+  margin-top:16px;
+  padding:13px 16px;
   border:0;
-  border-radius:11px;
-  background:linear-gradient(135deg,#22d4a0,#0fa878);
-  color:#062d21;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1769e8,#0848b8);
+  color:#fff;
   font-weight:900;
+  font-size:14px;
   cursor:pointer;
+  box-shadow:0 6px 16px rgba(8,72,184,.2);
 }
+
+#routeDiscovery .rd-use:hover {
+  filter:brightness(1.08);
+}
+
+/* OPERATOR CARDS */
+
+#routeDiscovery .rd-operator-card {
+  display:block;
+  padding:17px;
+}
+
+/* EMPTY STATES */
 
 #routeDiscovery .rd-empty {
   color:var(--muted);
@@ -305,9 +341,7 @@ style.textContent = `
   border-radius:14px;
 }
 
-#routeDiscovery .rd-operator-card {
-  padding:17px;
-}
+/* MOBILE DESIGN */
 
 @media(max-width:480px) {
   #routeDiscovery {
@@ -321,6 +355,19 @@ style.textContent = `
 
   #routeDiscovery .rd-grid {
     grid-template-columns:1fr;
+  }
+
+  #routeDiscovery .rd-card {
+    grid-template-columns:1fr;
+  }
+
+  #routeDiscovery .rd-photos {
+    min-height:0;
+    height:170px;
+  }
+
+  #routeDiscovery .rd-card-body {
+    padding:16px;
   }
 
   #routeDiscovery .rd-city-card {
@@ -356,7 +403,6 @@ document.head.appendChild(style);
 const section = document.createElement("section");
 section.id = "routeDiscovery";
 section.className = "container";
-
 
 section.innerHTML = `
   <h3 class="rd-heading">Popular Destinations</h3>
@@ -536,7 +582,7 @@ function showEmpty(box, message) {
 }
 
 /* =========================================
-   ROUTE CARDS
+   PREMIUM ROUTE CARDS
    ========================================= */
 
 function makeRouteCard(route) {
@@ -568,16 +614,17 @@ function makeRouteCard(route) {
 
   const detail = document.createElement("p");
   detail.textContent =
-    "Explore this city-to-city journey with BusLens.";
+    "Discover this city-to-city journey and use it to start your BusLens search.";
 
   const badge = document.createElement("span");
   badge.className = "rd-status";
-  badge.textContent = "ROUTE RECORD · NOT A LIVE SCHEDULE";
+  badge.textContent =
+    "ROUTE DIRECTORY · LIVE BUS AVAILABILITY NOT CONFIRMED";
 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "rd-use";
-  button.textContent = "Use this route";
+  button.textContent = "Use this route  →";
 
   button.addEventListener("click", () => {
     useRoute(route);
