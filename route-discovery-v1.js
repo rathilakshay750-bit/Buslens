@@ -387,7 +387,7 @@ section.innerHTML = `
   <h3 class="rd-heading">Popular Destinations</h3>
   <div class="rd-city-grid" id="rdCities"></div>
 
-  <h3 class="rd-heading">Explore routes</h3>
+  <h3 class="rd-heading">Featured Journeys</h3>
   <div class="rd-grid" id="rdRoutes">
     <div class="rd-empty">Loading routes...</div>
   </div>
