@@ -294,6 +294,32 @@ export async function saveJourney(routeId, journeyDate = null) {
     throw new Error("Please select a valid journey date.");
   }
 
+  if (journeyDate) {
+    const parsedDate = new Date(journeyDate + "T00:00:00Z");
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== journeyDate) {
+      throw new Error("Please select a valid calendar date.");
+    }
+  }
+
+  // Prevent the same user saving an identical route/date more than once.
+  let duplicateQuery = supabase
+    .from("saved_journeys")
+    .select("id")
+    .eq("user_id", userData.user.id)
+    .eq("route_id", routeId);
+
+  duplicateQuery = journeyDate
+    ? duplicateQuery.eq("journey_date", journeyDate)
+    : duplicateQuery.is("journey_date", null);
+
+  const { data: existing, error: duplicateError } =
+    await duplicateQuery.maybeSingle();
+
+  if (duplicateError) throw duplicateError;
+  if (existing) {
+    return { ...existing, alreadySaved: true };
+  }
+
   const { data, error } = await supabase
     .from("saved_journeys")
     .insert({
