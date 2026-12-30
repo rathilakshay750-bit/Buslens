@@ -1,8 +1,7 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // ==========================================
-// BUSLENS V9 - COMPLETE SUPABASE BACKEND
+// BUSLENS V10 - COMPLETE SUPABASE BACKEND
 // ==========================================
 
 const SUPABASE_URL =
@@ -231,7 +230,6 @@ export async function searchBuses(source, destination, date, includeDemo = false
 
   const { start, end } = getISTDayRange(date);
 
-  
   const { data, error } = await supabase
     .from("bus_trips")
     .select(`
@@ -257,30 +255,29 @@ export async function searchBuses(source, destination, date, includeDemo = false
       ascending: true
     });
 
-
   if (error) {
     console.error("BusLens search error:", error);
     throw error;
   }
 
   const results = (data || []).filter(bus => {
-  const sourceType = String(
-    bus.data_source || ""
-  ).trim().toUpperCase();
+    const sourceType = String(
+      bus.data_source || ""
+    ).trim().toUpperCase();
 
-  return includeDemo
-    ? sourceType === "DEMO"
-    : sourceType !== "DEMO";
-});
+    return includeDemo
+      ? sourceType === "DEMO"
+      : sourceType !== "DEMO";
+  });
 
-return results;
+  return results;
 }
 
 // ==========================================
 // SAVED JOURNEYS
 // ==========================================
 
-export async function saveJourney(routeId) {
+export async function saveJourney(routeId, journeyDate = null) {
   const { data: userData, error: userError } =
     await supabase.auth.getUser();
 
@@ -290,11 +287,19 @@ export async function saveJourney(routeId) {
     throw new Error("Please sign in to save a journey.");
   }
 
+  if (
+    journeyDate &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(journeyDate)
+  ) {
+    throw new Error("Please select a valid journey date.");
+  }
+
   const { data, error } = await supabase
     .from("saved_journeys")
     .insert({
       user_id: userData.user.id,
-      route_id: routeId
+      route_id: routeId,
+      journey_date: journeyDate
     })
     .select()
     .single();
@@ -319,6 +324,7 @@ export async function getSavedJourneys() {
     .select(`
       id,
       created_at,
+      journey_date,
       routes (
         id,
         source,
@@ -385,7 +391,8 @@ export async function testBackendConnection() {
   }
 }
 
-console.log("BusLens V9 Supabase backend loaded.");
+console.log("BusLens V10 Supabase backend loaded.");
+
 // ==========================================
 // BUSLENS EDGE FUNCTION GATEWAY
 // ==========================================
