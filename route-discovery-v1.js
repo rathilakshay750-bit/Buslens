@@ -357,7 +357,11 @@ const section = document.createElement("section");
 section.id = "routeDiscovery";
 section.className = "container";
 
+
 section.innerHTML = `
+  <h3 class="rd-heading">Popular Destinations</h3>
+  <div class="rd-city-grid" id="rdCities"></div>
+
   <div class="sectionhead">
     <div>
       <h2>Explore Beautiful Routes</h2>
@@ -383,9 +387,6 @@ section.innerHTML = `
       Refresh
     </button>
   </div>
-
-  <h3 class="rd-heading">Popular Destinations</h3>
-  <div class="rd-city-grid" id="rdCities"></div>
 
   <h3 class="rd-heading">Featured Journeys</h3>
   <div class="rd-grid" id="rdRoutes">
