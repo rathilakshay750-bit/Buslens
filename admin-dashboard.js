@@ -1,5 +1,5 @@
 
-import { supabase, getCurrentUser } from "./backend.js?v=12";
+import { supabase, getCurrentUser } from "./backend.js?v=13";
 
 const style = document.createElement("style");
 style.textContent = `
