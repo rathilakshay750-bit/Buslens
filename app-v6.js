@@ -272,6 +272,50 @@ function getFare(bus) {
   return Number.isFinite(fare) ? fare : 0;
 }
 
+function getOptionalFareAmount(bus, names) {
+  for (const name of names) {
+    const value = bus?.[name];
+    if (value !== undefined && value !== null && value !== "") {
+      const amount = Number(value);
+      if (Number.isFinite(amount) && amount >= 0) return amount;
+    }
+  }
+  return null;
+}
+
+function formatINR(amount) {
+  return "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function renderFareBreakdown(bus, fare, demo) {
+  const platformFee = getOptionalFareAmount(bus, ["platform_fee", "platformFee"]);
+  const bookingFee = getOptionalFareAmount(bus, ["booking_fee", "bookingFee"]);
+  const convenienceFee = getOptionalFareAmount(bus, ["convenience_fee", "convenienceFee"]);
+  const taxes = getOptionalFareAmount(bus, ["taxes", "tax_amount", "taxAmount"]);
+  const explicitTotal = getOptionalFareAmount(bus, ["total_payable", "totalPayable", "total_amount", "totalAmount"]);
+  const feeRows = [
+    ["Platform fee", platformFee],
+    ["Booking fee", bookingFee],
+    ["Convenience fee", convenienceFee],
+    ["Taxes", taxes]
+  ].filter(([, amount]) => amount !== null);
+  const rows = feeRows.map(([label, amount]) =>
+    `<div><span>${label}</span><strong>${formatINR(amount)}</strong></div>`
+  ).join("");
+  const totalLine = explicitTotal !== null
+    ? `<div><span>Total payable (source-provided)</span><strong>${formatINR(explicitTotal)}</strong></div>`
+    : `<p>Final payable amount is not provided by this listing. Check the provider's checkout for the confirmed total.</p>`;
+  return `
+    <details class="bl-fare-breakdown">
+      <summary>Fare breakdown</summary>
+      <div><span>${demo ? "Sample listed fare" : "Listed fare"}</span><strong>${fare > 0 ? formatINR(fare) : "Unavailable"}</strong></div>
+      ${rows || "<p>No separate fee or tax details were supplied by this listing.</p>"}
+      ${totalLine}
+      ${demo ? "<p>Demo sample only — no payment can be made.</p>" : ""}
+    </details>
+  `;
+}
+
 function getBusType(bus) {
   return String(getValue(bus, ["bus_type", "busType", "type"], "")).toLowerCase();
 }
@@ -704,7 +748,10 @@ const bookingButton = bookingUrl
           <button type="button" class="bl-compare-btn" data-compare-index="${allBuses.indexOf(bus)}" aria-pressed="${comparedBuses.includes(bus) ? "true" : "false"}" ${comparedBuses.includes(bus) ? "" : comparedBuses.length >= 3 ? "disabled" : ""}>${comparedBuses.includes(bus) ? "✓ Added to comparison" : "＋ Compare"}</button>
         </div>
         <div class="bl-card-footer">
-          <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
+          <div>
+            <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
+            ${renderFareBreakdown(bus, fare, demo)}
+          </div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
         </div>
         <p class="bl-bus-meta">
