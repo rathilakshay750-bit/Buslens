@@ -909,10 +909,10 @@ document.getElementById("blDashClose").onclick = () => {
 function addAccountButton() {
   if (document.getElementById("blAccountButton")) return;
 
-  const header = document.querySelector(".topbar .nav");
+  const header = document.querySelector(".topbar .nav-actions");
 
   if (!header) {
-    console.error("BusLens header not found.");
+    console.error("BusLens navigation actions not found.");
     return;
   }
 
