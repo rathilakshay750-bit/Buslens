@@ -5,6 +5,7 @@ import {
   getCurrentUser,
   getUserProfile,
   getSavedJourneys,
+  getMyBookings,
   deleteSavedJourney
 } from "./backend.js?v=13";
 
@@ -444,6 +445,80 @@ async function blDashRender(section, user) {
         <p><strong>Coming in a future release.</strong></p>
       </div>
     `;
+    return;
+  }
+
+  // ==========================================
+  // MY BOOKINGS — REAL USER BOOKING HISTORY
+  // ==========================================
+
+  if (section === "journeys") {
+    content.innerHTML = `
+      <div class="bl-saved-toolbar">
+        <div><h2>My Journeys</h2><p class="bl-saved-count" id="blBookingCount">Loading your booking history…</p></div>
+        <button type="button" id="blRefreshBookings">Refresh</button>
+      </div>
+      <div id="blBookingList" class="bl-saved-list" aria-live="polite"></div>
+      <p class="bl-saved-count">Only booking records linked to your signed-in account appear here. Saved routes are separate from confirmed bookings.</p>
+    `;
+
+    const list = document.getElementById("blBookingList");
+    const count = document.getElementById("blBookingCount");
+    const refresh = document.getElementById("blRefreshBookings");
+
+    const loadBookings = async () => {
+      refresh.disabled = true;
+      refresh.textContent = "Loading…";
+      list.innerHTML = '<div class="dash-card">Loading your booking history…</div>';
+      try {
+        const bookings = await getMyBookings();
+        count.textContent = bookings.length === 1 ? "1 booking record" : `${bookings.length} booking records`;
+        list.replaceChildren();
+
+        if (!bookings.length) {
+          const empty = document.createElement("section");
+          empty.className = "bl-saved-empty";
+          const heading = document.createElement("h3");
+          heading.textContent = "No bookings yet";
+          const message = document.createElement("p");
+          message.textContent = "When genuine booking integration is enabled and a booking is recorded to your account, it will appear here. Demo listings cannot be booked.";
+          empty.append(heading, message);
+          list.append(empty);
+          return;
+        }
+
+        bookings.forEach(booking => {
+          const trip = booking.bus_trips || {};
+          const route = trip.routes || {};
+          const operator = trip.operators || {};
+          const card = document.createElement("article");
+          card.className = "dash-card";
+          const heading = document.createElement("h3");
+          heading.textContent = `${route.source || "Unknown"} → ${route.destination || "Unknown"}`;
+          const status = document.createElement("p");
+          status.textContent = "Booking status: " + String(booking.status || "Unknown").replace(/_/g, " ");
+          const details = document.createElement("p");
+          details.textContent = `${operator.name || "Operator not specified"} · ${trip.bus_type || "Bus type not specified"} · ${booking.passenger_count || 1} passenger(s)`;
+          const schedule = document.createElement("p");
+          schedule.textContent = trip.departure_time ? "Departure: " + new Date(trip.departure_time).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "Departure not specified";
+          const fare = document.createElement("p");
+          fare.textContent = "Total: " + (booking.total_amount != null ? booking.total_amount : trip.fare != null ? trip.fare : "Not available") + " " + (trip.currency || "INR");
+          const reference = document.createElement("p");
+          reference.textContent = booking.provider_reference ? "Provider reference: " + booking.provider_reference : "Booking reference: " + booking.id;
+          card.append(heading, status, details, schedule, fare, reference);
+          list.append(card);
+        });
+      } catch (error) {
+        count.textContent = "Could not load booking history";
+        list.textContent = error.message || "Please sign in and try again.";
+      } finally {
+        refresh.disabled = false;
+        refresh.textContent = "Refresh";
+      }
+    };
+
+    refresh.addEventListener("click", loadBookings);
+    loadBookings();
     return;
   }
 
