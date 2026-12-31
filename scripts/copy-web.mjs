@@ -14,7 +14,8 @@ const files = [
   "account-v7.js",
   "operator-portal.js",
   "admin-dashboard.js",
-  "operator-demo.js"
+  "operator-demo.js",
+  "buslens-assistant.js"
 ];
 
 await rm(webDir, { recursive: true, force: true });
