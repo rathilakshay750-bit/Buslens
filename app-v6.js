@@ -15,6 +15,7 @@ const $ = selector => document.querySelector(selector);
 
 let allBuses = [];
 let filteredBuses = [];
+let comparedBuses = [];
 let searchInProgress = false;
 let demoMode = false;
 
@@ -194,6 +195,16 @@ style.textContent = `
   font-weight: 700;
   cursor: pointer;
 }
+.bl-compare-btn { margin:10px 0 0 8px; padding:10px 14px; border:1px solid #0f9d68; border-radius:9px; background:transparent; color:#087c51; font-weight:800; cursor:pointer; }
+.bl-compare-btn[aria-pressed="true"] { background:#0f9d68; color:#fff; }
+.bl-compare-panel { background:var(--card,#fff); color:var(--text,#172033); border:1px solid #b8c9e5; border-radius:16px; padding:16px; margin:16px 0; overflow-x:auto; }
+.bl-compare-panel h3 { margin:0 0 8px; }
+.bl-compare-panel p { font-size:12px; color:#64748b; }
+.bl-compare-table { width:100%; border-collapse:collapse; min-width:480px; font-size:13px; }
+.bl-compare-table th,.bl-compare-table td { text-align:left; padding:10px; border-bottom:1px solid #dce3ee; vertical-align:top; }
+.bl-compare-table th { font-weight:800; }
+.bl-compare-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.bl-compare-actions button { padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; background:var(--surface2,#f0f4fa); color:var(--text,#172033); font-weight:700; }
 .bl-save-journey:disabled {
   opacity: .65;
   cursor: not-allowed;
@@ -579,6 +590,31 @@ function updateFilterCount() {
 function renderBuses(buses) {
   if (!resultsBox) return;
 
+  comparedBuses = comparedBuses.filter(bus => allBuses.includes(bus));
+  const comparePanel = comparedBuses.length ? `
+    <section class="bl-compare-panel" aria-label="Selected bus comparison">
+      <h3>Compare selected buses (${comparedBuses.length}/3)</h3>
+      <p>Compare fares and journey details. Demo samples remain non-bookable; listing status is shown for every option.</p>
+      <div style="overflow-x:auto">
+        <table class="bl-compare-table">
+          <thead><tr><th>Details</th>${comparedBuses.map((bus,i) => `<th>${safeText(getOperator(bus))} <button type="button" class="bl-remove-compare" data-compare-remove="${i}" aria-label="Remove ${safeText(getOperator(bus))}">Remove</button></th>`).join("")}</tr></thead>
+          <tbody>
+            ${[
+              ["Fare", bus => getFare(bus) > 0 ? `₹${getFare(bus).toLocaleString("en-IN")}` : "Unavailable"],
+              ["Bus type", bus => getBusType(bus) || "Not specified"],
+              ["Departure", bus => formatTime(getDepartureValue(bus))],
+              ["Arrival", bus => formatTime(getArrivalValue(bus))],
+              ["Duration", bus => formatDuration(getDuration(bus))],
+              ["Seats shown", bus => getSeats(bus) > 0 ? getSeats(bus) : "Not provided"],
+              ["Listing status", bus => getListingLabel(bus)]
+            ].map(([label, value]) => `<tr><th>${safeText(label)}</th>${comparedBuses.map(bus => `<td>${safeText(value(bus))}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="bl-compare-actions"><button type="button" id="blClearCompare">Clear comparison</button></div>
+    </section>
+  ` : "";
+
   if (!buses.length) {
     const filtersRemovedAllResults = allBuses.length > 0;
     resultsBox.innerHTML = filtersRemovedAllResults
@@ -601,7 +637,7 @@ function renderBuses(buses) {
     return;
   }
 
-  resultsBox.innerHTML = buses.map(bus => {
+  resultsBox.innerHTML = comparePanel + buses.map(bus => {
     const fare = getFare(bus);
     const operator = getOperator(bus);
     const route = bus.routes || {};
@@ -663,7 +699,9 @@ const bookingButton = bookingUrl
           <span>🚌 ${safeText(type)}</span>
           <span>💺 ${seats > 0 ? seats + " seats shown" : "Seats not provided"}</span>
         </div>
-        <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>\n        <div class="bl-card-footer">
+        <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>
+        <button type="button" class="bl-compare-btn" data-compare-index="${allBuses.indexOf(bus)}" aria-pressed="${comparedBuses.includes(bus) ? "true" : "false"}" ${comparedBuses.includes(bus) ? "" : comparedBuses.length >= 3 ? "disabled" : ""}>${comparedBuses.includes(bus) ? "✓ Added to comparison" : "＋ Compare"}</button>
+        <div class="bl-card-footer">
           <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
         </div>
@@ -677,6 +715,30 @@ const bookingButton = bookingUrl
       </article>
     `;
   }).join("");
+
+  resultsBox.querySelectorAll(".bl-compare-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const bus = allBuses[Number(button.dataset.compareIndex)];
+      if (!bus) return;
+      if (comparedBuses.includes(bus)) {
+        comparedBuses = comparedBuses.filter(item => item !== bus);
+      } else if (comparedBuses.length < 3) {
+        comparedBuses.push(bus);
+      }
+      renderBuses(buses);
+    });
+  });
+
+  resultsBox.querySelectorAll(".bl-remove-compare").forEach(button => {
+    button.addEventListener("click", () => {
+      comparedBuses.splice(Number(button.dataset.compareRemove), 1);
+      renderBuses(buses);
+    });
+  });
+  $("#blClearCompare")?.addEventListener("click", () => {
+    comparedBuses = [];
+    renderBuses(buses);
+  });
 
   resultsBox.querySelectorAll(".bl-details-btn").forEach(button => {
     button.addEventListener("click", () => {
