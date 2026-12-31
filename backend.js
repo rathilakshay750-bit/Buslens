@@ -274,6 +274,44 @@ export async function searchBuses(source, destination, date, includeDemo = false
 }
 
 // ==========================================
+// MY BOOKINGS (READ-ONLY USER BOOKING HISTORY)
+// ==========================================
+
+export async function getMyBookings() {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData.user) throw new Error("Please sign in to view your bookings.");
+
+  // RLS on bookings enforces user_id = auth.uid(); this query also scopes to the signed-in user.
+  const { data, error } = await supabase
+    .from("bookings")
+    .select(`
+      id,
+      trip_id,
+      passenger_count,
+      total_amount,
+      status,
+      provider_reference,
+      created_at,
+      bus_trips (
+        departure_time,
+        arrival_time,
+        bus_type,
+        fare,
+        currency,
+        data_source,
+        operators (name),
+        routes (source, destination)
+      )
+    `)
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+}
+
+// ==========================================
 // SAVED JOURNEYS
 // ==========================================
 
