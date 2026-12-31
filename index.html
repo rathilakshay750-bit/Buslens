@@ -132,7 +132,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  .grid3{grid-template-columns:1fr 1fr}.features{grid-template-columns:repeat(3,1fr)}.navlinks{gap:14px}
 }
 @media(max-width:680px){
- .nav{padding:11px 14px}.brand{font-size:22px}.navlinks{display:none}.hero{padding:48px 17px 82px}
+ .nav{padding:11px 14px;flex-wrap:wrap;gap:10px}.brand{font-size:22px;flex:1 0 100%}.navlinks{display:none}.nav-actions{width:100%;flex:1 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.nav-actions button{min-width:0;width:100%;min-height:48px;padding:7px 4px;font-size:11px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}.hero{padding:48px 17px 82px}
  .hero-inner{grid-template-columns:1fr;gap:10px}.hero h1{font-size:clamp(43px,12vw,59px);letter-spacing:-2px;margin:19px 0 14px}
  .hero-copy{font-size:14px}.hero-visual{min-height:205px}.visual-orbit{width:220px}.bus-illustration{font-size:94px}
  .chip-one{left:-8%}.chip-two{right:-8%}.search-wrap{padding:0 12px}.searchbox{padding:16px;border-radius:19px}
@@ -349,7 +349,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 <script type="module" src="./profile-edit-v1.js?v=4"></script>
 <script type="module" src="./app-v6.js?v=22"></script>
 <script type="module" src="./route-discovery-v1.js?v=9"></script>
-<script type="module" src="./account-v7.js?v=7"></script>
+<script type="module" src="./account-v7.js?v=8"></script>
 <script type="module" src="./operator-portal.js?v=4"></script>
 <script type="module" src="./admin-dashboard.js?v=12"></script>
 <script type="module" src="./operator-demo.js?v=1"></script>
