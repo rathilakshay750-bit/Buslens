@@ -67,6 +67,28 @@ style.textContent = `
   border-radius:10px;
   font-size:13px;
 }
+#blOperatorModal .op-status-badge {
+  display:inline-flex;
+  align-items:center;
+  margin:8px 0 12px;
+  padding:7px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+#blOperatorModal .op-status-pending {
+  background:#fff3cd;
+  color:#765400;
+}
+#blOperatorModal .op-status-approved {
+  background:#d9f7e8;
+  color:#12643c;
+}
+#blOperatorModal .op-status-rejected {
+  background:#fee2e2;
+  color:#991b1b;
+}
 #blOperatorModal .op-close {
   float:right;
 }
@@ -181,11 +203,20 @@ async function loadPortal() {
     }
 
     const status = String(operator.verification_status || "").toLowerCase();
-    showMessage("Operator application status: " + (status || "unknown"));
+    showMessage("Your operator application details are shown below.");
 
     const statusCard = make("section");
     statusCard.className = "op-card";
     statusCard.appendChild(make("h3", operator.name || "Operator application"));
+
+    if (["pending", "approved", "rejected"].includes(status)) {
+      const statusLabel = status.toUpperCase();
+      const statusBadge = make("span", statusLabel, "op-status-badge op-status-" + status);
+      statusBadge.setAttribute("aria-label", "Application status: " + statusLabel);
+      statusCard.appendChild(statusBadge);
+    } else {
+      showMessage("Operator application status is unrecognised. Please contact BusLens support.");
+    }
 
     const submitted = operator.created_at
       ? new Date(operator.created_at).toLocaleString("en-IN")
