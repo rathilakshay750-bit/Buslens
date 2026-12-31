@@ -1,0 +1,7 @@
+{
+  "appId": "com.buslens.mobile",
+  "appName": "BusLens",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "loggingBehavior": "debug"
+}
