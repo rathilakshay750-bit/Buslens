@@ -1,0 +1,92 @@
+/* BusLens Premium UI Refresh — isolated to mobile-capacitor branch.
+   Presentation-only overrides: existing HTML, search, auth and Supabase logic remain intact. */
+:root {
+  --bg:#f5f7fc; --surface:#ffffff; --surface2:#f0f4fb; --text:#101b32;
+  --muted:#71809a; --line:#e3e9f3; --navy:#0b1630; --green:#38e2b1;
+  --blue:#648cff; --shadow:0 18px 48px rgba(16,35,68,.09);
+  --hero1:#08152e; --hero2:#153b58; --accent:#27d7a5; --accent2:#648cff;
+}
+body.dark {
+  --bg:#070e1c; --surface:#101b2e; --surface2:#17263d; --text:#edf4ff;
+  --muted:#9aabc4; --line:#263852; --shadow:0 22px 60px rgba(0,0,0,.34);
+}
+body { letter-spacing:-.01em; }
+.topbar { background:rgba(7,17,36,.88); border-bottom:1px solid rgba(255,255,255,.1); box-shadow:0 8px 30px rgba(4,13,29,.12); }
+.nav { max-width:1320px; padding:15px 26px; }
+.brand { font-size:27px; letter-spacing:-1.4px; }
+.brand-mark { width:38px;height:38px;border-radius:13px; box-shadow:0 8px 25px rgba(39,215,165,.26); }
+.navlinks { gap:28px; font-size:13px; }
+.navlinks a { position:relative; }
+.navlinks a:after { content:"";position:absolute;left:0;right:100%;bottom:-8px;height:2px;background:#42e2b5;transition:right .2s; }
+.navlinks a:hover:after { right:0; }
+.iconbtn { border-radius:999px;padding:10px 15px; }
+.hero { padding:88px 24px 118px; background:
+  radial-gradient(ellipse at 78% 18%,rgba(72,125,208,.36),transparent 35%),
+  radial-gradient(ellipse at 10% 90%,rgba(22,188,150,.23),transparent 36%),
+  linear-gradient(128deg,#07142c 0%,#102b4b 54%,#14505b 100%); }
+.hero:before { border-color:rgba(255,255,255,.13); box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 82px rgba(255,255,255,.025); }
+.eyebrow { background:rgba(53,226,177,.10);border-color:rgba(83,239,195,.28);color:#9cf4d9; }
+.hero h1 { font-size:clamp(48px,6.3vw,82px); letter-spacing:-3.8px; }
+.hero-copy { color:#c2d2e8; }
+.cta-primary,.primary { background:linear-gradient(135deg,#5af0c3,#20c99c); color:#052a24; box-shadow:0 12px 28px rgba(28,205,158,.24); }
+.cta-primary { border-radius:999px;padding:15px 22px; }
+.cta-secondary { border-radius:999px; }
+.search-wrap { max-width:1260px; margin-top:-54px; }
+.searchbox { border-radius:26px; padding:27px; box-shadow:0 24px 65px rgba(10,29,58,.14); }
+.search-heading h3 { font-size:23px;letter-spacing:-.8px; }
+.field { border-radius:16px;padding:12px 14px; }
+.field:focus-within { box-shadow:0 0 0 4px rgba(100,140,255,.12); }
+.primary { border-radius:16px;min-height:48px; }
+.container { max-width:1260px; }
+.sectionhead h2 { letter-spacing:-1.2px; }
+.pill { background:rgba(39,215,165,.12);color:#087d60;border:1px solid rgba(39,215,165,.22); }
+.dark .pill { background:rgba(39,215,165,.12);color:#6df0c6;border-color:rgba(39,215,165,.2); }
+.bl-bus-card,.tile,.feature,.bl-empty { border-radius:22px;box-shadow:var(--shadow);transition:transform .22s,border-color .22s,box-shadow .22s; }
+.bl-bus-card { padding:22px; }
+.tile { padding:25px; }
+.tile .emoji { border-radius:16px;background:linear-gradient(145deg,var(--surface2),rgba(100,140,255,.10)); }
+.destination { border-radius:22px; }
+.callout { border-radius:28px;background:
+  radial-gradient(circle at 88% 10%,rgba(68,226,184,.2),transparent 34%),
+  linear-gradient(120deg,#0c1b38,#16485a);padding:36px; }
+footer { background:#071329; }
+.season-banner { background:linear-gradient(90deg,#102b4c,#145b5b); }
+button,a,input,select { -webkit-tap-highlight-color:transparent; }
+button:active,.cta-primary:active,.cta-secondary:active { transform:scale(.985); }
+@media (max-width:680px) {
+  .nav { padding:12px 15px;gap:8px; }
+  .brand { font-size:24px; }
+  .brand-mark { width:35px;height:35px; }
+  .nav-actions { grid-template-columns:1fr; }
+  .nav-actions button { width:auto;justify-self:end;min-height:40px;padding:7px 14px;border-radius:999px; }
+  .hero { padding:54px 18px 82px; }
+  .hero h1 { font-size:clamp(43px,11.5vw,60px);letter-spacing:-2.6px; }
+  .hero-visual { min-height:190px; }
+  .visual-orbit { width:205px; }
+  .search-wrap { margin-top:-38px;padding:0 13px; }
+  .searchbox { padding:18px;border-radius:22px; }
+  .search-heading h3 { font-size:20px; }
+  .searchgrid { gap:9px; }
+  .field { border-radius:14px;padding:10px 11px; }
+  .field input,.field select { font-size:13px; }
+  .primary { border-radius:14px; }
+  .container { margin:36px auto;padding:0 15px; }
+  .sectionhead { margin-bottom:16px; }
+  .sectionhead h2 { font-size:25px; }
+  .grid3 { gap:12px; }
+  .tile { padding:19px;border-radius:19px; }
+  .features { gap:10px; }
+  .feature { padding:15px;border-radius:17px; }
+  .destinations { gap:10px; }
+  .destination { min-height:138px;padding:18px 15px;border-radius:18px; }
+  .callout { padding:25px 21px;border-radius:22px; }
+  .bl-bus-card { padding:17px;border-radius:18px; }
+}
+@media (max-width:390px) {
+  .hero h1 { font-size:42px; }
+  .searchgrid { grid-template-columns:1fr; }
+  .searchgrid button { grid-column:auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; }
+}
