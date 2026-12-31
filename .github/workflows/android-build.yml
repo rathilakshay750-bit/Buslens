@@ -1,4 +1,5 @@
 name: BusLens Android Build
+# Cloud build uses Node 24 for Capacitor 9 compatibility.
 
 on:
   workflow_dispatch:
