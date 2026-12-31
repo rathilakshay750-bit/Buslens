@@ -6,6 +6,7 @@ const webDir = resolve(root, "www");
 
 const files = [
   "index.html",
+  "premium-theme.css",
   "app-v6.js",
   "backend.js",
   "profile-edit-v1.js",
