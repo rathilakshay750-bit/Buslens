@@ -212,6 +212,13 @@ style.textContent = `
 .bl-book-now:hover {
   background: #087c51;
 }
+.bl-details-btn { margin:10px 0 0; padding:10px 14px; border:1px solid #2563eb; border-radius:9px; background:transparent; color:#2563eb; font-weight:700; cursor:pointer; }
+#blJourneyDetails { display:none; position:fixed; inset:0; z-index:100000; padding:16px; background:rgba(15,23,42,.72); align-items:center; justify-content:center; overflow-y:auto; }
+#blJourneyDetails.open { display:flex; }
+#blJourneyDetails .bl-details-panel { width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-sizing:border-box; padding:22px; border-radius:18px; background:var(--card,#fff); color:var(--text,#172033); }
+#blJourneyDetails .bl-details-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #e2e8f0; }
+#blJourneyDetails .bl-details-row span:first-child { color:#64748b; }
+#blJourneyDetails .bl-details-close { float:right; padding:9px 12px; border:0; border-radius:8px; cursor:pointer; }
 .bl-empty {
   padding: 24px;
   text-align: center;
@@ -639,7 +646,7 @@ const bookingButton = bookingUrl
       : "";
 
     return `
-      <article class="bl-bus-card">
+      <article class="bl-bus-card" data-details-index="${buses.indexOf(bus)}">
         <h3>${safeText(operator)}</h3>
 
         ${demo
@@ -656,7 +663,7 @@ const bookingButton = bookingUrl
           <span>🚌 ${safeText(type)}</span>
           <span>💺 ${seats > 0 ? seats + " seats shown" : "Seats not provided"}</span>
         </div>
-        <div class="bl-card-footer">
+        <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>\n        <div class="bl-card-footer">
           <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
         </div>
@@ -670,6 +677,41 @@ const bookingButton = bookingUrl
       </article>
     `;
   }).join("");
+
+  resultsBox.querySelectorAll(".bl-details-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const bus = buses[Number(button.dataset.detailsIndex)];
+      if (!bus) return;
+      let modal = document.getElementById("blJourneyDetails");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "blJourneyDetails";
+        modal.innerHTML = '<section class="bl-details-panel" role="dialog" aria-modal="true" aria-labelledby="blDetailsTitle"><button type="button" class="bl-details-close" id="blDetailsClose">Close ✕</button><h2 id="blDetailsTitle">Journey details</h2><div id="blDetailsBody"></div></section>';
+        document.body.appendChild(modal);
+        modal.addEventListener("click", event => { if (event.target === modal) modal.classList.remove("open"); });
+        modal.querySelector("#blDetailsClose").addEventListener("click", () => modal.classList.remove("open"));
+      }
+      const fare = getFare(bus);
+      const fields = [
+        ["Operator", getOperator(bus)],
+        ["Route", getRouteName(bus, "source", "Not specified") + " → " + getRouteName(bus, "destination", "Not specified")],
+        ["Departure", formatTime(getDepartureValue(bus))],
+        ["Arrival", formatTime(getArrivalValue(bus))],
+        ["Duration", formatDuration(getDuration(bus))],
+        ["Bus type", getBusType(bus) || "Not specified"],
+        ["Seats shown", getSeats(bus) > 0 ? getSeats(bus) : "Not provided"],
+        ["Fare", fare > 0 ? "₹" + fare.toLocaleString("en-IN") : "Unavailable"],
+        ["Currency", bus.currency || "INR"],
+        ["Listing status", getListingLabel(bus)],
+        ["Last updated", bus.last_updated || bus.lastUpdated || "Not provided"]
+      ];
+      const body = modal.querySelector("#blDetailsBody");
+      body.innerHTML = fields.map(([label,value]) => '<div class="bl-details-row"><span>' + safeText(label) + '</span><strong>' + safeText(value) + '</strong></div>').join("");
+      if (isDemoBus(bus)) body.innerHTML += '<p class="bl-demo-warning">Demo sample only. This listing is not live inventory and cannot be booked.</p>';
+      else if (!isVerifiedLiveBus(bus)) body.innerHTML += '<p class="bl-demo-warning">This listing is not independently verified as live inventory and is not bookable through BusLens.</p>';
+      modal.classList.add("open");
+    });
+  });
 
   resultsBox.querySelectorAll(".bl-favourite-route").forEach(button => {
     button.addEventListener("click", () => {
