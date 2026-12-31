@@ -164,6 +164,8 @@ style.textContent = `
   .bl-bus-price { font-size: 22px; }
 }
 .bl-bus-price { font-size: 23px; font-weight: 800; color: #1555db; }
+.bl-price-status { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 700; color: #8a5200; background: #fff4d6; border: 1px solid #f0d99a; border-radius: 6px; padding: 3px 6px; }
+.bl-price-status.is-verified { color: #166534; background: #ecfdf3; border-color: #bbf7d0; }
 .bl-bus-meta { color: #64748b; font-size: 13px; }
 .bl-demo-warning {
   color: #92400e;
@@ -750,6 +752,7 @@ const bookingButton = bookingUrl
         <div class="bl-card-footer">
           <div>
             <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
+            <span class="bl-price-status ${verifiedLive ? "is-verified" : ""}">${verifiedLive ? "Provider fare · live verified" : demo ? "Sample price · not live verified" : "Price not verified"}</span>
             ${renderFareBreakdown(bus, fare, demo)}
           </div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
