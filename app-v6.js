@@ -195,7 +195,7 @@ style.textContent = `
   font-weight: 700;
   cursor: pointer;
 }
-.bl-compare-btn { margin:10px 0 0 8px; padding:10px 14px; border:1px solid #0f9d68; border-radius:9px; background:transparent; color:#087c51; font-weight:800; cursor:pointer; }
+.bl-card-actions { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin-top:10px; }\n.bl-card-actions .bl-details-btn,.bl-card-actions .bl-compare-btn { margin:0; }\n.bl-compare-btn { margin:0; padding:10px 14px; border:1px solid #0f9d68; border-radius:9px; background:transparent; color:#087c51; font-weight:800; cursor:pointer; }
 .bl-compare-btn[aria-pressed="true"] { background:#0f9d68; color:#fff; }
 .bl-compare-panel { background:var(--card,#fff); color:var(--text,#172033); border:1px solid #b8c9e5; border-radius:16px; padding:16px; margin:16px 0; overflow-x:auto; }
 .bl-compare-panel h3 { margin:0 0 8px; }
@@ -699,8 +699,10 @@ const bookingButton = bookingUrl
           <span>🚌 ${safeText(type)}</span>
           <span>💺 ${seats > 0 ? seats + " seats shown" : "Seats not provided"}</span>
         </div>
-        <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>
-        <button type="button" class="bl-compare-btn" data-compare-index="${allBuses.indexOf(bus)}" aria-pressed="${comparedBuses.includes(bus) ? "true" : "false"}" ${comparedBuses.includes(bus) ? "" : comparedBuses.length >= 3 ? "disabled" : ""}>${comparedBuses.includes(bus) ? "✓ Added to comparison" : "＋ Compare"}</button>
+        <div class="bl-card-actions">
+          <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>
+          <button type="button" class="bl-compare-btn" data-compare-index="${allBuses.indexOf(bus)}" aria-pressed="${comparedBuses.includes(bus) ? "true" : "false"}" ${comparedBuses.includes(bus) ? "" : comparedBuses.length >= 3 ? "disabled" : ""}>${comparedBuses.includes(bus) ? "✓ Added to comparison" : "＋ Compare"}</button>
+        </div>
         <div class="bl-card-footer">
           <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
