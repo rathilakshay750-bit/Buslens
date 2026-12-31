@@ -198,6 +198,7 @@ async function loadPortal() {
     if (error) throw error;
 
     if (!operator) {
+      showMessage("No operator application found. Registration is only for authorised adult representatives of genuine bus operating businesses.");
       showRegistrationForm(user);
       return;
     }
