@@ -433,8 +433,9 @@ style.textContent = `
 `;
 
 
-/* BusLens search layout: preserve the side-by-side route controls; place date + quick choices below, travellers on the next line. */
-.searchgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+/* BusLens search layout styles. */
+const searchLayoutStyle = document.createElement("style");
+searchLayoutStyle.textContent = `.searchgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
 .route-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
 .route-fields .field{min-width:0;width:100%;box-sizing:border-box}
 .route-fields .city-field input{width:100%;min-width:0;box-sizing:border-box}
@@ -463,7 +464,9 @@ style.textContent = `
  .route-fields .field{padding:10px 8px}
  .route-fields .city-field input{font-size:12px}
  .route-fields .route-swap{width:30px;height:30px;font-size:17px}
-}
+}`;
+document.head.appendChild(searchLayoutStyle);
+
 document.head.appendChild(style);
 
 /* Premium search helpers: quick date selection and clear feedback. */
