@@ -31,6 +31,8 @@ const resultsBox =
   $("#searchResults") ||
   $("#resultsContainer");
 
+if (sharedComparisonPayload && resultsBox) resultsBox.insertAdjacentHTML("afterbegin", sharedComparisonMarkup());
+
 // Keep journey dates valid and make the route swap a one-tap action.
 if (dateInput) {
   const localToday = new Date();
@@ -567,6 +569,11 @@ searchLayoutStyle.textContent = `.searchgrid{display:grid;grid-template-columns:
 document.head.appendChild(searchLayoutStyle);
 
 document.head.appendChild(style);
+const blShareComparisonStyle = document.createElement("style");
+blShareComparisonStyle.id = "bl-share-comparison-style";
+blShareComparisonStyle.textContent = ".bl-compare-share-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}\n.bl-share-comparison-btn{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,#087c51,#159768);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 7px 18px rgba(8,124,81,.18)}\n#blShareStatus{font-size:12px;color:var(--muted,#64748b);line-height:1.45}\n.bl-shared-comparison{margin:0 0 18px;padding:18px;border:1px solid var(--line,#dce7df);border-radius:20px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f5faf7));box-shadow:0 10px 26px rgba(18,48,38,.06);color:var(--text,#172033)}\n.bl-shared-comparison-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}\n.bl-shared-status{font-size:10px;font-weight:800;letter-spacing:.35px;color:#8a5a13}\n.bl-shared-comparison h3{margin:10px 0 4px;font-size:19px}\n.bl-shared-date,.bl-shared-disclaimer{font-size:12px;line-height:1.55;color:var(--muted,#64748b)}\n.bl-shared-bus-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}\n.bl-shared-bus{display:grid;gap:6px;padding:12px;border:1px solid var(--line,#dce7df);border-radius:13px;background:var(--card,#fff);min-width:0}\n.bl-shared-bus strong{font-size:13px}.bl-shared-bus span{font-size:12px;line-height:1.45}.bl-shared-bus small{font-size:10px;color:var(--muted,#64748b)}\n.bl-shared-disclaimer{margin:12px 0 0}\n.dark .bl-shared-comparison{background:linear-gradient(145deg,var(--surface,#17251f),var(--surface2,#1c3028))}\n@media(max-width:480px){.bl-compare-share-actions{align-items:flex-start}.bl-shared-comparison{padding:14px}.bl-shared-comparison-top{align-items:flex-start;flex-direction:column}}";
+document.head.appendChild(blShareComparisonStyle);
+
 
 /* Premium search helpers: quick date selection and clear feedback. */
 (() => {
@@ -1116,6 +1123,89 @@ function updateFilterCount() {
 }
 
 // ==========================================
+
+// ==========================================
+// SHAREABLE BUS COMPARISON LINKS
+// Contains only selected listing summaries; no personal data.
+// ==========================================
+function decodeSharedComparison() {
+  try {
+    const encoded = new URLSearchParams(window.location.search).get("bl_compare");
+    if (!encoded || encoded.length > 7000) return null;
+    const padded = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(decodeURIComponent(escape(atob(padded))));
+    if (payload?.version !== 1 || !Array.isArray(payload.buses) || payload.buses.length < 1 || payload.buses.length > 3) return null;
+    const clean = value => String(value ?? "").slice(0, 120);
+    return { route: clean(payload.route), date: clean(payload.date), demo: Boolean(payload.demo),
+      buses: payload.buses.map(bus => ({ operator: clean(bus.operator), fare: clean(bus.fare), type: clean(bus.type),
+        departure: clean(bus.departure), arrival: clean(bus.arrival), duration: clean(bus.duration), status: clean(bus.status) })) };
+  } catch { return null; }
+}
+const sharedComparisonPayload = decodeSharedComparison();
+
+function sharedComparisonMarkup() {
+  if (!sharedComparisonPayload) return "";
+  const payload = sharedComparisonPayload;
+  const busCards = payload.buses.map((bus, index) =>
+    '<article class="bl-shared-bus"><strong>' + (index + 1) + '. ' + safeText(bus.operator || "Bus listing") + '</strong>' +
+    '<span>' + safeText(bus.type || "Bus type not specified") + ' · ' + safeText(bus.departure || "Departure unavailable") + ' → ' + safeText(bus.arrival || "Arrival unavailable") + '</span>' +
+    '<span>' + safeText(bus.duration || "Duration unavailable") + ' · ' + safeText(bus.fare || "Fare unavailable") + '</span>' +
+    '<small>' + safeText(bus.status || "Status not provided") + '</small></article>').join("");
+  return '<section class="bl-shared-comparison" aria-label="Shared BusLens comparison">' +
+    '<div class="bl-shared-comparison-top"><span class="bl-compare-kicker">SHARED WITH YOU</span>' +
+    '<span class="bl-shared-status">' + (payload.demo ? "DEMO PREVIEW · NOT BOOKABLE" : "SHARED LISTING SUMMARY · VERIFY BEFORE BOOKING") + '</span></div>' +
+    '<h3>' + safeText(payload.route || "Bus comparison") + '</h3>' +
+    (payload.date ? '<p class="bl-shared-date">Travel date: ' + safeText(payload.date) + '</p>' : '') +
+    '<div class="bl-shared-bus-list">' + busCards + '</div>' +
+    '<p class="bl-shared-disclaimer">This is a shared snapshot, not a live availability guarantee. Re-run the search and verify details with the provider before booking.</p></section>';
+}
+
+function createComparisonSharePayload() {
+  const first = comparedBuses[0];
+  const route = first ? getRouteName(first, "source", "") + " → " + getRouteName(first, "destination", "") : "";
+  return { version: 1, route, date: dateInput?.value || "", demo: comparedBuses.some(isDemoBus),
+    buses: comparedBuses.slice(0, 3).map(bus => ({
+      operator: isDemoBus(bus) ? "BusLens Demo Travels" : getOperator(bus),
+      fare: getFare(bus) > 0 ? "₹" + getFare(bus).toLocaleString("en-IN") : "Fare unavailable",
+      type: getBusType(bus) || "Bus type not specified", departure: formatTime(getDepartureValue(bus)),
+      arrival: formatTime(getArrivalValue(bus)), duration: formatDuration(getDuration(bus)), status: getListingLabel(bus)
+    })) };
+}
+
+async function shareSelectedComparison() {
+  const status = $("#blShareStatus");
+  if (!comparedBuses.length) return;
+  const payload = createComparisonSharePayload();
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const shareUrl = new URL(window.location.href);
+  shareUrl.searchParams.set("bl_compare", encoded);
+  const message = [
+    "BusLens comparison: " + (payload.route || "Selected buses"),
+    payload.date ? "Travel date: " + payload.date : "",
+    ...payload.buses.map((bus, index) => (index + 1) + ". " + bus.operator + " | " + bus.type + " | " + bus.departure + "–" + bus.arrival + " | " + bus.fare + " | " + bus.status),
+    payload.demo ? "DEMO ONLY — these sample listings cannot be booked." : "Shared listing snapshot — recheck current fare and availability before booking.",
+    shareUrl.href
+  ].filter(Boolean).join("\n");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "BusLens bus comparison", text: message, url: shareUrl.href });
+      if (status) status.textContent = "Comparison shared.";
+      return;
+    } catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(message);
+    else {
+      const field = document.createElement("textarea");
+      field.value = message; field.setAttribute("readonly", ""); field.style.position = "fixed"; field.style.opacity = "0";
+      document.body.appendChild(field); field.select();
+      const copied = document.execCommand("copy"); field.remove();
+      if (!copied) throw new Error("Clipboard unavailable");
+    }
+    if (status) status.textContent = "Comparison details and share link copied. Paste them into WhatsApp or any message.";
+  } catch { if (status) status.textContent = "Sharing isn't available in this browser. Try your browser's Share option."; }
+}
+
 // BUS CARDS + SAVE JOURNEY
 // ==========================================
 
@@ -1123,6 +1213,7 @@ function renderBuses(buses) {
   if (!resultsBox) return;
 
   comparedBuses = comparedBuses.filter(bus => allBuses.includes(bus));
+  const sharedPanel = sharedComparisonMarkup();
   const comparePanel = comparedBuses.length ? `
     <section class="bl-compare-panel" aria-label="Selected bus comparison">
       <div class="bl-compare-heading">
@@ -1145,13 +1236,14 @@ function renderBuses(buses) {
           </tbody>
         </table>
       </div>
+      <div class="bl-compare-share-actions"><button type="button" id="blShareComparison" class="bl-share-comparison-btn">↗ Share comparison</button><span id="blShareStatus" role="status" aria-live="polite"></span></div>
       <div class="bl-compare-foot"><span>Availability and fares can change. Check the provider for final details.</span><button type="button" id="blClearCompare">Clear comparison</button></div>
     </section>
   ` : "";
 
   if (!buses.length) {
     const filtersRemovedAllResults = allBuses.length > 0;
-    resultsBox.innerHTML = filtersRemovedAllResults
+    resultsBox.innerHTML = sharedPanel + (filtersRemovedAllResults
       ? `
         <div class="bl-empty bl-filter-empty">
           <h3>No buses match your filters</h3>
@@ -1170,7 +1262,7 @@ function renderBuses(buses) {
             ? `<div class="bl-demo-preview-note"><strong>Want to preview the interface?</strong><span>Sample buses are available for this search. They are for demonstration only and cannot be booked.</span><button type="button" id="blEnableDemoFromEmpty">Preview sample buses</button></div>`
             : ""}
         </div>
-      `;
+      `);
     $("#blResetEmptyFilters")?.addEventListener("click", clearFilters);
     $("#blEnableDemoFromEmpty")?.addEventListener("click", () => {
       const toggle = $("#blDemoMode");
@@ -1181,7 +1273,7 @@ function renderBuses(buses) {
     return;
   }
 
-  resultsBox.innerHTML = comparePanel + buses.map(bus => {
+  resultsBox.innerHTML = sharedPanel + comparePanel + buses.map(bus => {
     const fare = getFare(bus);
     const operator = getOperator(bus);
     const route = bus.routes || {};
@@ -1294,6 +1386,7 @@ const bookingButton = bookingUrl
     comparedBuses = [];
     renderBuses(buses);
   });
+  $("#blShareComparison")?.addEventListener("click", shareSelectedComparison);
 
   resultsBox.querySelectorAll(".bl-details-btn").forEach(button => {
     button.addEventListener("click", () => {
