@@ -457,6 +457,52 @@ style.textContent = `
 @media(max-width:520px){.bl-compare-panel{padding:15px;border-radius:18px}.bl-compare-heading{gap:8px}.bl-compare-heading h3{font-size:18px}.bl-compare-count{font-size:9px;padding:6px 8px}.bl-compare-foot{align-items:flex-start;flex-direction:column}.bl-compare-foot button{width:100%}}
 
 
+/* Guided, non-bookable booking-flow prototype */
+.bl-preview-booking-btn{min-height:39px;padding:9px 13px;border:1px solid rgba(22,134,93,.35);border-radius:11px;background:rgba(22,134,93,.07);color:#14734f;font-size:11px;font-weight:850;cursor:pointer}
+.bl-preview-booking-btn:hover{background:rgba(22,134,93,.14)}
+#blBookingPreview{display:none;position:fixed;inset:0;z-index:100001;overflow-y:auto;padding:16px;background:rgba(7,18,36,.78);backdrop-filter:blur(9px);align-items:flex-start;justify-content:center}
+#blBookingPreview.open{display:flex}
+.bl-booking-preview-panel{width:100%;max-width:650px;margin:auto;padding:23px;border:1px solid var(--line,#e0e7f1);border-radius:24px;background:var(--surface,#fff);color:var(--text,#172033);box-shadow:0 28px 90px rgba(0,0,0,.28)}
+.bl-booking-preview-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.bl-booking-preview-kicker{font-size:9px;font-weight:950;letter-spacing:.14em;color:#16865d}
+.bl-booking-preview-top h2{margin:5px 0 0;font-size:22px;letter-spacing:-.6px}
+.bl-booking-preview-close{flex:none;width:36px;height:36px;border:1px solid var(--line,#dfe7ee);border-radius:11px;background:var(--surface2,#f5f7fa);color:var(--text,#172033);font-size:17px;cursor:pointer}
+.bl-booking-demo-banner{margin:17px 0;padding:10px 12px;border:1px solid #efd69b;border-radius:10px;background:#fff8e7;color:#76551b;font-size:10px;font-weight:900;letter-spacing:.04em}
+.bl-booking-route{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px}
+.bl-booking-route span{color:#16865d}
+.bl-booking-section{margin-top:19px;padding-top:17px;border-top:1px solid var(--line,#e6ebf2)}
+.bl-booking-section-title{display:flex;gap:11px;align-items:flex-start;margin-bottom:13px}
+.bl-booking-section-title>span{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;background:rgba(22,134,93,.1);color:#16865d;font-size:10px;font-weight:950}
+.bl-booking-section-title h3{margin:0;font-size:15px}
+.bl-booking-section-title p{margin:3px 0 0;color:var(--muted,#718096);font-size:11px;line-height:1.5}
+.bl-seat-legend{display:flex;gap:13px;flex-wrap:wrap;margin:8px 0 12px;color:var(--muted,#718096);font-size:10px}
+.bl-seat-legend span{display:flex;align-items:center;gap:5px}
+.bl-seat-legend i{width:10px;height:10px;border:1px solid #9aa8b8;border-radius:3px}
+.bl-seat-legend i.selected{background:#16865d;border-color:#16865d}
+.bl-seat-legend i.unavailable{background:#dce2e8;border-color:#dce2e8}
+.bl-seat-map{max-width:300px;margin:auto;padding:15px;border:1px solid var(--line,#e1e8ef);border-radius:17px;background:var(--surface2,#f6f8fa)}
+.bl-seat-driver{text-align:right;padding:0 7px 10px;color:var(--muted,#718096);font-size:9px;font-weight:900;letter-spacing:.12em}
+.bl-seat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.bl-seat{height:39px;border:1px solid #b7c5d1;border-radius:9px 9px 5px 5px;background:var(--surface,#fff);color:var(--text,#172033);font-size:11px;font-weight:850;cursor:pointer}
+.bl-seat.unavailable{background:#e1e6eb;color:#8b98a5;border-color:#e1e6eb;cursor:not-allowed}
+.bl-seat.is-selected{background:#16865d;border-color:#16865d;color:white}
+.bl-booking-select-label{display:block;margin:11px 0;color:var(--muted,#718096);font-size:9px;font-weight:900;letter-spacing:.08em}
+.bl-booking-select-label select{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line,#d7e0ea);border-radius:11px;background:var(--surface,#fff);color:var(--text,#172033);font-size:12px}
+.bl-passenger-placeholder{display:grid;gap:5px;padding:14px;border:1px dashed var(--line,#cbd5e1);border-radius:13px;background:var(--surface2,#f6f8fa)}
+.bl-passenger-placeholder strong{font-size:12px}
+.bl-passenger-placeholder span{font-size:11px;line-height:1.55;color:var(--muted,#718096)}
+.bl-booking-summary{display:grid;gap:10px;margin-top:19px;padding:16px;border:1px solid var(--line,#dfe7ee);border-radius:16px;background:var(--surface2,#f6f8fa)}
+.bl-booking-summary>div{display:flex;justify-content:space-between;gap:14px;font-size:11px}
+.bl-booking-summary>div span{color:var(--muted,#718096)}
+.bl-booking-summary>div strong{max-width:65%;text-align:right;overflow-wrap:anywhere}
+.bl-booking-summary .bl-booking-total{padding-top:11px;border-top:1px solid var(--line,#dce4eb);font-size:14px;font-weight:900}
+.bl-booking-preview-note{margin:12px 0 0;color:var(--muted,#718096);font-size:10px;line-height:1.55}
+.dark .bl-booking-preview-panel{border-color:var(--line,#334155)}
+.dark .bl-booking-demo-banner{background:#332b1b;border-color:#66502b;color:#ffe8b5}
+.dark .bl-seat.unavailable{background:#34404c;border-color:#34404c;color:#9aa8b8}
+@media(max-width:520px){#blBookingPreview{padding:9px}.bl-booking-preview-panel{padding:16px;border-radius:19px}.bl-booking-preview-top h2{font-size:19px}.bl-booking-route{font-size:14px}.bl-seat-map{max-width:260px}}
+
+
 `;
 
 
@@ -1129,6 +1175,7 @@ const bookingButton = bookingUrl
         </div>
         <div class="bl-card-actions">
           <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>
+          ${demo ? `<button type="button" class="bl-preview-booking-btn" data-preview-booking-index="${buses.indexOf(bus)}">Preview booking flow</button>` : ""}
           <button type="button" class="bl-compare-btn" data-compare-index="${allBuses.indexOf(bus)}" aria-pressed="${comparedBuses.includes(bus) ? "true" : "false"}" ${comparedBuses.includes(bus) ? "" : comparedBuses.length >= 3 ? "disabled" : ""}>${comparedBuses.includes(bus) ? "✓ Added to comparison" : "＋ Compare"}</button>
         </div>
         <div class="bl-card-footer">
@@ -1221,6 +1268,64 @@ const bookingButton = bookingUrl
       if (demoListing) body.innerHTML += '<p class="bl-demo-warning">DEMO ONLY — This is sample information, not live operator inventory. It cannot be booked or paid for.</p>';
       else if (!isVerifiedLiveBus(bus)) body.innerHTML += '<p class="bl-demo-warning">This listing is not independently verified as live inventory and is not bookable through BusLens.</p>';
       modal.classList.add("open");
+    });
+  });
+
+  resultsBox.querySelectorAll(".bl-preview-booking-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const bus = buses[Number(button.dataset.previewBookingIndex)];
+      if (!bus || !isDemoBus(bus)) return;
+      const baseFare = getFare(bus);
+      const routeFrom = getRouteName(bus, "source", "Origin");
+      const routeTo = getRouteName(bus, "destination", "Destination");
+      let modal = document.getElementById("blBookingPreview");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "blBookingPreview";
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <section class="bl-booking-preview-panel" role="dialog" aria-modal="true" aria-labelledby="blBookingPreviewTitle">
+          <div class="bl-booking-preview-top"><div><span class="bl-booking-preview-kicker">BUSLENS · PRODUCT PREVIEW</span><h2 id="blBookingPreviewTitle">Your journey, thoughtfully planned</h2></div><button type="button" class="bl-booking-preview-close" aria-label="Close preview">✕</button></div>
+          <div class="bl-booking-demo-banner">DEMO ONLY · NOT A REAL RESERVATION · NO PAYMENT</div>
+          <div class="bl-booking-route"><strong>${safeText(routeFrom)}</strong><span>→</span><strong>${safeText(routeTo)}</strong></div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>01</span><div><h3>Select a seat</h3><p>Choose one sample seat to preview the layout.</p></div></div>
+            <div class="bl-seat-legend"><span><i class="available"></i> Available</span><span><i class="selected"></i> Selected</span><span><i class="unavailable"></i> Unavailable</span></div>
+            <div class="bl-seat-map"><div class="bl-seat-driver">DRIVER</div><div class="bl-seat-grid">${Array.from({length:12},(_,i)=>`<button type="button" class="bl-seat ${i===3||i===8?"unavailable":"available"}" data-seat="${i+1}" ${i===3||i===8?"disabled":""} aria-pressed="false">${i+1}</button>`).join("")}</div></div>
+          </div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>02</span><div><h3>Boarding and dropping points</h3><p>Sample locations only; actual stops come from the operator.</p></div></div>
+            <label class="bl-booking-select-label">BOARDING POINT<select id="blPreviewBoarding"><option>${safeText(routeFrom)} · Main bus stand (sample)</option><option>${safeText(routeFrom)} · Central pickup point (sample)</option></select></label>
+            <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal (sample)</option><option>${safeText(routeTo)} · City centre stop (sample)</option></select></label>
+          </div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger details</h3><p>These are normally provided through an authorised booking partner.</p></div></div><div class="bl-passenger-placeholder"><strong>Passenger information step</strong><span>No personal details are collected in this preview. A real booking would use a secure, authorised provider checkout.</span></div></div>
+          <aside class="bl-booking-summary"><div><span>Sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Selected seat</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div></aside>
+          <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
+        </section>`;
+      modal.classList.add("open");
+      const close = () => modal.classList.remove("open");
+      modal.querySelector(".bl-booking-preview-close").addEventListener("click", close);
+      modal.onclick = event => { if (event.target === modal) close(); };
+      const updateSummary = () => {
+        const seat = modal.querySelector(".bl-seat.is-selected");
+        const boarding = modal.querySelector("#blPreviewBoarding").value;
+        const dropping = modal.querySelector("#blPreviewDropping").value;
+        modal.querySelector("#blPreviewSeat").textContent = seat ? seat.dataset.seat : "None selected";
+        modal.querySelector("#blPreviewBoardingSummary").textContent = boarding;
+        modal.querySelector("#blPreviewDroppingSummary").textContent = dropping;
+        modal.querySelector("#blPreviewTotal").textContent = baseFare>0?formatINR(baseFare):"Unavailable";
+      };
+      modal.querySelectorAll(".bl-seat.available").forEach(seatButton => {
+        seatButton.addEventListener("click", () => {
+          modal.querySelectorAll(".bl-seat").forEach(item => { item.classList.remove("is-selected"); item.setAttribute("aria-pressed","false"); });
+          seatButton.classList.add("is-selected");
+          seatButton.setAttribute("aria-pressed","true");
+          updateSummary();
+        });
+      });
+      modal.querySelector("#blPreviewBoarding").addEventListener("change", updateSummary);
+      modal.querySelector("#blPreviewDropping").addEventListener("change", updateSummary);
+      updateSummary();
+      modal.querySelector(".bl-booking-preview-close").focus();
     });
   });
 
