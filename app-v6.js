@@ -31,6 +31,26 @@ const resultsBox =
   $("#searchResults") ||
   $("#resultsContainer");
 
+// Keep journey dates valid and make the route swap a one-tap action.
+if (dateInput) {
+  const localToday = new Date();
+  const localDate = [
+    localToday.getFullYear(),
+    String(localToday.getMonth() + 1).padStart(2, "0"),
+    String(localToday.getDate()).padStart(2, "0")
+  ].join("-");
+  dateInput.min = localDate;
+}
+$("#blSwapRoute")?.addEventListener("click", () => {
+  if (!fromInput || !toInput) return;
+  const currentFrom = fromInput.value;
+  fromInput.value = toInput.value;
+  toInput.value = currentFrom;
+  fromInput.dispatchEvent(new Event("change", { bubbles: true }));
+  toInput.dispatchEvent(new Event("change", { bubbles: true }));
+  fromInput.focus();
+});
+
 // ==========================================
 // DEMO MODE SWITCH
 // ==========================================
