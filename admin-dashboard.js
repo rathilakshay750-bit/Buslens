@@ -1,5 +1,5 @@
 
-import { supabase, getCurrentUser } from "./backend.js?v=13";
+import { supabase, getCurrentUser } from "./backend.js?v=14";
 
 const style = document.createElement("style");
 style.textContent = `
@@ -887,32 +887,42 @@ async function review(
   }
 }
 
-function addButton() {
-  if (document.getElementById("blAdminButton")) return;
-
-  const actions = document.querySelector(
-    ".topbar .nav-actions"
-  );
-
+function syncAdminButton(user) {
+  const existing = document.getElementById("blAdminButton");
+  const isAdmin = user?.app_metadata?.role === "admin";
+  if (!isAdmin) {
+    existing?.remove();
+    return;
+  }
+  if (existing) return;
+  const actions = document.querySelector(".topbar .nav-actions");
   if (!actions) return;
-
   const button = node("button", "Admin Review");
-
   button.id = "blAdminButton";
   button.type = "button";
-
   button.addEventListener("click", async () => {
     modal.classList.add("open");
     await loadApplications();
   });
-
   actions.appendChild(button);
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addButton);
-} else {
-  addButton();
+async function refreshAdminButton() {
+  try {
+    syncAdminButton(await getCurrentUser());
+  } catch (error) {
+    syncAdminButton(null);
+  }
 }
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", refreshAdminButton);
+} else {
+  refreshAdminButton();
+}
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  syncAdminButton(session?.user || null);
+});
 
 console.log("BusLens Admin Review dashboard loaded.");
