@@ -915,8 +915,23 @@ const bookingButton = bookingUrl
         ["Last updated", bus.last_updated || bus.lastUpdated || "Not provided"]
       ];
       const body = modal.querySelector("#blDetailsBody");
-      body.innerHTML = fields.map(([label,value]) => '<div class="bl-details-row"><span>' + safeText(label) + '</span><strong>' + safeText(value) + '</strong></div>').join("");
-      if (isDemoBus(bus)) body.innerHTML += '<p class="bl-demo-warning">Demo sample only. This listing is not live inventory and cannot be booked.</p>';
+      const routeFrom = getRouteName(bus, "source", "Not specified");
+      const routeTo = getRouteName(bus, "destination", "Not specified");
+      const demoListing = isDemoBus(bus);
+      body.innerHTML = `
+        <section class="bl-details-summary" style="padding:16px;margin:0 0 16px;border:1px solid var(--border-color,#e5e7eb);border-radius:14px;background:var(--surface-soft,#f8fafc)">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px">${demoListing ? "DEMO JOURNEY · NOT BOOKABLE" : isVerifiedLiveBus(bus) ? "LIVE-VERIFIED JOURNEY" : "JOURNEY INFORMATION"}</div>
+          <div style="font-size:19px;font-weight:800;line-height:1.35">${safeText(routeFrom)} <span aria-hidden="true">→</span> ${safeText(routeTo)}</div>
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px">
+            <div><strong style="display:block;font-size:18px">${safeText(formatTime(getDepartureValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">DEPARTURE</span></div>
+            <div style="text-align:center"><span style="display:block;font-size:12px;font-weight:700">${safeText(formatDuration(getDuration(bus)))}</span><span style="font-size:10px;opacity:.7">DURATION</span></div>
+            <div style="text-align:right"><strong style="display:block;font-size:18px">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">ARRIVAL</span></div>
+          </div>
+        </section>
+        <h3 style="font-size:14px;margin:0 0 8px">Bus and fare information</h3>
+        ${fields.map(([label,value]) => '<div class="bl-details-row"><span>' + safeText(label) + '</span><strong>' + safeText(value) + '</strong></div>').join("")}
+      `;
+      if (demoListing) body.innerHTML += '<p class="bl-demo-warning">DEMO ONLY — This is sample information, not live operator inventory. It cannot be booked or paid for.</p>';
       else if (!isVerifiedLiveBus(bus)) body.innerHTML += '<p class="bl-demo-warning">This listing is not independently verified as live inventory and is not bookable through BusLens.</p>';
       modal.classList.add("open");
     });
