@@ -2083,3 +2083,74 @@ console.log("BusLens V6 Search Controller Loaded.");
   `;
   document.head.appendChild(style);
 })();
+
+ 
+// PREMIUM BOARDING & DROPPING POINT EXPERIENCE
+(() => {
+  if (document.getElementById("bl-pickup-drop-polish")) return;
+  const style = document.createElement("style");
+  style.id = "bl-pickup-drop-polish";
+  style.textContent = `
+    #blBookingPreview .bl-booking-section:has(#blPreviewBoarding),
+    #blBookingPreview .bl-booking-section:has(#blPreviewDropping){padding:18px;border:1px solid var(--line,#e2eae4);border-radius:20px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f5f8f5));}
+    #blBookingPreview .bl-booking-section:has(#blPreviewBoarding) .bl-booking-section-title{margin-bottom:16px}
+    #blBookingPreview .bl-booking-select-label{display:block;position:relative;margin:12px 0 0;padding:13px 13px 12px 43px;border:1px solid var(--line,#dfe8e1);border-radius:14px;background:var(--card,#fff);font-size:9px;font-weight:900;letter-spacing:1px;color:var(--muted,#718078)}
+    #blBookingPreview .bl-booking-select-label:before{content:"";position:absolute;left:16px;top:19px;width:12px;height:12px;border:3px solid #23815a;border-radius:50%;background:var(--card,#fff);box-shadow:0 0 0 4px rgba(35,129,90,.1)}
+    #blBookingPreview .bl-booking-select-label:last-child:before{border-radius:3px;border-color:#d18a48;box-shadow:0 0 0 4px rgba(209,138,72,.12)}
+    #blBookingPreview .bl-booking-select-label select{display:block;width:100%;margin-top:8px;padding:10px 34px 10px 0;border:0;border-top:1px solid var(--line,#e5ece7);border-radius:0;background:transparent;color:var(--text,#263a30);font:700 12px/1.45 inherit;letter-spacing:0;outline-offset:4px}
+    #blBookingPreview .bl-booking-select-label select:focus-visible{outline:2px solid #27845e}
+    #blBookingPreview .bl-pickup-route-visual{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+    #blBookingPreview .bl-pickup-route-stop{padding:11px;border-radius:13px;background:var(--surface2,#eef4ef);min-width:0}
+    #blBookingPreview .bl-pickup-route-stop small{display:block;font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted,#718078)}
+    #blBookingPreview .bl-pickup-route-stop strong{display:block;margin-top:5px;font-size:11px;overflow-wrap:anywhere;color:var(--text,#263a30)}
+    #blBookingPreview .bl-pickup-route-stop span{display:block;margin-top:4px;font-size:9px;color:var(--muted,#718078)}
+    #blBookingPreview .bl-pickup-map-preview{position:relative;display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px dashed var(--line,#cbd9cf);border-radius:13px;background:var(--card,#fff);overflow:hidden}
+    #blBookingPreview .bl-pickup-map-preview:before{content:"";position:absolute;left:23px;top:0;bottom:0;width:2px;background:linear-gradient(#27845e,#d18a48);opacity:.45}
+    #blBookingPreview .bl-pickup-map-pin{position:relative;z-index:1;display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:#e6f3eb;color:#20764f;font-size:11px;font-weight:900}
+    #blBookingPreview .bl-pickup-map-copy{font-size:9px;line-height:1.5;color:var(--muted,#718078)}
+    #blBookingPreview .bl-pickup-map-copy strong{display:block;font-size:10px;color:var(--text,#263a30)}
+    #blBookingPreview .bl-pickup-sample-note{margin:10px 0 0;font-size:9px;line-height:1.5;color:var(--muted,#718078)}
+    .dark #blBookingPreview .bl-booking-section:has(#blPreviewBoarding),.dark #blBookingPreview .bl-booking-section:has(#blPreviewDropping){background:linear-gradient(145deg,var(--surface,#192720),var(--surface2,#223229));border-color:var(--line,#3a4b40)}
+    .dark #blBookingPreview .bl-booking-select-label,.dark #blBookingPreview .bl-pickup-map-preview{background:var(--card,#1b2922);border-color:var(--line,#3a4b40)}
+    .dark #blBookingPreview .bl-booking-select-label select{color:var(--text,#edf5ef);border-color:var(--line,#3a4b40)}
+    .dark #blBookingPreview .bl-pickup-route-stop{background:var(--surface2,#26372d)}
+    .dark #blBookingPreview .bl-pickup-route-stop strong,.dark #blBookingPreview .bl-pickup-map-copy strong{color:var(--text,#edf5ef)}
+    @media(max-width:430px){#blBookingPreview .bl-pickup-route-visual{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+  const decorate = () => {
+    const panel = document.getElementById("blBookingPreview");
+    if (!panel || panel.dataset.pickupDecorated === "true") return;
+    const boarding = panel.querySelector("#blPreviewBoarding");
+    const dropping = panel.querySelector("#blPreviewDropping");
+    if (!boarding || !dropping) return;
+    const section = boarding.closest(".bl-booking-section");
+    if (!section) return;
+    const visual = document.createElement("div");
+    visual.className = "bl-pickup-route-visual";
+    visual.innerHTML = '<div class="bl-pickup-route-stop"><small>ORIGIN · PICKUP</small><strong id="blPickupVisualName">Boarding point selected</strong><span id="blPickupVisualTime">Sample time</span></div><div class="bl-pickup-route-stop"><small>DESTINATION · DROP-OFF</small><strong id="blDropVisualName">Dropping point selected</strong><span id="blDropVisualTime">Sample time</span></div>';
+    const map = document.createElement("div");
+    map.className = "bl-pickup-map-preview";
+    map.innerHTML = '<span class="bl-pickup-map-pin" aria-hidden="true">●</span><div class="bl-pickup-map-copy"><strong>Pickup → drop-off overview</strong>Illustrative route connection · no live map or location tracking</div>';
+    const note = document.createElement("p");
+    note.className = "bl-pickup-sample-note";
+    note.textContent = "Sample locations and timings only. A real journey would display verified operator pickup details, landmark directions and confirmed timings.";
+    section.append(visual,map,note);
+    const update = () => {
+      const b=boarding.options[boarding.selectedIndex]?.textContent||"Not selected";
+      const d=dropping.options[dropping.selectedIndex]?.textContent||"Not selected";
+      const parts = value => { const x=value.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i); return x?x[1]:"Sample timing"; };
+      panel.querySelector("#blPickupVisualName").textContent=b.split("·")[1]?.trim()||b;
+      panel.querySelector("#blPickupVisualTime").textContent=parts(b);
+      panel.querySelector("#blDropVisualName").textContent=d.split("·")[1]?.trim()||d;
+      panel.querySelector("#blDropVisualTime").textContent=parts(d);
+    };
+    boarding.addEventListener("change",update);
+    dropping.addEventListener("change",update);
+    update();
+    panel.dataset.pickupDecorated="true";
+  };
+  const observer = new MutationObserver(decorate);
+  observer.observe(document.body,{childList:true,subtree:true});
+  decorate();
+})();
