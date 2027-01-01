@@ -188,7 +188,7 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
 
 <header class="topbar">
  <div class="nav">
-  <a class="brand" href="#" aria-label="BusLens home"><span class="brand-mark">🚌</span>Bus<span>Lens</span></a>
+  <a class="brand" href="#" aria-label="BusLens home"><span class="brand-mark" aria-hidden="true">🚌</span><span class="brand-name"><span class="brand-bus">Bus</span><span class="brand-lens">Lens</span></span></a>
   <nav class="navlinks" aria-label="Main navigation">
    <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
   </nav>
@@ -199,7 +199,6 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
      <option value="hi" disabled>हिन्दी · Coming soon</option>
     </select>
    </label>
-   <button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">☀️ / 🌙</button>
   </div>
  </div>
 </header>
@@ -340,7 +339,7 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
   try {
     if (localStorage.getItem("buslens-theme") === "dark") document.body.classList.add("dark");
   } catch (e) {}
-  themeBtn.addEventListener("click", () => {
+  themeBtn?.addEventListener("click", () => {
     document.body.classList.toggle("dark");
     try {
       localStorage.setItem("buslens-theme", document.body.classList.contains("dark") ? "dark" : "light");
