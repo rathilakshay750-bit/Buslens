@@ -163,3 +163,32 @@ body.dark .trustnote{color:#e0e5d9}
 body.dark .pill{color:#d7eddb}
 .tile p,.feature p,.sectionhead p,.faq-item p{color:var(--muted)}
 .destination{ text-shadow:0 1px 3px rgba(0,0,0,.35) }
+
+
+/* Live seasonal / occasion hero photography */
+.hero{
+ position:relative;
+ background-image:
+  linear-gradient(90deg,rgba(245,241,232,.94) 0%,rgba(245,241,232,.82) 44%,rgba(245,241,232,.22) 100%),
+  var(--hero-photo);
+ background-size:cover;
+ background-position:center 48%;
+ transition:background-image .4s ease;
+}
+.hero .hero-inner{position:relative;z-index:2}
+.hero .hero-visual{display:none}
+.hero .ambient{z-index:1}
+.hero h1,.hero .stats strong{color:#263d33}
+.hero .hero-copy{color:#354f42}
+body.dark .hero{
+ background-image:
+  linear-gradient(90deg,rgba(20,34,28,.94) 0%,rgba(20,34,28,.82) 48%,rgba(20,34,28,.40) 100%),
+  var(--hero-photo);
+}
+body.dark .hero h1,body.dark .hero .stats strong{color:#f3f1e9}
+body.dark .hero .hero-copy{color:#e0e8df}
+body.dark .hero .eyebrow{background:#1d3028e8;color:#e2f1e4;border-color:#587362}
+@media(max-width:680px){
+ .hero{background-position:58% center;padding-top:54px;padding-bottom:82px;min-height:520px}
+ .hero h1{max-width:570px}
+}
