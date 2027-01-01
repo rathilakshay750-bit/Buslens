@@ -321,6 +321,20 @@ dashboardStyle.textContent = `
 }
 `;
 
+
+#blDashboard .bl-account-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#blDashboard .bl-account-setting h3{margin:0 0 5px}
+#blDashboard .bl-account-setting p{margin:0;color:#65738a;font-size:12px;line-height:1.5}
+#blDashboard .bl-account-setting button{background:#174fc2;color:#fff;font-weight:850}
+#blDashboard .bl-setting-soon{font-size:11px;font-weight:800;color:#64748b}
+body.dark #blDashboard{background:#091321;color:#edf4ff}
+body.dark #blDashboard .dash-nav,body.dark #blDashboard .dash-content{background:#111f33;color:#edf4ff;border:1px solid #2a3b55}
+body.dark #blDashboard .dash-card{background:#192a42;color:#edf4ff}
+body.dark #blDashboard .dash-card p{color:#a2b1c8}
+body.dark #blDashboard .dash-nav button{color:#edf4ff}
+body.dark #blDashboard .dash-nav button.active{background:#203b64;color:#a8c7ff}
+body.dark #blDashboard .dash-bottom button{background:#192a42;color:#edf4ff}
+
 document.head.appendChild(dashboardStyle);
 
 const dashboard = document.createElement("div");
@@ -863,6 +877,37 @@ async function blDashRender(section, user) {
 
     document.getElementById("blRefreshSaved").onclick = loadSavedJourneys;
     loadSavedJourneys();
+    return;
+  }
+
+  if (section === "settings") {
+    const isDark = document.body.classList.contains("dark");
+    content.innerHTML = `
+      <h2>Settings & Preferences</h2>
+      <p>Personalise how BusLens looks on this device.</p>
+      <div class="dash-card bl-account-setting">
+        <div><h3>Appearance</h3><p>Choose the display theme that feels comfortable.</p></div>
+        <button type="button" id="blAccountThemeToggle" aria-pressed="${isDark}">
+          ${isDark ? "🌙 Dark mode · On" : "☀️ Light mode · On"}
+        </button>
+      </div>
+      <div class="dash-card bl-account-setting">
+        <div><h3>Language</h3><p>Language preferences will be available here as BusLens expands.</p></div>
+        <span class="bl-setting-soon">Coming soon</span>
+      </div>
+      <div class="dash-card bl-account-setting">
+        <div><h3>Account security</h3><p>Manage your sign-in and account access.</p></div>
+        <span class="bl-setting-soon">Account protected</span>
+      </div>
+    `;
+    const themeToggle = document.getElementById("blAccountThemeToggle");
+    themeToggle?.addEventListener("click", () => {
+      const nextDark = !document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", nextDark);
+      try { localStorage.setItem("buslens-theme", nextDark ? "dark" : "light"); } catch (error) {}
+      themeToggle.textContent = nextDark ? "🌙 Dark mode · On" : "☀️ Light mode · On";
+      themeToggle.setAttribute("aria-pressed", String(nextDark));
+    });
     return;
   }
 
