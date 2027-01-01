@@ -434,6 +434,55 @@ style.textContent = `
 
 document.head.appendChild(style);
 
+/* Premium search helpers: quick date selection and clear feedback. */
+(() => {
+  const searchBox = document.querySelector(".searchbox");
+  const dateField = dateInput;
+  if (!searchBox || !dateField) return;
+  if (!document.querySelector("#blQuickDates")) {
+    const quickDates = document.createElement("div");
+    quickDates.id = "blQuickDates";
+    quickDates.className = "bl-quick-dates";
+    quickDates.setAttribute("aria-label", "Quick travel date choices");
+    quickDates.innerHTML = '<span class="bl-quick-dates-label">QUICK DATES</span><button type="button" data-date-offset="0">Today</button><button type="button" data-date-offset="1">Tomorrow</button><button type="button" data-date-weekend="true">This Saturday</button>';
+    const assurance = searchBox.querySelector(".search-assurance");
+    if (assurance) assurance.insertAdjacentElement("beforebegin", quickDates);
+    else searchBox.appendChild(quickDates);
+    const toLocalISO = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    const refreshActive = () => {
+      quickDates.querySelectorAll("button").forEach(button => {
+        const active = button.dataset.dateValue === dateField.value;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    };
+    quickDates.querySelectorAll("button").forEach(button => {
+      const chosen = new Date();
+      chosen.setHours(12,0,0,0);
+      if (button.dataset.dateWeekend) {
+        const daysUntilSaturday = (6 - chosen.getDay() + 7) % 7 || 7;
+        chosen.setDate(chosen.getDate() + daysUntilSaturday);
+      } else {
+        chosen.setDate(chosen.getDate() + Number(button.dataset.dateOffset || 0));
+      }
+      button.dataset.dateValue = toLocalISO(chosen);
+      button.addEventListener("click", () => {
+        dateField.value = button.dataset.dateValue;
+        dateField.dispatchEvent(new Event("change", { bubbles: true }));
+        refreshActive();
+      });
+    });
+    dateField.addEventListener("change", refreshActive);
+    refreshActive();
+  }
+  if (!document.querySelector("#blQuickDateStyles")) {
+    const quickStyle = document.createElement("style");
+    quickStyle.id = "blQuickDateStyles";
+    quickStyle.textContent = '.bl-quick-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0 0}.bl-quick-dates-label{font-size:9px;font-weight:900;letter-spacing:1px;color:var(--muted);margin-right:3px}.bl-quick-dates button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:750;cursor:pointer;transition:all .18s}.bl-quick-dates button:hover,.bl-quick-dates button.is-active{border-color:#15966d;background:#e8f7f0;color:#08774f}.dark .bl-quick-dates button:hover,.dark .bl-quick-dates button.is-active{background:#153d32;color:#83e6bd}.bl-quick-dates button:focus-visible{outline:2px solid #15966d;outline-offset:2px}@media(max-width:600px){.bl-quick-dates{gap:6px}.bl-quick-dates button{padding:7px 10px}}';
+    document.head.appendChild(quickStyle);
+  }
+})();
+
 // ==========================================
 // HELPERS
 // ==========================================
@@ -1205,6 +1254,12 @@ if (form) {
 
     if (!source || !destination || !date) {
       alert("Please enter source, destination and journey date.");
+      return;
+    }
+
+    if (source.localeCompare(destination, undefined, { sensitivity: "accent" }) === 0) {
+      alert("Choose two different cities for your journey.");
+      toInput?.focus();
       return;
     }
 
