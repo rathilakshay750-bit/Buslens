@@ -887,32 +887,24 @@ async function review(
   }
 }
 
-function addButton() {
-  if (document.getElementById("blAdminButton")) return;
+function openAdminRoute() {
+  // The dashboard has no public navigation entry. The backend still
+  // independently verifies the protected administrator role on every request.
+  if (window.location.hash !== "#admin") {
+    modal.classList.remove("open");
+    return;
+  }
 
-  const actions = document.querySelector(
-    ".topbar .nav-actions"
-  );
-
-  if (!actions) return;
-
-  const button = node("button", "Admin Review");
-
-  button.id = "blAdminButton";
-  button.type = "button";
-
-  button.addEventListener("click", async () => {
-    modal.classList.add("open");
-    await loadApplications();
-  });
-
-  actions.appendChild(button);
+  modal.classList.add("open");
+  loadApplications();
 }
+
+window.addEventListener("hashchange", openAdminRoute);
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addButton);
+  document.addEventListener("DOMContentLoaded", openAdminRoute);
 } else {
-  addButton();
+  openAdminRoute();
 }
 
-console.log("BusLens Admin Review dashboard loaded.");
+console.log("BusLens Admin Review module loaded.");
