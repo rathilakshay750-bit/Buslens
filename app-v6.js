@@ -1398,6 +1398,29 @@ const bookingButton = bookingUrl
           '<p class="bl-cancellation-empty">Cancellation policy not supplied by the provider. Check the provider’s full terms before booking.</p>') +
         (refundProcessingText ? '<div class="bl-refund-timing"><small>REFUND PROCESSING ESTIMATE · PROVIDER-SUPPLIED</small><strong>' + safeText(refundProcessingText) + '</strong></div>' : '') +
         '<div class="bl-cancellation-source">Information source: ' + safeText(cancellationSource) + (isDemoBus(bus) ? '. Sample only — not a real offer or booking.' : '. BusLens does not calculate or guarantee cancellation charges or refund timing.') + '</div></section>';
+      const trackingLatRaw = getValue(bus, ["live_latitude", "liveLatitude", "gps_latitude", "gpsLatitude", "latitude"], null);
+      const trackingLngRaw = getValue(bus, ["live_longitude", "liveLongitude", "gps_longitude", "gpsLongitude", "longitude"], null);
+      const trackingLat = Number(trackingLatRaw), trackingLng = Number(trackingLngRaw);
+      const trackingCoordsValid = trackingLatRaw !== null && trackingLatRaw !== "" && trackingLngRaw !== null && trackingLngRaw !== "" && Number.isFinite(trackingLat) && Number.isFinite(trackingLng) && trackingLat >= -90 && trackingLat <= 90 && trackingLng >= -180 && trackingLng <= 180;
+      const trackingAllowed = isVerifiedLiveBus(bus) && !isDemoBus(bus);
+      const trackingPosition = trackingAllowed && trackingCoordsValid;
+      const trackingEtaRaw = trackingAllowed ? getValue(bus, ["live_eta", "liveEta", "estimated_arrival", "estimatedArrival", "eta"], null) : null;
+      const trackingUpdatedRaw = trackingAllowed ? getValue(bus, ["gps_updated_at", "gpsUpdatedAt", "location_updated_at", "locationUpdatedAt", "tracking_updated_at"], null) : null;
+      const trackingProgressRaw = trackingAllowed ? getValue(bus, ["journey_progress", "journeyProgress", "tracking_status", "trackingStatus"], null) : null;
+      const trackingEta = trackingEtaRaw === null || trackingEtaRaw === "" ? "" : String(trackingEtaRaw);
+      const trackingUpdated = trackingUpdatedRaw ? formatTime(trackingUpdatedRaw) : "";
+      const trackingProgress = trackingProgressRaw === null || trackingProgressRaw === "" ? "" : String(trackingProgressRaw);
+      const trackingMapUrl = trackingPosition ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(trackingLat + "," + trackingLng) : "";
+      const trackingMarkup = '<section class="bl-live-tracking-card ' + (trackingPosition ? "available" : "unavailable") + '" aria-label="Live bus tracking information">' +
+        '<div class="bl-live-tracking-head"><div><span>JOURNEY VISIBILITY</span><h3>Live bus tracking</h3></div><span class="bl-live-tracking-status">' + (trackingPosition ? "LIVE LOCATION" : "NOT AVAILABLE") + '</span></div>' +
+        (trackingPosition
+          ? '<p class="bl-live-tracking-copy">Latest provider location is available. Open the map to view the reported position.</p><div class="bl-live-tracking-map"><span aria-hidden="true">⌖</span><div><strong>Provider-reported bus position</strong><small>' + safeText(trackingLat.toFixed(5) + ", " + trackingLng.toFixed(5)) + '</small></div></div><a class="bl-live-tracking-link" href="' + trackingMapUrl + '" target="_blank" rel="noopener noreferrer">View reported location on map ↗</a>'
+            : '<p class="bl-live-tracking-copy">' + (isDemoBus(bus) ? "Live tracking is not available in this sample preview. No simulated bus position is shown." : "The connected listing has not supplied a verified live GPS position. BusLens will show tracking here when provider location data is available.") + '</p>') +
+        '<div class="bl-live-tracking-meta">' +
+        (trackingEta ? '<span><small>PROVIDER ETA</small><strong>' + safeText(trackingEta) + '</strong></span>' : '<span><small>ARRIVAL ESTIMATE</small><strong>Not supplied</strong></span>') +
+        (trackingUpdated ? '<span><small>LOCATION UPDATED</small><strong>' + safeText(trackingUpdated) + '</strong></span>' : '<span><small>LAST LOCATION UPDATE</small><strong>Not supplied</strong></span>') +
+        (trackingProgress ? '<span><small>JOURNEY STATUS</small><strong>' + safeText(trackingProgress) + '</strong></span>' : '') +
+        '</div><small class="bl-live-tracking-foot">Tracking is displayed only from provider-supplied, verified data. A live feed or ETA is not guaranteed.</small></section>';
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
       const trustStatus = isDemoBus(bus)
         ? {label:"Demo sample",detail:"Illustrative listing only. No real operator or inventory is represented.",tone:"demo"}
@@ -1444,6 +1467,7 @@ const bookingButton = bookingUrl
         </section>
         ${boardingDropMarkup}
         ${cancellationMarkup}
+        ${trackingMarkup}
         ${trustPanelMarkup}
         <section class="bl-operator-profile">
           <div class="bl-operator-profile-head">
@@ -2361,6 +2385,42 @@ console.log("BusLens V6 Search Controller Loaded.");
     .dark .bl-trust-meta>span{background:rgba(0,0,0,.12);border-color:var(--line,#3a4b40)}
     .dark .bl-trust-panel>p,.dark .bl-trust-foot{color:#b2c2b7}
     @media(max-width:420px){.bl-trust-panel{padding:13px}.bl-trust-state{font-size:7px;padding:4px 5px}.bl-trust-meta{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+})();
+
+ 
+/* PREMIUM LIVE BUS TRACKING */
+(() => {
+  if (document.getElementById("bl-live-tracking-style")) return;
+  const style = document.createElement("style");
+  style.id = "bl-live-tracking-style";
+  style.textContent = `
+    .bl-live-tracking-card{margin:18px 0;padding:17px;border:1px solid var(--line,#dce7df);border-radius:19px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f4f8f5));color:var(--text,#263a30)}
+    .bl-live-tracking-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .bl-live-tracking-head>div>span{display:block;font-size:8px;font-weight:950;letter-spacing:1.1px;color:var(--muted,#718078)}
+    .bl-live-tracking-head h3{margin:4px 0 0;font-size:15px;font-weight:900}
+    .bl-live-tracking-status{padding:6px 8px;border-radius:8px;background:rgba(100,116,139,.1);font-size:8px;font-weight:950;letter-spacing:.5px;white-space:nowrap;color:var(--muted,#718078)}
+    .bl-live-tracking-card.available{border-color:#b8dfc8;background:linear-gradient(145deg,#f5fcf7,#eaf7ef)}
+    .bl-live-tracking-card.available .bl-live-tracking-status{background:#d8f2e2;color:#18784d}
+    .bl-live-tracking-copy{margin:12px 0;color:var(--muted,#68796f);font-size:11px;line-height:1.6}
+    .bl-live-tracking-map{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line,#e0e9e2);border-radius:13px;background:var(--card,#fff)}
+    .bl-live-tracking-map>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#e4f5eb;color:#18764d;font-size:22px}
+    .bl-live-tracking-map strong,.bl-live-tracking-map small{display:block;overflow-wrap:anywhere}
+    .bl-live-tracking-map strong{font-size:11px}.bl-live-tracking-map small{margin-top:4px;font-size:9px;color:var(--muted,#718078)}
+    .bl-live-tracking-link{display:inline-block;margin-top:10px;padding:9px 12px;border:1px solid rgba(39,132,94,.25);border-radius:10px;color:#18764d;font-size:10px;font-weight:900;text-decoration:none}
+    .bl-live-tracking-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+    .bl-live-tracking-meta>span{min-width:0;padding:10px;border:1px solid var(--line,#e0e9e2);border-radius:11px;background:rgba(255,255,255,.48)}
+    .bl-live-tracking-meta small{display:block;font-size:8px;font-weight:900;letter-spacing:.7px;color:var(--muted,#718078)}
+    .bl-live-tracking-meta strong{display:block;margin-top:4px;font-size:10px;overflow-wrap:anywhere}
+    .bl-live-tracking-foot{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#e0e9e2);font-size:9px;line-height:1.55;color:var(--muted,#718078)}
+    .dark .bl-live-tracking-card{background:linear-gradient(145deg,var(--surface,#192720),var(--surface2,#223229));border-color:var(--line,#3a4b40);color:var(--text,#edf5ef)}
+    .dark .bl-live-tracking-card.available{background:linear-gradient(145deg,#172d22,#1d3829);border-color:#315b42}
+    .dark .bl-live-tracking-copy,.dark .bl-live-tracking-foot{color:#b2c2b7}
+    .dark .bl-live-tracking-map,.dark .bl-live-tracking-meta>span{background:rgba(0,0,0,.12);border-color:var(--line,#3a4b40)}
+    .dark .bl-live-tracking-map strong,.dark .bl-live-tracking-meta strong{color:var(--text,#edf5ef)}
+    .dark .bl-live-tracking-link{color:#80dfb5;border-color:rgba(90,190,140,.25)}
+    @media(max-width:420px){.bl-live-tracking-card{padding:13px}.bl-live-tracking-head h3{font-size:14px}.bl-live-tracking-meta{grid-template-columns:1fr}}
   `;
   document.head.appendChild(style);
 })();
