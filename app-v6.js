@@ -516,6 +516,28 @@ style.textContent = `
 .dark .bl-booking-demo-banner{background:#332b1b;border-color:#66502b;color:#ffe8b5}
 .dark .bl-seat.unavailable{background:#34404c;border-color:#34404c;color:#9aa8b8}
 @media(max-width:520px){#blBookingPreview{padding:9px}.bl-booking-preview-panel{padding:16px;border-radius:19px}.bl-booking-preview-top h2{font-size:19px}.bl-booking-route{font-size:14px}}
+
+/* Premium illustrative bus-interior frame and deck swipe progress */
+.bl-seat-map.is-sleeper{position:relative;border:1px solid #cbd7df;background:linear-gradient(145deg,#edf3f2 0%,#f8fafb 48%,#e9f0ef 100%);box-shadow:inset 0 0 0 5px rgba(255,255,255,.68),0 8px 22px rgba(28,52,66,.07)}
+.bl-seat-map.is-sleeper:before{content:"";position:absolute;inset:7px;border:1px solid rgba(120,145,155,.24);border-radius:14px;pointer-events:none}
+.bl-seat-map.is-sleeper .bl-seat-driver{position:relative;z-index:1}
+.bl-deck-card{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#f8fbfa 100%);border:1px solid #cbd8d8;box-shadow:0 4px 14px rgba(31,58,67,.06)}
+.bl-deck-card:before{content:"";position:absolute;inset:7px;border:1px solid rgba(130,155,160,.18);border-radius:11px;pointer-events:none}
+.bl-deck-card .bl-deck-label,.bl-deck-card .bl-deck-layout{position:relative;z-index:1}
+.bl-deck-card .bl-deck-side{position:relative}
+.bl-deck-card .bl-deck-side:first-child:before,.bl-deck-card .bl-deck-side:last-child:before{content:"";position:absolute;top:7px;bottom:7px;width:4px;border-radius:8px;background:repeating-linear-gradient(180deg,#9eb7b4 0 12px,#d8e5e2 12px 18px);opacity:.9}
+.bl-deck-card .bl-deck-side:first-child:before{left:-7px}
+.bl-deck-card .bl-deck-side:last-child:before{right:-7px}
+.bl-deck-card .bl-window-mark{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border-radius:5px;background:#e8f3ef;color:#17664d;font-size:7px}
+.bl-deck-progress{display:flex;align-items:center;gap:10px;margin:2px 3px 0;color:var(--muted,#64748b);font-size:9px;font-weight:800}
+.bl-deck-progress-track{height:4px;flex:1;overflow:hidden;border-radius:99px;background:#dce5e7}
+.bl-deck-progress-thumb{display:block;width:50%;height:100%;border-radius:99px;background:#16865d;transition:transform .18s ease}
+.bl-deck-progress-label{white-space:nowrap}
+.dark .bl-seat-map.is-sleeper{background:linear-gradient(145deg,#202e32,#182329);border-color:#43575a;box-shadow:inset 0 0 0 5px rgba(255,255,255,.025),0 8px 22px rgba(0,0,0,.16)}
+.dark .bl-deck-card{background:linear-gradient(180deg,#26363a,#202e32);border-color:#43575a}
+.dark .bl-deck-card:before{border-color:rgba(190,215,210,.12)}
+.dark .bl-deck-card .bl-window-mark{background:#24483d;color:#b8f0d8}
+.dark .bl-deck-progress-track{background:#3c5052}
 /* Side-by-side lower/upper sleeper decks with a deliberate horizontal swipe affordance */
 .bl-seat-map.is-sleeper{max-width:none;padding:15px;overflow:hidden}
 .bl-decks-scroll{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
@@ -1324,7 +1346,7 @@ const bookingButton = bookingUrl
             <div class="bl-seat-legend"><span><i class="available"></i> Available</span><span><i class="selected"></i> Selected</span><span><i class="unavailable"></i> Unavailable</span></div>
             <div class="bl-seat-map ${sleeper ? "is-sleeper" : "is-seater"}">
               <div class="bl-seat-driver">${sleeper ? "FRONT OF BUS" : "DRIVER / FRONT"}</div>
-              ${sleeper ? `<div class="bl-decks-scroll" aria-label="Swipe horizontally to view both sample decks">${["L","U"].map((deck,deckIndex)=>`<section class="bl-deck-card" aria-label="${deckIndex===0?"Lower deck":"Upper deck"}"><div class="bl-deck-label"><span>${deckIndex===0?"Lower deck":"Upper deck"}</span><small>${deckIndex===0?"DECK 1":"DECK 2"} · SAMPLE</small></div><div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="60" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Window berth"}</small><span class="bl-window-mark">WINDOW · +₹60</span></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[4,5,6].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="0" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Standard berth"}</small></button>`;}).join("")}</div></div></section>`).join("")}</div>` : `<div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3,4,5,6].map(n=>{const unavailable=[4].includes(n);const window=[1,3,5].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[7,8,9,10,11,12].map(n=>{const unavailable=[9].includes(n);const window=[8,10,12].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div></div>`}
+              ${sleeper ? `<div class="bl-decks-scroll" aria-label="Swipe horizontally to view both sample decks">${["L","U"].map((deck,deckIndex)=>`<section class="bl-deck-card" aria-label="${deckIndex===0?"Lower deck":"Upper deck"}"><div class="bl-deck-label"><span>${deckIndex===0?"Lower deck":"Upper deck"}</span><small>${deckIndex===0?"DECK 1":"DECK 2"} · SAMPLE</small></div><div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="60" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Window berth"}</small><span class="bl-window-mark">WINDOW · +₹60</span></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[4,5,6].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="0" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Standard berth"}</small></button>`;}).join("")}</div></div></section>`).join("")}</div><div class="bl-deck-progress" aria-label="Deck scroll position"><span class="bl-deck-progress-track"><span class="bl-deck-progress-thumb"></span></span><span class="bl-deck-progress-label">1 / 2 · Swipe for upper deck</span></div>` : `<div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3,4,5,6].map(n=>{const unavailable=[4].includes(n);const window=[1,3,5].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[7,8,9,10,11,12].map(n=>{const unavailable=[9].includes(n);const window=[8,10,12].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div></div>`}
             </div><p class="bl-seat-selection-status" id="blPreviewSelectionStatus">No ${sleeper?"berths":"seats"} selected yet. Choose the number you need; the fare updates automatically.</p><p class="bl-seat-price-note">Illustrative layout only — not a real operator floor plan. Sample window seats/berths include a ₹60 add-on.</p>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>02</span><div><h3>Boarding and dropping points</h3><p>Sample locations only; actual stops come from the operator.</p></div></div>
@@ -1336,6 +1358,19 @@ const bookingButton = bookingUrl
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
       modal.classList.add("open");
+      const deckScroller = modal.querySelector(".bl-decks-scroll");
+      if (deckScroller) {
+        const progressLabel = modal.querySelector(".bl-deck-progress-label");
+        const progressThumb = modal.querySelector(".bl-deck-progress-thumb");
+        const updateDeckProgress = () => {
+          const maxScroll = Math.max(1, deckScroller.scrollWidth - deckScroller.clientWidth);
+          const ratio = Math.min(1, Math.max(0, deckScroller.scrollLeft / maxScroll));
+          if (progressThumb) progressThumb.style.transform = `translateX(${ratio * 100}%)`;
+          if (progressLabel) progressLabel.textContent = ratio > .5 ? "2 / 2 · Upper deck" : "1 / 2 · Swipe for upper deck";
+        };
+        deckScroller.addEventListener("scroll", updateDeckProgress, { passive: true });
+        requestAnimationFrame(updateDeckProgress);
+      }
       const close = () => modal.classList.remove("open");
       modal.querySelector(".bl-booking-preview-close").addEventListener("click", close);
       modal.onclick = event => { if (event.target === modal) close(); };
