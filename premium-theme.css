@@ -301,3 +301,14 @@ body.dark .hero .eyebrow{background:#1d3028e8;color:#e2f1e4;border-color:#587362
  .topbar .brand-name{font-size:22px;letter-spacing:-.9px}
 }
 @media(max-width:360px){.topbar .brand-mark{width:35px;height:35px;flex-basis:35px}.topbar .brand-name{font-size:20px}}
+
+
+/* Official BusLens logo lockup in the Android app footer */
+footer .brand{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;flex:0 0 auto}
+footer .brand-mark{display:grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#eefaff,#fff2e4);box-shadow:0 7px 20px rgba(8,35,73,.22);overflow:hidden}
+footer .brand-mark svg{display:block;width:100%;height:100%}
+footer .brand-name{display:inline-flex;align-items:baseline;gap:0;font-size:27px;font-weight:900;letter-spacing:-1.25px;line-height:1}
+footer .brand-name .brand-bus{color:var(--text,#253832)}
+footer .brand-name .brand-lens{color:#1689a9}
+body.dark footer .brand-name .brand-bus{color:#f4f2e9}
+@media(max-width:680px){footer .brand{gap:7px}footer .brand-mark{width:39px;height:39px;flex-basis:39px;border-radius:12px}footer .brand-name{font-size:22px;letter-spacing:-.9px}}
