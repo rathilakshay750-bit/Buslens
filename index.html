@@ -90,15 +90,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .tile:hover,.feature:hover{transform:translateY(-5px);border-color:#8caeff;box-shadow:var(--shadow)}
 .tile .emoji{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--surface2);font-size:25px}
 .tile h3{margin:13px 0 6px;font-size:16px}.tile p{color:var(--muted);font-size:13px;margin:0;line-height:1.7}
-.destinations{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.destination{position:relative;overflow:hidden;border-radius:19px;padding:24px 18px;min-height:155px;display:flex;flex-direction:column;justify-content:end;gap:3px;color:white;background:linear-gradient(145deg,#83a9d5,#1b385a);border:1px solid #ffffff22;text-align:left;isolation:isolate;transition:transform .25s,filter .25s}
-.destination:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#07162cbb,transparent 75%)}
-.destination:after{content:"✦";position:absolute;right:18px;top:12px;font-size:27px;color:#ffffff8c;transition:transform .35s}
-.destination:hover{transform:translateY(-5px);filter:saturate(1.15)}.destination:hover:after{transform:rotate(45deg) scale(1.3)}
-.destination:nth-child(2){background:linear-gradient(135deg,#d59a70,#63394d)}
-.destination:nth-child(3){background:linear-gradient(135deg,#73b99a,#164c54)}
-.destination:nth-child(4){background:linear-gradient(135deg,#aa9bd8,#38335d)}
-.destination strong{font-size:21px}.destination span{font-size:11px;color:#e2ebf7}
+.destinations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.destination{position:relative;overflow:hidden;isolation:isolate;min-height:218px;padding:20px;border:1px solid #ffffff24;border-radius:23px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;color:#fff;text-align:left;font-family:inherit;background:linear-gradient(145deg,#7c9ebd 0%,#284c6a 58%,#142b48 100%);box-shadow:0 12px 28px #12294418;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.destination:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,#10233a08 10%,#10233a18 42%,#07162ce8 100%),radial-gradient(circle at 78% 20%,#ffffff48 0 2px,transparent 3px),radial-gradient(circle at 68% 32%,#ffffff28 0 1px,transparent 2px)}
+.destination:after{content:"↗";position:absolute;right:17px;top:17px;width:37px;height:37px;display:grid;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#ffffff20;color:#fff;font-size:18px;transition:transform .25s,background .25s}
+.destination:hover{transform:translateY(-6px);filter:saturate(1.12);box-shadow:0 18px 38px #12294430}
+.destination:hover:after{transform:translate(2px,-2px);background:#ffffff35}
+.destination:nth-child(2){background:linear-gradient(145deg,#d49a70 0%,#96566a 55%,#4b3048 100%)}
+.destination:nth-child(3){background:linear-gradient(145deg,#82b9a1 0%,#397d79 55%,#194b58 100%)}
+.destination:nth-child(4){background:linear-gradient(145deg,#b4a5dc 0%,#70639b 55%,#39365f 100%)}
+.destination .destination-origin{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #ffffff55;border-radius:30px;background:#071a2c38;color:#fff;font-size:9px;font-weight:850;letter-spacing:.8px}
+.destination strong{font-size:25px;line-height:1.15;letter-spacing:-.5px}
+.destination .destination-detail{font-size:12px;line-height:1.45;color:#e8f0f8}
+.destination .destination-action{margin-top:5px;font-size:10px;font-weight:850;letter-spacing:.6px;text-transform:uppercase;color:#fff}
 .features{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
 .feature{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;font-size:23px;transition:transform .25s,border-color .25s,box-shadow .25s}
 .feature strong{display:block;margin:8px 0 5px;font-size:13px}.feature p{color:var(--muted);font-size:11px;margin:0}
@@ -138,7 +142,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  .chip-one{left:-8%}.chip-two{right:-8%}.search-wrap{padding:0 12px}.searchbox{padding:16px;border-radius:19px}
  .search-heading{align-items:flex-start;flex-direction:column;gap:3px}.searchgrid{grid-template-columns:1fr 1fr}.searchgrid button{grid-column:1/-1;width:100%}
  .container{padding:0 14px;margin:40px auto}.sectionhead{align-items:flex-start}.grid3{grid-template-columns:1fr}
- .features{grid-template-columns:1fr 1fr}.destinations{grid-template-columns:1fr 1fr}.destination{min-height:130px}
+ .features{grid-template-columns:1fr 1fr}.destinations{grid-template-columns:1fr 1fr}.destination{min-height:178px;padding:15px;border-radius:19px}.destination strong{font-size:21px}.destination .destination-detail{font-size:11px}
  .callout{padding:24px}.callout:after{right:8px;font-size:70px;opacity:.1}
 }
 @media(max-width:390px){.searchgrid{grid-template-columns:1fr}.searchgrid button{grid-column:auto}.features{grid-template-columns:1fr 1fr}.stats{gap:18px}}
@@ -286,10 +290,10 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 <section class="container" id="destinations">
  <div class="sectionhead"><div><h2>Popular Destinations</h2></div></div>
  <div class="destinations">
-  <button class="destination" type="button" data-from="Delhi" data-to="Jaipur"><strong>Jaipur</strong><span>Forts, colour and culture · From Delhi</span></button>
-  <button class="destination" type="button" data-from="Delhi" data-to="Agra"><strong>Agra</strong><span>Heritage and timeless views · From Delhi</span></button>
-  <button class="destination" type="button" data-from="Mumbai" data-to="Pune"><strong>Pune</strong><span>City breaks and hill escapes · From Mumbai</span></button>
-  <button class="destination" type="button" data-from="Bengaluru" data-to="Mysuru"><strong>Mysuru</strong><span>Palaces and relaxed getaways · From Bengaluru</span></button>
+  <button class="destination" type="button" data-from="Delhi" data-to="Jaipur"><span class="destination-origin">FROM DELHI</span><strong>Jaipur</strong><span class="destination-detail">Forts, colour and royal charm</span><span class="destination-action">Explore route</span></button>
+  <button class="destination" type="button" data-from="Delhi" data-to="Agra"><span class="destination-origin">FROM DELHI</span><strong>Agra</strong><span class="destination-detail">Iconic heritage and timeless views</span><span class="destination-action">Explore route</span></button>
+  <button class="destination" type="button" data-from="Mumbai" data-to="Pune"><span class="destination-origin">FROM MUMBAI</span><strong>Pune</strong><span class="destination-detail">City escapes and green getaways</span><span class="destination-action">Explore route</span></button>
+  <button class="destination" type="button" data-from="Bengaluru" data-to="Mysuru"><span class="destination-origin">FROM BENGALURU</span><strong>Mysuru</strong><span class="destination-detail">Palaces, gardens and slow travel</span><span class="destination-action">Explore route</span></button>
  </div>
 </section>
 
