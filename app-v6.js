@@ -1353,6 +1353,23 @@ const bookingButton = bookingUrl
       const boardingDropMarkup = locationDetailsMarkup(boardingPoints,"pickup","Boarding points","No verified boarding locations have been supplied for this listing.") +
         locationDetailsMarkup(droppingPoints,"drop","Dropping points","No verified drop-off locations have been supplied for this listing.");
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
+      const trustStatus = isDemoBus(bus)
+        ? {label:"Demo sample",detail:"Illustrative listing only. No real operator or inventory is represented.",tone:"demo"}
+        : isVerifiedLiveBus(bus)
+          ? {label:"Live inventory verified",detail:"This listing passed BusLens provider-gateway checks for a live provider response. This is not a government accreditation or a quality certification of the operator.",tone:"verified"}
+          : isOperatorSubmittedBus(bus)
+            ? {label:"Operator-submitted · not verified",detail:"Information was submitted by an operator but has not passed BusLens live-inventory verification.",tone:"pending"}
+            : {label:"Database record · not verified",detail:"This is a stored listing record. Live availability and operator claims have not been verified by BusLens.",tone:"unverified"};
+      const trustSource = isDemoBus(bus) ? "BusLens sample data"
+        : isVerifiedLiveBus(bus) ? (getValue(bus,["providerName","provider_name","source"],"Connected provider"))
+        : isOperatorSubmittedBus(bus) ? "Operator submission"
+        : "BusLens database";
+      const trustUpdatedRaw = getValue(bus,["lastUpdated","last_updated","updated_at","updatedAt"],null);
+      const trustUpdated = trustUpdatedRaw ? formatTime(trustUpdatedRaw) : "Update time not supplied";
+      const trustPanelMarkup = '<section class="bl-trust-panel ' + trustStatus.tone + '" aria-label="Listing verification status">' +
+        '<div class="bl-trust-head"><span class="bl-trust-icon" aria-hidden="true">' + (trustStatus.tone==="verified"?"✓":trustStatus.tone==="demo"?"i":"!") + '</span><div><span class="bl-trust-kicker">BUSLENS LISTING TRANSPARENCY</span><h3>' + trustStatus.label + '</h3></div><span class="bl-trust-state">' + (trustStatus.tone==="verified"?"LIVE FEED":trustStatus.tone==="demo"?"SAMPLE":"UNVERIFIED") + '</span></div>' +
+        '<p>' + trustStatus.detail + '</p><div class="bl-trust-meta"><span><small>DATA SOURCE</small><strong>' + safeText(trustSource) + '</strong></span><span><small>LAST UPDATED</small><strong>' + safeText(trustUpdated) + '</strong></span></div>' +
+        '<div class="bl-trust-foot">BusLens verification describes the listing feed status only. Always review the operator’s terms and final details before travelling.</div></section>';
       const operatorReviews = getValue(bus, ["review_count", "reviews_count", "rating_count"], null);
       const amenityMarkup = amenityList.length
         ? amenityList.map(item => `<span class="bl-amenity-chip"><i aria-hidden="true">✓</i>${safeText(item)}</span>`).join("")
@@ -1380,6 +1397,7 @@ const bookingButton = bookingUrl
           <p class="bl-route-stops-note">Only stops supplied by the listing are shown. Confirm boarding and drop-off details with the provider.</p>
         </section>
         ${boardingDropMarkup}
+        ${trustPanelMarkup}
         <section class="bl-operator-profile">
           <div class="bl-operator-profile-head">
             <div><span class="bl-operator-profile-kicker">OPERATOR SNAPSHOT</span><h3>${safeText(getOperator(bus))}</h3><p>${safeText(getBusType(bus) || "Bus type not provided")}</p></div>
