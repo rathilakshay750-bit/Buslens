@@ -580,8 +580,21 @@ document.head.appendChild(style);
     quickDates.setAttribute("aria-label", "Quick travel date choices");
     quickDates.innerHTML = '<span class="bl-quick-dates-label">QUICK DATES</span><button type="button" data-date-offset="0">Today</button><button type="button" data-date-offset="1">Tomorrow</button><button type="button" data-date-weekend="true">This Saturday</button>';
     const dateFieldWrap = dateField.closest(".field");
-    if (dateFieldWrap) dateField.insertAdjacentElement("afterend", quickDates);
-    else {
+    if (dateFieldWrap) {
+      const dateInline = document.createElement("div");
+      dateInline.className = "date-inline";
+      dateFieldWrap.insertBefore(dateInline, dateField);
+      dateInline.append(dateField, quickDates);
+      const quickDateLayout = document.createElement("style");
+      quickDateLayout.textContent = [
+        ".date-inline{display:grid;grid-template-columns:minmax(135px,190px) minmax(0,1fr);align-items:center;gap:10px}",
+        ".date-inline>#date{width:100%;min-width:0}",
+        ".date-inline>.bl-quick-dates{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}",
+        ".date-inline>.bl-quick-dates button{flex:none;white-space:nowrap}",
+        "@media(max-width:520px){.date-inline{grid-template-columns:minmax(132px,42%) minmax(0,1fr);gap:7px}.date-inline>.bl-quick-dates{gap:5px}.date-inline>.bl-quick-dates button{padding:7px 8px;font-size:9px}}"
+      ].join("");
+      document.head.appendChild(quickDateLayout);
+    } else {
       const assurance = searchBox.querySelector(".search-assurance");
       if (assurance) assurance.insertAdjacentElement("beforebegin", quickDates);
       else searchBox.appendChild(quickDates);
@@ -1498,6 +1511,19 @@ const bookingButton = bookingUrl
           <section class="bl-journey-checklist" aria-label="Journey preparation checklist"><div class="bl-journey-checklist-head"><div><span>TRAVEL SMARTER</span><h3>Your journey checklist</h3></div><small>PREVIEW</small></div><div class="bl-journey-checklist-items"><div><i aria-hidden="true">01</i><span><strong>Confirm your boarding point</strong><small>Check the selected pickup location and provider instructions.</small></span></div><div><i aria-hidden="true">02</i><span><strong>Review reporting time</strong><small>Use the confirmed time shown on your real ticket.</small></span></div><div><i aria-hidden="true">03</i><span><strong>Keep your ticket handy</strong><small>Follow the operator’s accepted ticket and identification requirements.</small></span></div></div></section>
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
+      // Hydrate the itinerary summary explicitly from the selected sample bus.
+      const itineraryRoute = modal.querySelector(".bl-itinerary-route");
+      if (itineraryRoute) {
+        const routeParts = itineraryRoute.querySelectorAll("strong");
+        if (routeParts[0]) routeParts[0].textContent = routeFrom;
+        if (routeParts[1]) routeParts[1].textContent = routeTo;
+      }
+      const itineraryTimes = modal.querySelectorAll(".bl-itinerary-times > div > strong");
+      if (itineraryTimes[0]) itineraryTimes[0].textContent = formatTime(getDepartureValue(bus));
+      if (itineraryTimes[1]) itineraryTimes[1].textContent = formatTime(getArrivalValue(bus));
+      const itineraryMeta = modal.querySelectorAll(".bl-itinerary-meta > span");
+      if (itineraryMeta[0]) itineraryMeta[0].textContent = busType;
+      if (itineraryMeta[1]) itineraryMeta[1].textContent = String(Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))) + " passenger(s)";
       modal.classList.add("open");
       const deckScroller = modal.querySelector(".bl-decks-scroll");
       if (deckScroller) {
