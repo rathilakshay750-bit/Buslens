@@ -1519,7 +1519,7 @@ const bookingButton = bookingUrl
             <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal · 11:30 PM (sample)</option><option>${safeText(routeTo)} · City centre stop · 11:50 PM (sample)</option></select></label>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger information</h3><p>A clear passenger overview, without collecting personal information in this demo.</p></div></div><div class="bl-passenger-experience"><div class="bl-passenger-experience-head"><span>TRAVELLERS</span><strong>${Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))} passenger(s) selected</strong></div><div class="bl-passenger-cards">${Array.from({length:Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))},(_,i)=>'<div class="bl-passenger-card"><span class="bl-passenger-avatar" aria-hidden="true">'+(i+1)+'</span><div><strong>Passenger '+(i+1)+'</strong><small>Details added securely at provider checkout</small></div><span class="bl-passenger-pending">NOT ENTERED</span></div>').join("")}</div><div class="bl-passenger-privacy"><strong>Privacy by design</strong><span>No names, phone numbers, ages or identity details are requested or stored in this preview. Real passenger details should be entered only through an authorised, secure booking provider.</span></div></div></div>
-          <aside class="bl-booking-summary"><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat / berth add-ons</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div><span>Selected ${sleeper?"berths":"seats"}</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
+          <aside class="bl-booking-summary"><div class="bl-itinerary-hero"><span class="bl-itinerary-eyebrow">YOUR SAMPLE ITINERARY</span><div class="bl-itinerary-route"><strong>\${safeText(routeFrom)}</strong><span aria-hidden="true">→</span><strong>\${safeText(routeTo)}</strong></div><div class="bl-itinerary-times"><div><small>DEPARTURE</small><strong>\${safeText(formatTime(getDepartureValue(bus)))}</strong></div><i aria-hidden="true"></i><div><small>ARRIVAL</small><strong>\${safeText(formatTime(getArrivalValue(bus)))}</strong></div></div><div class="bl-itinerary-meta"><span>\${safeText(getBusType(bus)||"Bus type not supplied")}</span><span>\${Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))} passenger(s)</span></div></div><div class="bl-itinerary-stops"><div><span class="bl-itinerary-stop-dot"></span><section><small>BOARDING POINT</small><strong id="blPreviewBoardingSummary">Choose a point</strong></section></div><div><span class="bl-itinerary-stop-dot destination"></span><section><small>DROPPING POINT</small><strong id="blPreviewDroppingSummary">Choose a point</strong></section></div></div><div class="bl-itinerary-seat-row"><span>SELECTED \${sleeper?"BERTH":"SEAT"}</span><strong id="blPreviewSeat">None selected</strong></div><div class="bl-itinerary-fare-label">FARE BREAKDOWN · SAMPLE ONLY</div><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat / berth add-ons</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
           <section class="bl-journey-checklist" aria-label="Journey preparation checklist"><div class="bl-journey-checklist-head"><div><span>TRAVEL SMARTER</span><h3>Your journey checklist</h3></div><small>PREVIEW</small></div><div class="bl-journey-checklist-items"><div><i aria-hidden="true">01</i><span><strong>Confirm your boarding point</strong><small>Check the selected pickup location and provider instructions.</small></span></div><div><i aria-hidden="true">02</i><span><strong>Review reporting time</strong><small>Use the confirmed time shown on your real ticket.</small></span></div><div><i aria-hidden="true">03</i><span><strong>Keep your ticket handy</strong><small>Follow the operator’s accepted ticket and identification requirements.</small></span></div></div></section>
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
@@ -2459,3 +2459,34 @@ console.log("BusLens V6 Search Controller Loaded.");
  @media(max-width:420px){.bl-passenger-card{padding:9px}.bl-passenger-pending{font-size:7px}}
  `;document.head.appendChild(style);
 })();
+
+/* Premium itinerary-style booking summary */
+.bl-booking-summary{gap:11px;padding:0;overflow:hidden}
+.bl-itinerary-hero{padding:17px 17px 14px;background:linear-gradient(135deg,#123f35 0%,#176c53 58%,#2c8766 100%);color:#fff}
+.bl-itinerary-eyebrow{font-size:8px;font-weight:950;letter-spacing:1.4px;opacity:.78}
+.bl-itinerary-route{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.bl-itinerary-route strong{font-size:20px;letter-spacing:-.5px}
+.bl-itinerary-route>span{font-size:16px;opacity:.75}
+.bl-itinerary-times{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:9px;margin-top:17px}
+.bl-itinerary-times>div{display:grid;gap:4px}
+.bl-itinerary-times small{font-size:8px;letter-spacing:1px;opacity:.72;font-weight:900}
+.bl-itinerary-times strong{font-size:17px}
+.bl-itinerary-times>i{height:1px;background:rgba(255,255,255,.48)}
+.bl-itinerary-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.bl-itinerary-meta span{padding:5px 8px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(255,255,255,.1);font-size:9px}
+.bl-itinerary-stops{display:grid;gap:0;padding:15px 16px 7px}
+.bl-itinerary-stops>div{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.bl-itinerary-stops>div+div{margin-top:8px}
+.bl-itinerary-stop-dot{flex:none;width:9px;height:9px;margin:4px 0 0;border:2px solid #16865d;border-radius:50%;box-shadow:0 0 0 3px rgba(22,134,93,.1)}
+.bl-itinerary-stop-dot.destination{border-color:#d18a45;box-shadow:0 0 0 3px rgba(209,138,69,.12)}
+.bl-itinerary-stops section{display:grid;gap:4px;min-width:0}
+.bl-itinerary-stops section small{font-size:8px;letter-spacing:.9px;color:var(--muted,#718096);font-weight:900}
+.bl-itinerary-stops section strong{font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.bl-itinerary-seat-row{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid var(--line,#e1e8ed);border-bottom:1px solid var(--line,#e1e8ed);font-size:10px}
+.bl-itinerary-seat-row span{font-size:8px;letter-spacing:.8px;color:var(--muted,#718096);font-weight:900}
+.bl-itinerary-fare-label{padding:2px 16px 0;font-size:8px;letter-spacing:1px;font-weight:950;color:var(--muted,#718096)}
+.bl-booking-summary>div:not(.bl-itinerary-hero):not(.bl-itinerary-stops):not(.bl-itinerary-seat-row){margin-left:16px;margin-right:16px}
+.bl-booking-summary .bl-booking-total{margin:0!important;padding:13px 16px!important;border-top:1px solid var(--line,#dce4eb);background:rgba(22,134,93,.07);font-size:14px}
+.dark .bl-itinerary-hero{background:linear-gradient(135deg,#102f2b 0%,#14513f 58%,#1e654d 100%)}
+.dark .bl-booking-summary .bl-booking-total{background:rgba(22,134,93,.13)}
+@media(max-width:420px){.bl-itinerary-route strong{font-size:18px}.bl-itinerary-times strong{font-size:15px}}
