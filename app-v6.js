@@ -922,10 +922,10 @@ const bookingButton = bookingUrl
         <section class="bl-details-summary" style="padding:16px;margin:0 0 16px;border:1px solid var(--border-color,#e5e7eb);border-radius:14px;background:var(--surface-soft,#f8fafc)">
           <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px">${demoListing ? "DEMO JOURNEY · NOT BOOKABLE" : isVerifiedLiveBus(bus) ? "LIVE-VERIFIED JOURNEY" : "JOURNEY INFORMATION"}</div>
           <div style="font-size:19px;font-weight:800;line-height:1.35">${safeText(routeFrom)} <span aria-hidden="true">→</span> ${safeText(routeTo)}</div>
-          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px">
-            <div><strong style="display:block;font-size:18px">${safeText(formatTime(getDepartureValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">DEPARTURE</span></div>
-            <div style="text-align:center"><span style="display:block;font-size:12px;font-weight:700">${safeText(formatDuration(getDuration(bus)))}</span><span style="font-size:10px;opacity:.7">DURATION</span></div>
-            <div style="text-align:right"><strong style="display:block;font-size:18px">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">ARRIVAL</span></div>
+          <div class="bl-details-timeline" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-top:18px">
+            <div style="min-width:0"><strong style="display:block;font-size:18px">${safeText(formatTime(getDepartureValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">DEPARTURE</span></div>
+            <div style="min-width:0;text-align:center;padding-top:2px"><span style="display:block;font-size:12px;font-weight:700;margin-bottom:10px">${safeText(formatDuration(getDuration(bus)))}</span><span class="bl-route-track" aria-hidden="true" style="display:block;width:100%"><i></i></span><span style="display:block;font-size:10px;opacity:.7;margin-top:7px">JOURNEY</span></div>
+            <div style="min-width:0;text-align:right"><strong style="display:block;font-size:18px">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">ARRIVAL</span></div>
           </div>
         </section>
         <h3 style="font-size:14px;margin:0 0 8px">Bus and fare information</h3>
