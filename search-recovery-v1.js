@@ -105,7 +105,7 @@ import { searchBuses } from "./backend.js?v=14";
       $("#to")?.focus();
       return;
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       status("Please choose a valid travel date.");
       return;
     }
