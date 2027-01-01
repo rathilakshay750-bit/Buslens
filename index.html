@@ -181,7 +181,7 @@ body.dark .tile:nth-child(3n+2) .emoji{background:#4a3932}
 body.dark .tile:nth-child(3n) .emoji{background:#40364e}
 
 </style>
-<link rel="stylesheet" href="./premium-theme.css?v=2">
+<link rel="stylesheet" href="./premium-theme.css?v=3">
 </head>
 <body>
 <div class="season-banner" id="seasonBanner" aria-live="polite"><span id="seasonMessage"></span></div>
@@ -192,7 +192,15 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
   <nav class="navlinks" aria-label="Main navigation">
    <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
   </nav>
-  <div class="nav-actions"><button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">☀️ / 🌙</button></div>
+  <div class="nav-actions">
+   <label class="bl-language-wrap" for="blLanguage"> <span class="bl-language-icon" aria-hidden="true">◎</span>
+    <select id="blLanguage" aria-label="Choose language">
+     <option value="en" selected>EN</option>
+     <option value="hi" disabled>हिन्दी · Coming soon</option>
+    </select>
+   </label>
+   <button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">☀️ / 🌙</button>
+  </div>
  </div>
 </header>
 
