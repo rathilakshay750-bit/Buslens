@@ -456,7 +456,6 @@ if (features) {
    ELEMENT REFERENCES
    ========================================= */
 
-const cityBox = section.querySelector("#rdCities");
 const routeBox = section.querySelector("#rdRoutes");
 const operatorBox = section.querySelector("#rdOperators");
 const searchInput = section.querySelector("#rdSearch");
@@ -465,61 +464,6 @@ const updatedLabel = section.querySelector("#rdUpdated");
 
 let routes = [];
 let operators = [];
-
-/* =========================================
-   CITY CARDS
-   ========================================= */
-
-function createCityCard(city) {
-  const card = document.createElement("article");
-  card.className = "rd-city-card";
-
-  const img = document.createElement("img");
-  img.alt = `${city.name} landmark`;
-  img.loading = "eager";
-  img.decoding = "async";
-
-  img.addEventListener("error", () => {
-    img.remove();
-  });
-
-  img.src = cityImageUrl(city);
-
-  const name = document.createElement("div");
-  name.className = "rd-city-name";
-  name.textContent = city.name;
-
-  const credit = document.createElement("a");
-  credit.className = "rd-city-credit";
-  credit.href = city.credit;
-  credit.target = "_blank";
-  credit.rel = "noopener noreferrer";
-  credit.textContent = "Photo source";
-
-  card.append(img, name, credit);
-
-  return card;
-}
-
-function renderCities() {
-  const query = searchInput.value.trim().toLowerCase();
-
-  cityBox.replaceChildren();
-
-  const matches = CITY_DATA.filter(city =>
-    city.name.toLowerCase().includes(query) ||
-    city.aliases.some(alias => alias.includes(query))
-  );
-
-  if (!matches.length) {
-    showEmpty(cityBox, "No matching cities found.");
-    return;
-  }
-
-  matches.forEach(city => {
-    cityBox.append(createCityCard(city));
-  });
-}
 
 /* =========================================
    ROUTE PHOTO PANELS
@@ -711,8 +655,6 @@ function useRoute(route) {
 function render() {
   const query = searchInput.value.trim().toLowerCase();
 
-  renderCities();
-
   const matchingRoutes = routes.filter(route =>
     `${route.source || ""} ${route.destination || ""}`
       .toLowerCase()
@@ -820,5 +762,4 @@ async function loadDirectory() {
 searchInput.addEventListener("input", render);
 refreshButton.addEventListener("click", loadDirectory);
 
-renderCities();
 loadDirectory();
