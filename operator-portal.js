@@ -1,4 +1,4 @@
-import { supabase, getCurrentUser } from "./backend.js?v=13";
+import { supabase, getCurrentUser } from "./backend.js?v=14";
 
 const style = document.createElement("style");
 
@@ -723,19 +723,16 @@ async function loadTrips(operator) {
 
 function addPortalButton() {
   if (document.getElementById("blOperatorButton")) return;
-
-  const actions = document.querySelector(".topbar .nav-actions");
-  if (!actions) return;
-
-  const button = make("button", "Operator Portal");
+  const footer = document.querySelector(".footer-bottom");
+  if (!footer) return;
+  const button = make("button", "For bus operators", "bl-footer-operator-link");
   button.id = "blOperatorButton";
-
+  button.type = "button";
   button.addEventListener("click", async () => {
     modal.classList.add("open");
     await loadPortal();
   });
-
-  actions.appendChild(button);
+  footer.appendChild(button);
 }
 
 if (document.readyState === "loading") {
