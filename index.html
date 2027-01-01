@@ -196,13 +196,14 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
  </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="homeHero">
+ <div class="hero-photo" id="heroPhoto" aria-hidden="true"></div>
  <div class="ambient" id="ambient" aria-hidden="true"></div>
  <div class="hero-inner">
   <div>
-   <span class="eyebrow">✦ THE SMARTER WAY TO TRAVEL</span>
-   <h1>Your journey.<br><em>Your choice.</em><br>One BusLens.</h1>
-   <p class="hero-copy">Compare bus operators, discover better fares and choose the journey that suits you. Your complete bus travel companion.</p>
+   <span class="eyebrow" id="heroEyebrow">✦ THE SMARTER WAY TO TRAVEL</span>
+   <h1 id="heroTitle">Your journey.<br><em>Your choice.</em><br>One BusLens.</h1>
+   <p class="hero-copy" id="heroCopy">Compare bus operators, discover better fares and choose the journey that suits you. Your complete bus travel companion.</p>
    <div class="hero-cta"><a class="cta-primary" href="#compare">Explore journeys <span>→</span></a><a class="cta-secondary" href="#destinations">Discover routes</a></div>
    <div class="stats">
     <div><strong>One search</strong><small>Multiple options</small></div>
@@ -346,36 +347,46 @@ body.dark .tile:nth-child(3n) .emoji{background:#40364e}
   const year = Number(parts.year), month = Number(parts.month), day = Number(parts.day);
   const today = `${parts.year}-${parts.month}-${parts.day}`;
 
-  // Update these date ranges each year for lunar-calendar festivals such as Holi and Diwali.
-  // Format: { start: "YYYY-MM-DD", end: "YYYY-MM-DD", event: "holi"|"diwali", message: "..." }
-  const festivalSchedule = [
-    // Example for annual editing:
-    // { start: "2027-03-XX", end: "2027-03-XX", event: "holi", message: "Happy Holi! Add a little colour to every journey." },
-    // { start: "2027-10-XX", end: "2027-10-XX", event: "diwali", message: "Happy Diwali! May every journey shine bright." }
+  // Occasion-aware homepage scenes. Festival dates are maintained annually;
+  // moon-sighting observances use a small window because dates can shift by a day.
+  const occasions = [
+    {from:"01-01",to:"01-02",event:"newyear",label:"✨ HAPPY NEW YEAR",title:"New year.<br><em>New roads.</em><br>New stories.",copy:"Start the year with a change of scene. Find your next journey with BusLens.",message:"A new year, new roads and new adventures. Happy New Year!",photo:"https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1800&q=85"},
+    {from:"01-13",to:"01-15",event:"pongal",label:"🌾 HARVEST FESTIVAL",title:"Celebrate the season.<br><em>Explore somewhere</em><br>new.",copy:"Make the most of the festive break. Compare journeys and plan a visit with BusLens.",message:"Warm wishes for Lohri, Makar Sankranti and Pongal.",photo:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=85"},
+    {from:"01-24",to:"01-26",event:"republic",label:"🇮🇳 HAPPY REPUBLIC DAY",title:"One country.<br><em>Countless journeys.</em>",copy:"Celebrate the places, people and journeys that bring India together.",message:"Celebrating the spirit of India. Happy Republic Day!",photo:"https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1800&q=85"},
+    {from:"03-08",to:"03-10",event:"eid",label:"🌙 EID MUBARAK",title:"Make time for<br><em>the people</em><br>who matter.",copy:"Plan a thoughtful visit and compare your bus journey options with BusLens.",message:"Eid Mubarak. Wishing you a joyful celebration and safe journeys.",photo:"https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1800&q=85"},
+    {from:"03-21",to:"03-24",event:"holi",label:"🎨 HAPPY HOLI",title:"Add colour<br><em>to your next</em><br>getaway.",copy:"Bring everyone together this Holi. Find a route and plan your festive trip.",message:"Happy Holi! May your journeys be as colourful as the festival.",photo:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=85"},
+    {from:"05-16",to:"05-18",event:"eid",label:"🌙 EID MUBARAK",title:"Good moments<br><em>are worth</em><br>the journey.",copy:"Celebrate together. Compare available journeys before you make your plans.",message:"Eid Mubarak. Wishing you peace, happiness and safe travels.",photo:"https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1800&q=85"},
+    {from:"08-13",to:"08-15",event:"independence",label:"🇮🇳 HAPPY INDEPENDENCE DAY",title:"Freedom to go.<br><em>Places to discover.</em>",copy:"Celebrate the journeys that connect us. Explore routes across India with BusLens.",message:"Celebrating freedom and the journeys that unite us. Happy Independence Day!",photo:"https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=1800&q=85"},
+    {from:"09-03",to:"09-05",event:"ganesh",label:"🙏 GANESH CHATURTHI",title:"A fresh start.<br><em>A meaningful</em><br>journey.",copy:"Wishing you a wonderful celebration. Plan your next visit with BusLens.",message:"Ganpati Bappa Morya! Wishing you a joyful celebration.",photo:"https://images.unsplash.com/photo-1604608672516-9f2c5f5f6b3f?auto=format&fit=crop&w=1800&q=85"},
+    {from:"10-06",to:"10-10",event:"dussehra",label:"✨ FESTIVE GETAWAYS",title:"Let the festive<br><em>season take</em><br>you places.",copy:"Make plans for the festive season. Compare routes and discover somewhere new.",message:"Festive season is here. Make time for the journeys that matter.",photo:"https://images.unsplash.com/photo-1606293926075-69a00dbpex?auto=format&fit=crop&w=1800&q=85"},
+    {from:"10-27",to:"10-31",event:"diwali",label:"🪔 HAPPY DIWALI",title:"Light up your<br><em>journey home.</em>",copy:"This Diwali, make every reunion special. Explore bus options for your festive travel.",message:"Happy Diwali! Wishing you light, happiness and safe journeys.",photo:"https://images.unsplash.com/photo-1605640840605-14ac1855827b?auto=format&fit=crop&w=1800&q=85"},
+    {from:"12-20",to:"12-26",event:"christmas",label:"🎄 SEASON'S GREETINGS",title:"Make this season<br><em>one to remember.</em>",copy:"Find your festive escape or plan a trip home. Your next journey starts with BusLens.",message:"Season's greetings! Wishing you joyful holidays and wonderful journeys.",photo:"https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1800&q=85"}
   ];
-
-  let season = "winter", seasonMessage = "Winter journeys, warmer memories.";
-  if (month >= 3 && month <= 3) { season = "spring"; seasonMessage = "Spring is in the air. Find a fresh place to explore."; }
-  else if (month >= 4 && month <= 6) { season = "summer"; seasonMessage = "Summer journeys are calling. Plan your next getaway."; }
-  else if (month >= 7 && month <= 9) { season = "monsoon"; seasonMessage = "Monsoon journeys. Take the scenic route."; }
-  else if (month >= 10 && month <= 11) { season = "autumn"; seasonMessage = "A new season, a new place to discover."; }
-
-  let event = "";
-  if (month === 12 && day >= 29 || month === 1 && day <= 2) {
-    event = "newyear"; seasonMessage = "A new year, new roads and new adventures. Happy New Year!";
-  } else if (month === 1 && day === 26) {
-    event = "republic"; seasonMessage = "Celebrating the spirit of India. Happy Republic Day!";
-  } else if (month === 8 && day === 15) {
-    event = "independence"; seasonMessage = "Celebrating freedom and the journeys that unite us. Happy Independence Day!";
-  } else if (month === 10 && day === 2) {
-    event = "republic"; seasonMessage = "Remembering the values that move our nation forward.";
-  }
-
-  const scheduled = festivalSchedule.find(item => today >= item.start && today <= item.end);
-  if (scheduled) { event = scheduled.event; seasonMessage = scheduled.message; }
-
+  const mmdd = `${parts.month}-${parts.day}`;
+  const activeOccasion = occasions.find(item => mmdd >= item.from && mmdd <= item.to);
+  const seasonalScenes = {
+    winter:{label:"❄ WINTER GETAWAYS",title:"Find your<br><em>winter escape.</em>",copy:"Cooler days, cosy destinations and new places to discover. Start planning with BusLens.",photo:"https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1800&q=85",message:"Winter journeys, warmer memories."},
+    spring:{label:"🌸 SPRING JOURNEYS",title:"A fresh season.<br><em>A fresh view.</em>",copy:"Take a little break, discover a new destination and compare your bus options.",photo:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=85",message:"Spring is in the air. Find a fresh place to explore."},
+    summer:{label:"☀ SUMMER GETAWAYS",title:"Your summer.<br><em>Your next escape.</em>",copy:"Make room for a little adventure. Discover routes and compare journeys with BusLens.",photo:"https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1800&q=85",message:"Summer journeys are calling. Plan your next getaway."},
+    monsoon:{label:"🌧 MONSOON ESCAPES",title:"Take the scenic<br><em>route.</em>",copy:"A change of scenery is always a good idea. Explore your next journey with BusLens.",photo:"https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1800&q=85",message:"Monsoon journeys. Take the scenic route."},
+    autumn:{label:"🍂 AUTUMN EXPLORING",title:"A new season.<br><em>Somewhere new.</em>",copy:"Find a reason to explore. Compare bus routes and plan your next break.",photo:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=85",message:"A new season, a new place to discover."}
+  };
+  let season = "winter";
+  if (month === 3) season = "spring";
+  else if (month >= 4 && month <= 6) season = "summer";
+  else if (month >= 7 && month <= 9) season = "monsoon";
+  else if (month >= 10 && month <= 11) season = "autumn";
+  const scene = activeOccasion || seasonalScenes[season];
+  const event = activeOccasion ? activeOccasion.event : "";
+  seasonMessage = scene.message;
   document.body.dataset.season = season;
   if (event) document.body.dataset.event = event;
+  // Apply the current occasion/season artwork and copy on every page visit.
+  const hero = document.getElementById("homeHero");
+  hero.style.setProperty("--hero-photo", `url("${scene.photo}")`);
+  document.getElementById("heroEyebrow").textContent = scene.label;
+  document.getElementById("heroTitle").innerHTML = scene.title;
+  document.getElementById("heroCopy").textContent = scene.copy;
   const banner = document.getElementById("seasonBanner");
   document.getElementById("seasonMessage").textContent = seasonMessage;
   banner.classList.add("show");
