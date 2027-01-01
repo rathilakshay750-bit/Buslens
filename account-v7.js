@@ -319,7 +319,6 @@ dashboardStyle.textContent = `
     border-radius:9px;
   }
 }
-`;
 
 
 #blDashboard .bl-account-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -334,6 +333,8 @@ body.dark #blDashboard .dash-card p{color:#a2b1c8}
 body.dark #blDashboard .dash-nav button{color:#edf4ff}
 body.dark #blDashboard .dash-nav button.active{background:#203b64;color:#a8c7ff}
 body.dark #blDashboard .dash-bottom button{background:#192a42;color:#edf4ff}
+
+`;
 
 document.head.appendChild(dashboardStyle);
 
