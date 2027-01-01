@@ -63,16 +63,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .search-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
 .search-heading h3{margin:0;font-size:20px;letter-spacing:-.5px}
 .search-heading span{font-size:11px;color:var(--muted);font-weight:700}
-.searchgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.searchgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:end}
 .route-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;align-items:end;min-width:0}
 .route-fields .field{min-width:0}
 .route-swap{width:40px;height:40px;margin:0 0 4px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .18s}
 .route-swap:hover{color:#087c58;border-color:#20aa7b;background:#eaf8f1;transform:rotate(180deg)}
-.searchgrid .date-field{grid-column:2;grid-row:2}
-.searchgrid .travellers-field{grid-column:1/-1;grid-row:3}
-.searchgrid button.primary{grid-column:1/-1;grid-row:4;width:100%;min-height:50px}
-@media(max-width:950px){.searchgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.route-fields{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.searchgrid .date-field{grid-column:2;grid-row:2}.searchgrid .travellers-field{grid-column:1/-1;grid-row:3}.searchgrid button.primary{grid-column:1/-1;grid-row:4}.route-swap{grid-column:auto;grid-row:auto}}
-@media(max-width:520px){.search-wrap{padding:0 13px}.searchbox{padding:17px;border-radius:19px}.search-heading{align-items:flex-start;flex-direction:column;gap:3px;margin-bottom:14px}.search-heading h3{font-size:19px}.route-fields{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route-swap{width:32px;height:32px;font-size:18px;margin-bottom:6px}.route-fields .field{padding:10px 8px}.route-fields .field label{font-size:8px}.route-fields .field input{font-size:12px}.searchgrid .date-field{grid-column:2;grid-row:2}.searchgrid .travellers-field{grid-row:3}.searchgrid button.primary{grid-row:4}}
+.searchgrid .date-field,.searchgrid .travellers-field,.searchgrid button.primary{grid-column:1/-1;width:100%}
+.date-inline{display:grid;grid-template-columns:minmax(145px,190px) minmax(0,1fr);align-items:center;gap:12px}
+.date-inline>input{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:10px;font-weight:750}
+.quick-dates{display:flex;align-items:center;gap:7px;min-width:0;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:thin}
+.quick-dates button{flex:none;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);padding:8px 11px;font-size:10px;font-weight:800;white-space:nowrap}
+.quick-dates button:hover,.quick-dates button:focus-visible{border-color:#16865d;color:#16865d;background:rgba(22,134,93,.07)}
+.searchgrid button.primary{min-height:50px}
+@media(max-width:520px){.search-wrap{padding:0 13px}.searchbox{padding:17px;border-radius:19px}.search-heading{align-items:flex-start;flex-direction:column;gap:3px;margin-bottom:14px}.search-heading h3{font-size:19px}.route-fields{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route-swap{width:32px;height:32px;font-size:18px;margin-bottom:6px}.route-fields .field{padding:10px 8px}.route-fields .field label{font-size:8px}.route-fields .field input{font-size:12px}.date-inline{grid-template-columns:minmax(0,1fr);gap:7px}.quick-dates{width:100%}.searchgrid .travellers-field{grid-column:1/-1}.searchgrid button.primary{grid-column:1/-1}}
 
 .route-swap{width:34px;height:34px;margin-bottom:11px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .18s}
 .route-swap:hover{color:#087c58;border-color:#20aa7b;background:#eaf8f1;transform:rotate(180deg)}
@@ -310,7 +313,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
    <datalist id="blIndianCities">
     <option value="Agra"><option value="Ahmedabad"><option value="Ajmer"><option value="Amritsar"><option value="Bengaluru"><option value="Bhopal"><option value="Bhubaneswar"><option value="Chandigarh"><option value="Chennai"><option value="Coimbatore"><option value="Dehradun"><option value="Delhi"><option value="Gurugram"><option value="Guwahati"><option value="Hyderabad"><option value="Indore"><option value="Jaipur"><option value="Jaisalmer"><option value="Jodhpur"><option value="Kanpur"><option value="Kochi"><option value="Kolkata"><option value="Lucknow"><option value="Manali"><option value="Mumbai"><option value="Mysuru"><option value="Nagpur"><option value="Nashik"><option value="Noida"><option value="Patna"><option value="Pune"><option value="Rishikesh"><option value="Surat"><option value="Thiruvananthapuram"><option value="Udaipur"><option value="Varanasi"><option value="Vijayawada"><option value="Visakhapatnam">
    </datalist>
-   <div class="field date-field"><label for="date">TRAVEL DATE</label><input id="date" type="date" required></div>
+   <div class="field date-field"><label for="date">TRAVEL DATE</label><div class="date-inline"><input id="date" type="date" required><div class="quick-dates" aria-label="Quick travel dates"><button type="button" data-date-offset="0">Today</button><button type="button" data-date-offset="1">Tomorrow</button><button type="button" data-date-saturday="true">This Saturday</button></div></div></div>
    <div class="field travellers-field"><label for="travellers">NO. OF TRAVELLERS</label><select id="travellers"><option value="1">1 passenger</option><option value="2">2 passengers</option><option value="3">3 passengers</option><option value="4">4 passengers</option><option value="5">5+ passengers</option></select></div>
    <button class="primary" type="submit">Find my bus&nbsp; →</button>
   </form>
@@ -473,6 +476,22 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
   tomorrow.setDate(tomorrow.getDate() + 1);
   const dateValue = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,"0")}-${String(tomorrow.getDate()).padStart(2,"0")}`;
   document.getElementById("date").value = dateValue;
+
+  // Quick-date chips use local calendar dates and respect the date input's minimum.
+  document.querySelectorAll(".quick-dates button").forEach(button => {
+    button.addEventListener("click", () => {
+      const chosen = new Date();
+      if (button.dataset.dateSaturday === "true") {
+        const daysUntilSaturday = (6 - chosen.getDay() + 7) % 7;
+        chosen.setDate(chosen.getDate() + daysUntilSaturday);
+      } else {
+        chosen.setDate(chosen.getDate() + Number(button.dataset.dateOffset || 0));
+      }
+      const value = [chosen.getFullYear(),String(chosen.getMonth()+1).padStart(2,"0"),String(chosen.getDate()).padStart(2,"0")].join("-");
+      document.getElementById("date").value = value;
+      document.querySelectorAll(".quick-dates button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    });
+  });
 
   // Destination shortcuts
   document.querySelectorAll(".destination").forEach(button => {
