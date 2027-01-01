@@ -445,9 +445,13 @@ document.head.appendChild(style);
     quickDates.className = "bl-quick-dates";
     quickDates.setAttribute("aria-label", "Quick travel date choices");
     quickDates.innerHTML = '<span class="bl-quick-dates-label">QUICK DATES</span><button type="button" data-date-offset="0">Today</button><button type="button" data-date-offset="1">Tomorrow</button><button type="button" data-date-weekend="true">This Saturday</button>';
-    const assurance = searchBox.querySelector(".search-assurance");
-    if (assurance) assurance.insertAdjacentElement("beforebegin", quickDates);
-    else searchBox.appendChild(quickDates);
+    const dateFieldWrap = dateField.closest(".field");
+    if (dateFieldWrap) dateField.insertAdjacentElement("afterend", quickDates);
+    else {
+      const assurance = searchBox.querySelector(".search-assurance");
+      if (assurance) assurance.insertAdjacentElement("beforebegin", quickDates);
+      else searchBox.appendChild(quickDates);
+    }
     const toLocalISO = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
     const refreshActive = () => {
       quickDates.querySelectorAll("button").forEach(button => {
@@ -478,7 +482,7 @@ document.head.appendChild(style);
   if (!document.querySelector("#blQuickDateStyles")) {
     const quickStyle = document.createElement("style");
     quickStyle.id = "blQuickDateStyles";
-    quickStyle.textContent = '.bl-quick-dates{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:13px 0 0}.bl-quick-dates-label{font-size:9px;font-weight:900;letter-spacing:1px;color:var(--muted);margin-right:3px}.bl-quick-dates button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:750;cursor:pointer;transition:all .18s}.bl-quick-dates button:hover,.bl-quick-dates button.is-active{border-color:#15966d;background:#e8f7f0;color:#08774f}.dark .bl-quick-dates button:hover,.dark .bl-quick-dates button.is-active{background:#153d32;color:#83e6bd}.bl-quick-dates button:focus-visible{outline:2px solid #15966d;outline-offset:2px}@media(max-width:600px){.bl-quick-dates{gap:6px}.bl-quick-dates button{padding:7px 10px}}';
+    quickStyle.textContent = '.bl-quick-dates{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 0;width:100%;max-width:100%;box-sizing:border-box}.bl-quick-dates-label{flex:0 0 100%;font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);margin:0 0 1px}.bl-quick-dates button{border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:var(--surface);color:var(--text);font-size:9px;line-height:1.2;font-weight:750;cursor:pointer;transition:all .18s;white-space:nowrap}.bl-quick-dates button:hover,.bl-quick-dates button.is-active{border-color:#15966d;background:#e8f7f0;color:#08774f}.dark .bl-quick-dates button:hover,.dark .bl-quick-dates button.is-active{background:#153d32;color:#83e6bd}.bl-quick-dates button:focus-visible{outline:2px solid #15966d;outline-offset:2px}.searchgrid>.field:has(#date){align-self:stretch}.searchgrid>.field:has(#date) #date{display:block;width:100%;min-width:0;box-sizing:border-box}@media(max-width:950px){.searchgrid>.field:has(#date) .bl-quick-dates{gap:4px}.searchgrid>.field:has(#date) .bl-quick-dates button{padding:5px 6px;font-size:8px}}';
     document.head.appendChild(quickStyle);
   }
 })();
