@@ -227,12 +227,24 @@ style.textContent = `
   background: #087c51;
 }
 .bl-details-btn { margin:10px 0 0; padding:10px 14px; border:1px solid #2563eb; border-radius:9px; background:transparent; color:#2563eb; font-weight:700; cursor:pointer; }
-#blJourneyDetails { display:none; position:fixed; inset:0; z-index:100000; padding:16px; background:rgba(15,23,42,.72); align-items:center; justify-content:center; overflow-y:auto; }
+#blJourneyDetails { display:none; position:fixed; inset:0; z-index:100000; padding:16px; background:rgba(7,18,36,.76); backdrop-filter:blur(9px); align-items:center; justify-content:center; overflow-y:auto; }
 #blJourneyDetails.open { display:flex; }
-#blJourneyDetails .bl-details-panel { width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-sizing:border-box; padding:22px; border-radius:18px; background:var(--card,#fff); color:var(--text,#172033); }
-#blJourneyDetails .bl-details-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #e2e8f0; }
-#blJourneyDetails .bl-details-row span:first-child { color:#64748b; }
-#blJourneyDetails .bl-details-close { float:right; padding:9px 12px; border:0; border-radius:8px; cursor:pointer; }
+#blJourneyDetails .bl-details-panel { width:100%; max-width:520px; max-height:90vh; overflow-y:auto; box-sizing:border-box; padding:25px; border:1px solid var(--line,#e0e7f1); border-radius:24px; background:var(--surface,#fff); color:var(--text,#172033); box-shadow:0 28px 90px rgba(0,0,0,.28); }
+#blJourneyDetails #blDetailsTitle{font-size:22px;letter-spacing:-.65px;margin:2px 0 19px}
+#blJourneyDetails .bl-details-close { float:right; padding:9px 13px; border:1px solid var(--line,#e0e7f1); border-radius:11px; background:var(--surface2,#f0f4fa); color:var(--text,#172033); font-size:12px;font-weight:800;cursor:pointer; }
+#blJourneyDetails .bl-details-summary{padding:19px!important;margin:0 0 20px!important;border:1px solid var(--line,#e0e7f1)!important;border-radius:19px!important;background:linear-gradient(145deg,var(--surface2,#f0f4fa),var(--surface,#fff))!important}
+#blJourneyDetails .bl-details-timeline{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,.8fr) minmax(0,1fr);gap:9px;align-items:start;margin-top:22px!important}
+#blJourneyDetails .bl-details-timeline>div{min-width:0}
+#blJourneyDetails .bl-details-timeline strong{font-size:clamp(16px,4vw,21px)!important;letter-spacing:-.45px}
+#blJourneyDetails .bl-details-timeline span{font-size:9px!important;letter-spacing:.08em}
+#blJourneyDetails .bl-details-timeline .bl-route-track{height:12px;margin-top:6px;border-color:var(--muted,#8a98ad)}
+#blJourneyDetails .bl-route-track:before,#blJourneyDetails .bl-route-track:after{background:var(--surface2,#f0f4fa)}
+#blJourneyDetails .bl-details-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line,#e0e7f1);font-size:12px}
+#blJourneyDetails .bl-details-row span:first-child{color:var(--muted,#687790);font-weight:650}
+#blJourneyDetails .bl-details-row strong{text-align:right;overflow-wrap:anywhere;font-weight:800}
+#blJourneyDetails .bl-details-row:nth-of-type(odd){background:transparent}
+#blJourneyDetails .bl-demo-warning{padding:13px 14px;border:1px solid #f0d99a;border-radius:13px;background:#fff8e5;color:#75551a;font-size:11px;line-height:1.6}
+@media(max-width:480px){#blJourneyDetails{padding:10px}#blJourneyDetails .bl-details-panel{padding:18px;border-radius:20px}#blJourneyDetails .bl-details-timeline{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:5px}#blJourneyDetails .bl-details-row{gap:8px;font-size:11px}}
 .bl-empty {
   padding: 24px;
   text-align: center;
@@ -919,13 +931,13 @@ const bookingButton = bookingUrl
       const routeTo = getRouteName(bus, "destination", "Not specified");
       const demoListing = isDemoBus(bus);
       body.innerHTML = `
-        <section class="bl-details-summary" style="padding:16px;margin:0 0 16px;border:1px solid var(--border-color,#e5e7eb);border-radius:14px;background:var(--surface-soft,#f8fafc)">
-          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px">${demoListing ? "DEMO JOURNEY · NOT BOOKABLE" : isVerifiedLiveBus(bus) ? "LIVE-VERIFIED JOURNEY" : "JOURNEY INFORMATION"}</div>
-          <div style="font-size:19px;font-weight:800;line-height:1.35">${safeText(routeFrom)} <span aria-hidden="true">→</span> ${safeText(routeTo)}</div>
-          <div class="bl-details-timeline" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-top:18px">
-            <div style="min-width:0"><strong style="display:block;font-size:18px">${safeText(formatTime(getDepartureValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">DEPARTURE</span></div>
-            <div style="min-width:0;text-align:center;padding-top:2px"><span style="display:block;font-size:12px;font-weight:700;margin-bottom:10px">${safeText(formatDuration(getDuration(bus)))}</span><span class="bl-route-track" aria-hidden="true" style="display:block;width:100%"><i></i></span><span style="display:block;font-size:10px;opacity:.7;margin-top:7px">JOURNEY</span></div>
-            <div style="min-width:0;text-align:right"><strong style="display:block;font-size:18px">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="font-size:10px;letter-spacing:.06em;opacity:.7">ARRIVAL</span></div>
+        <section class="bl-details-summary">
+          <div style="font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#687790);margin-bottom:9px">${demoListing ? "DEMO JOURNEY · NOT BOOKABLE" : isVerifiedLiveBus(bus) ? "LIVE-VERIFIED JOURNEY" : "JOURNEY INFORMATION"}</div>
+          <div style="font-size:21px;font-weight:900;line-height:1.3;letter-spacing:-.6px">${safeText(routeFrom)} <span aria-hidden="true" style="color:var(--muted,#687790)">→</span> ${safeText(routeTo)}</div>
+          <div class="bl-details-timeline">
+            <div><strong style="display:block">${safeText(formatTime(getDepartureValue(bus)))}</strong><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:4px">DEPARTURE</span></div>
+            <div style="text-align:center;padding-top:2px"><span style="display:block;font-size:12px;font-weight:850;margin-bottom:9px;color:var(--muted,#687790)">${safeText(formatDuration(getDuration(bus)))}</span><span class="bl-route-track" aria-hidden="true"><i></i></span><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:7px">JOURNEY</span></div>
+            <div style="text-align:right"><strong style="display:block">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:4px">ARRIVAL</span></div>
           </div>
         </section>
         <h3 style="font-size:14px;margin:0 0 8px">Bus and fare information</h3>
