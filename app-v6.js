@@ -1518,8 +1518,9 @@ const bookingButton = bookingUrl
             <label class="bl-booking-select-label">BOARDING POINT<select id="blPreviewBoarding"><option>${safeText(routeFrom)} · Main bus stand · 5:30 PM (sample)</option><option>${safeText(routeFrom)} · Central pickup point · 5:50 PM (sample)</option></select></label>
             <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal · 11:30 PM (sample)</option><option>${safeText(routeTo)} · City centre stop · 11:50 PM (sample)</option></select></label>
           </div>
-          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger details</h3><p>These are normally provided through an authorised booking partner.</p></div></div><div class="bl-passenger-placeholder"><strong>Passenger information step</strong><span>No personal details are collected in this preview. A real booking would use a secure, authorised provider checkout.</span></div></div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger information</h3><p>A clear passenger overview, without collecting personal information in this demo.</p></div></div><div class="bl-passenger-experience"><div class="bl-passenger-experience-head"><span>TRAVELLERS</span><strong>${Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))} passenger(s) selected</strong></div><div class="bl-passenger-cards">${Array.from({length:Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))},(_,i)=>'<div class="bl-passenger-card"><span class="bl-passenger-avatar" aria-hidden="true">'+(i+1)+'</span><div><strong>Passenger '+(i+1)+'</strong><small>Details added securely at provider checkout</small></div><span class="bl-passenger-pending">NOT ENTERED</span></div>').join("")}</div><div class="bl-passenger-privacy"><strong>Privacy by design</strong><span>No names, phone numbers, ages or identity details are requested or stored in this preview. Real passenger details should be entered only through an authorised, secure booking provider.</span></div></div></div>
           <aside class="bl-booking-summary"><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat / berth add-ons</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div><span>Selected ${sleeper?"berths":"seats"}</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
+          <section class="bl-journey-checklist" aria-label="Journey preparation checklist"><div class="bl-journey-checklist-head"><div><span>TRAVEL SMARTER</span><h3>Your journey checklist</h3></div><small>PREVIEW</small></div><div class="bl-journey-checklist-items"><div><i aria-hidden="true">01</i><span><strong>Confirm your boarding point</strong><small>Check the selected pickup location and provider instructions.</small></span></div><div><i aria-hidden="true">02</i><span><strong>Review reporting time</strong><small>Use the confirmed time shown on your real ticket.</small></span></div><div><i aria-hidden="true">03</i><span><strong>Keep your ticket handy</strong><small>Follow the operator’s accepted ticket and identification requirements.</small></span></div></div></section>
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
       modal.classList.add("open");
@@ -2423,4 +2424,38 @@ console.log("BusLens V6 Search Controller Loaded.");
     @media(max-width:420px){.bl-live-tracking-card{padding:13px}.bl-live-tracking-head h3{font-size:14px}.bl-live-tracking-meta{grid-template-columns:1fr}}
   `;
   document.head.appendChild(style);
+})();
+
+/* PREMIUM PASSENGER EXPERIENCE AND JOURNEY CHECKLIST */
+(() => {
+ if(document.getElementById("bl-passenger-experience-style")) return;
+ const style=document.createElement("style");style.id="bl-passenger-experience-style";
+ style.textContent=`
+ .bl-passenger-experience{padding:13px;border:1px solid var(--line,#dfe7ee);border-radius:16px;background:var(--surface2,#f6f8fa)}
+ .bl-passenger-experience-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+ .bl-passenger-experience-head span{font-size:8px;font-weight:950;letter-spacing:1px;color:var(--muted,#718096)}
+ .bl-passenger-experience-head strong{font-size:10px}
+ .bl-passenger-cards{display:grid;gap:8px}
+ .bl-passenger-card{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid var(--line,#dfe7ee);border-radius:12px;background:var(--surface,#fff)}
+ .bl-passenger-avatar{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:10px;background:rgba(22,134,93,.11);color:#16865d;font-size:11px;font-weight:950}
+ .bl-passenger-card>div{display:grid;gap:3px;min-width:0;flex:1}
+ .bl-passenger-card strong{font-size:11px}.bl-passenger-card small{font-size:9px;line-height:1.4;color:var(--muted,#718096)}
+ .bl-passenger-pending{font-size:7px;font-weight:950;letter-spacing:.5px;color:var(--muted,#718096);white-space:nowrap}
+ .bl-passenger-privacy{display:grid;gap:4px;margin-top:10px;padding:11px;border-radius:11px;background:rgba(22,134,93,.07)}
+ .bl-passenger-privacy strong{font-size:10px;color:#16865d}.bl-passenger-privacy span{font-size:9px;line-height:1.55;color:var(--muted,#718096)}
+ .bl-journey-checklist{margin-top:17px;padding:15px;border:1px solid var(--line,#dfe7ee);border-radius:16px;background:var(--surface,#fff)}
+ .bl-journey-checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .bl-journey-checklist-head>div>span{font-size:8px;font-weight:950;letter-spacing:1px;color:var(--muted,#718096)}
+ .bl-journey-checklist-head h3{margin:4px 0 0;font-size:14px}
+ .bl-journey-checklist-head>small{padding:5px 7px;border-radius:7px;background:var(--surface2,#f4f6f8);font-size:8px;font-weight:900;color:var(--muted,#718096)}
+ .bl-journey-checklist-items{display:grid;gap:12px;margin-top:13px}
+ .bl-journey-checklist-items>div{display:flex;gap:10px;align-items:flex-start}
+ .bl-journey-checklist-items i{display:grid;place-items:center;flex:none;width:25px;height:25px;border-radius:8px;background:rgba(22,134,93,.1);color:#16865d;font-size:8px;font-style:normal;font-weight:950}
+ .bl-journey-checklist-items span{display:grid;gap:3px}
+ .bl-journey-checklist-items strong{font-size:10px}.bl-journey-checklist-items small{font-size:9px;line-height:1.5;color:var(--muted,#718096)}
+ .dark .bl-passenger-experience,.dark .bl-journey-checklist{background:var(--surface2,#202b39);border-color:var(--line,#334155)}
+ .dark .bl-passenger-card{background:var(--surface,#17212e);border-color:var(--line,#334155)}
+ .dark .bl-passenger-privacy{background:rgba(22,134,93,.13)}
+ @media(max-width:420px){.bl-passenger-card{padding:9px}.bl-passenger-pending{font-size:7px}}
+ `;document.head.appendChild(style);
 })();
