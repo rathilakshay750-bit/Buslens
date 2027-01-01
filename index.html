@@ -10,14 +10,14 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f3f6fb;--surface:#fff;--surface2:#f0f4fa;--text:#17243d;--muted:#687790;
-  --line:#e0e7f1;--navy:#101b35;--green:#35e0ad;--blue:#6b91ff;
-  --shadow:0 18px 55px rgba(20,42,78,.10);--hero1:#101b35;--hero2:#183c54;
-  --accent:#22c997;--accent2:#5b8cff;--festival-glow:rgba(61,222,173,.22);
+  --bg:#fbf8f3;--surface:#fffefa;--surface2:#f2f0e9;--text:#263a34;--muted:#77847c;
+  --line:#e7e5dc;--navy:#243f38;--green:#9bcbb8;--blue:#c9bce8;
+  --shadow:0 18px 55px rgba(52,72,60,.10);--hero1:#24483f;--hero2:#426e62;
+  --accent:#7eb69f;--accent2:#c6a9d9;--festival-glow:rgba(230,190,140,.25);
 }
 body.dark{
-  color-scheme:dark;--bg:#091321;--surface:#111f33;--surface2:#192a42;--text:#edf4ff;
-  --muted:#a2b1c8;--line:#2a3b55;--shadow:0 20px 55px rgba(0,0,0,.28);
+  color-scheme:dark;--bg:#17241f;--surface:#21332c;--surface2:#2a3c34;--text:#f4f1e8;
+  --muted:#b3c0b6;--line:#3a5045;--shadow:0 20px 55px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -146,6 +146,40 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .ambient{display:none!important}
 }
+
+/* BUSLENS PREMIUM PALETTE — soft sage, peach, lilac and warm cream */
+.topbar{background:rgba(35,62,53,.94);border-bottom-color:#ffffff20}
+.brand span{color:#c6e8d6}
+.hero{
+ background:
+ radial-gradient(ellipse at 88% 18%,#d9bce8aa 0,transparent 29%),
+ radial-gradient(ellipse at 12% 88%,#e8b89c88 0,transparent 34%),
+ radial-gradient(ellipse at 70% 95%,#9bcbb877 0,transparent 30%),
+ linear-gradient(125deg,#294b40 0%,#426d60 58%,#587d70 100%);
+}
+.eyebrow{background:#ffffff20;border-color:#ffffff38;color:#e1f4e8}
+.cta-primary,.primary{background:linear-gradient(120deg,#b9e1cb,#d8c6eb);color:#294239;box-shadow:0 10px 26px #1b3a2c26}
+.cta-primary:hover,.primary:hover{box-shadow:0 12px 28px #1b3a2c38}
+.field:focus-within{border-color:#a78bc6}
+.pill{background:#e6f1e8;color:#496d58}
+.tile:nth-child(3n+1) .emoji{background:#e5f0e7}
+.tile:nth-child(3n+2) .emoji{background:#f8e9df}
+.tile:nth-child(3n) .emoji{background:#eee8f6}
+.tile:hover,.feature:hover{border-color:#b6cbbd}
+.callout{background:linear-gradient(115deg,#3b5f52,#6b8270 58%,#9b819f)}
+.season-banner{background:linear-gradient(100deg,#456d5b,#a27f8c)}
+.destination:nth-child(4n+1){background:linear-gradient(145deg,#b5cdb9,#557c69)}
+.destination:nth-child(4n+2){background:linear-gradient(145deg,#e7bda7,#956d62)}
+.destination:nth-child(4n+3){background:linear-gradient(145deg,#c9b9df,#75668e)}
+.destination:nth-child(4n){background:linear-gradient(145deg,#d7c58c,#8c8054)}
+footer{background:#263f37}
+body.dark .topbar{background:rgba(24,39,33,.96)}
+body.dark .hero{background:radial-gradient(ellipse at 88% 18%,#725d8066 0,transparent 30%),radial-gradient(ellipse at 12% 88%,#b17e5d44 0,transparent 34%),linear-gradient(125deg,#20392f,#345548 62%,#3d6155)}
+body.dark .pill{background:#34483c;color:#d7eadb}
+body.dark .tile:nth-child(3n+1) .emoji{background:#30473a}
+body.dark .tile:nth-child(3n+2) .emoji{background:#4a3932}
+body.dark .tile:nth-child(3n) .emoji{background:#40364e}
+
 </style>
 <link rel="stylesheet" href="./premium-theme.css?v=1">
 </head>
