@@ -894,17 +894,21 @@ function syncAdminButton(user) {
     existing?.remove();
     return;
   }
+
+  // Keep privileged tools inside the signed-in account area, never in the public header.
+  const accountHeader = document.querySelector("#blDashboard .dash-header");
+  if (!accountHeader) return;
   if (existing) return;
-  const actions = document.querySelector(".topbar .nav-actions");
-  if (!actions) return;
+
   const button = node("button", "Admin Review");
   button.id = "blAdminButton";
   button.type = "button";
+  button.style.cssText = "margin:10px 8px 0 0;background:#ffffff;color:#17366c;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;";
   button.addEventListener("click", async () => {
     modal.classList.add("open");
     await loadApplications();
   });
-  actions.appendChild(button);
+  accountHeader.appendChild(button);
 }
 
 async function refreshAdminButton() {
