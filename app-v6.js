@@ -1849,7 +1849,26 @@ if (form) {
         );
 
         allBuses = [...providerListings, ...databaseListings];
-        showSearchStatus(getGatewayMessage(gateway));
+
+        // If no genuine inventory exists but clearly-labelled DEMO rows do,
+        // show those sample cards instead of leaving the search apparently broken.
+        // They remain visibly marked DEMO and are never treated as bookable.
+        if (allBuses.length === 0 && Array.isArray(previewRows) && previewRows.length > 0) {
+          const demoRows = previewRows
+            .filter(bus => String(bus.data_source || "").trim().toUpperCase() === "DEMO")
+            .map(bus => ({ ...bus, _buslensSource: "DEMO" }));
+          if (demoRows.length > 0) {
+            allBuses = demoRows;
+            demoMode = true;
+            const demoToggleInput = $("#blDemoMode");
+            if (demoToggleInput) demoToggleInput.checked = true;
+            showSearchStatus("No verified live inventory is connected for this route. Showing clearly labelled SAMPLE listings only — not real buses and not bookable.");
+          } else {
+            showSearchStatus(getGatewayMessage(gateway));
+          }
+        } else {
+          showSearchStatus(getGatewayMessage(gateway));
+        }
       }
 
       // Keep listings with unknown seat counts visible.
