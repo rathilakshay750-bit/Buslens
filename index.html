@@ -63,7 +63,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .search-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
 .search-heading h3{margin:0;font-size:20px;letter-spacing:-.5px}
 .search-heading span{font-size:11px;color:var(--muted);font-weight:700}
-.searchgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr) minmax(110px,.85fr) auto;gap:10px;align-items:end}
+.searchgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.route-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;align-items:end;min-width:0}
+.route-fields .field{min-width:0}
+.route-swap{width:40px;height:40px;margin:0 0 4px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .18s}
+.route-swap:hover{color:#087c58;border-color:#20aa7b;background:#eaf8f1;transform:rotate(180deg)}
+.searchgrid .date-field{grid-column:2;grid-row:2}
+.searchgrid .travellers-field{grid-column:1/-1;grid-row:3}
+.searchgrid button.primary{grid-column:1/-1;grid-row:4;width:100%;min-height:50px}
+@media(max-width:950px){.searchgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.route-fields{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.searchgrid .date-field{grid-column:2;grid-row:2}.searchgrid .travellers-field{grid-column:1/-1;grid-row:3}.searchgrid button.primary{grid-column:1/-1;grid-row:4}.route-swap{grid-column:auto;grid-row:auto}}
+@media(max-width:520px){.search-wrap{padding:0 13px}.searchbox{padding:17px;border-radius:19px}.search-heading{align-items:flex-start;flex-direction:column;gap:3px;margin-bottom:14px}.search-heading h3{font-size:19px}.route-fields{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:6px}.route-swap{width:32px;height:32px;font-size:18px;margin-bottom:6px}.route-fields .field{padding:10px 8px}.route-fields .field label{font-size:8px}.route-fields .field input{font-size:12px}.searchgrid .date-field{grid-column:2;grid-row:2}.searchgrid .travellers-field{grid-row:3}.searchgrid button.primary{grid-row:4}}
+
 .route-swap{width:34px;height:34px;margin-bottom:11px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .18s}
 .route-swap:hover{color:#087c58;border-color:#20aa7b;background:#eaf8f1;transform:rotate(180deg)}
 .search-assurance{display:flex;align-items:center;gap:7px;margin-top:14px;color:var(--muted);font-size:11px;font-weight:650}
