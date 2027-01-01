@@ -192,3 +192,98 @@ body.dark .hero .eyebrow{background:#1d3028e8;color:#e2f1e4;border-color:#587362
  .hero{background-position:58% center;padding-top:54px;padding-bottom:82px;min-height:520px}
  .hero h1{max-width:570px}
 }
+
+
+/* Unified Hopzy-inspired header: logo, language, theme and account on one line */
+.topbar .nav{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:nowrap;
+ gap:clamp(10px,2vw,24px);
+}
+.topbar .brand{flex:0 0 auto;white-space:nowrap}
+.topbar .navlinks{flex:1 1 auto;justify-content:center;min-width:0}
+.topbar .nav-actions{
+ display:flex;
+ flex:0 0 auto;
+ width:auto;
+ align-items:center;
+ justify-content:flex-end;
+ gap:8px;
+}
+.bl-language-wrap{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ min-height:40px;
+ padding:0 10px;
+ border:1px solid #ffffff38;
+ border-radius:999px;
+ background:#ffffff12;
+ color:#fff;
+}
+.bl-language-icon{font-size:17px;line-height:1}
+.bl-language-wrap select{
+ width:auto;
+ max-width:104px;
+ border:0;
+ outline:0;
+ background:transparent;
+ color:#fff;
+ font-size:12px;
+ font-weight:800;
+ cursor:pointer;
+}
+.bl-language-wrap select option{background:#fff;color:#263a34}
+#blAccountButton{
+ min-height:40px;
+ padding:9px 16px;
+ border:1px solid #f0d8c4;
+ border-radius:999px;
+ background:linear-gradient(120deg,#f0d8c4,#d9c9e9);
+ color:#29463a;
+ font-size:12px;
+ font-weight:900;
+ white-space:nowrap;
+ cursor:pointer;
+ box-shadow:0 7px 18px #142b201f;
+}
+#blAccountButton:hover{filter:brightness(1.04);transform:translateY(-1px)}
+@media(max-width:680px){
+ .topbar .nav{
+  flex-wrap:nowrap;
+  min-height:62px;
+  padding:9px 12px;
+  gap:7px;
+ }
+ .topbar .brand{font-size:20px;gap:6px;letter-spacing:-.8px}
+ .topbar .brand-mark{width:32px;height:32px;border-radius:11px;font-size:17px}
+ .topbar .navlinks{display:none}
+ .topbar .nav-actions{
+  display:flex;
+  width:auto;
+  flex:0 0 auto;
+  margin-left:auto;
+  gap:5px;
+ }
+ .topbar .nav-actions .iconbtn{
+  width:auto;
+  min-width:38px;
+  min-height:38px;
+  padding:7px 9px;
+  font-size:11px;
+  white-space:nowrap;
+ }
+ .bl-language-wrap{min-height:38px;padding:0 7px;gap:3px}
+ .bl-language-wrap select{font-size:11px;max-width:66px}
+ #blAccountButton{min-height:38px;padding:8px 10px;font-size:11px}
+}
+@media(max-width:360px){
+ .topbar .nav{padding-left:8px;padding-right:8px;gap:4px}
+ .topbar .brand{font-size:18px}
+ .topbar .brand-mark{width:29px;height:29px}
+ .topbar .nav-actions{gap:3px}
+ #blAccountButton{padding:7px 8px}
+ .topbar .nav-actions .iconbtn{padding:6px 7px}
+}
