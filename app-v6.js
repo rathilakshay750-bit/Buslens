@@ -536,9 +536,12 @@ document.head.appendChild(style);
       .searchbox .bl-quick-dates button{flex:0 0 auto!important;padding:7px 10px!important;font-size:11px!important;white-space:nowrap!important}
       .searchbox form.searchgrid>.primary{justify-self:start!important;min-width:180px!important}
       @media(max-width:700px){
-        .searchbox form.searchgrid>.date-field{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;row-gap:7px!important}
-        .searchbox form.searchgrid>.date-field>label,.searchbox form.searchgrid>.date-field>#date,.searchbox form.searchgrid>.date-field>.bl-quick-dates{grid-column:1!important;grid-row:auto!important}
-        .searchbox form.searchgrid>.date-field>.bl-quick-dates{padding:2px 0 5px!important}
+        .searchbox form.searchgrid>.date-field{grid-template-columns:minmax(112px,.78fr) minmax(0,1.22fr)!important;grid-template-rows:auto auto!important;column-gap:9px!important;row-gap:6px!important}
+        .searchbox form.searchgrid>.date-field>label{grid-column:1/-1!important;grid-row:1!important}
+        .searchbox form.searchgrid>.date-field>#date{grid-column:1!important;grid-row:2!important}
+        .searchbox form.searchgrid>.date-field>.bl-quick-dates{grid-column:2!important;grid-row:2!important;gap:5px!important;padding:2px 0 5px!important}
+        .searchbox .bl-quick-dates-label{display:none!important}
+        .searchbox form.searchgrid>.date-field>.bl-quick-dates button{padding:6px 8px!important;font-size:9px!important}
         .searchbox form.searchgrid>.primary{width:100%!important;justify-self:stretch!important}
       }
       @media(max-width:420px){
