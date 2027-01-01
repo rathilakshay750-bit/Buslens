@@ -499,7 +499,7 @@ document.head.appendChild(style);
       const chosen = new Date();
       chosen.setHours(12,0,0,0);
       if (button.dataset.dateWeekend) {
-        const daysUntilSaturday = (6 - chosen.getDay() + 7) % 7 || 7;
+        const daysUntilSaturday = (6 - chosen.getDay() + 7) % 7;
         chosen.setDate(chosen.getDate() + daysUntilSaturday);
       } else {
         chosen.setDate(chosen.getDate() + Number(button.dataset.dateOffset || 0));
@@ -519,6 +519,34 @@ document.head.appendChild(style);
     quickStyle.id = "blQuickDateStyles";
     quickStyle.textContent = '.bl-quick-dates{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px 0 0;width:100%;max-width:100%;box-sizing:border-box}.bl-quick-dates-label{flex:0 0 100%;font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);margin:0 0 1px}.bl-quick-dates button{border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:var(--surface);color:var(--text);font-size:9px;line-height:1.2;font-weight:750;cursor:pointer;transition:all .18s;white-space:nowrap}.bl-quick-dates button:hover,.bl-quick-dates button.is-active{border-color:#15966d;background:#e8f7f0;color:#08774f}.dark .bl-quick-dates button:hover,.dark .bl-quick-dates button.is-active{background:#153d32;color:#83e6bd}.bl-quick-dates button:focus-visible{outline:2px solid #15966d;outline-offset:2px}.searchgrid>.field:has(#date){align-self:stretch}.searchgrid>.field:has(#date) #date{display:block;width:100%;min-width:0;box-sizing:border-box}@media(max-width:950px){.searchgrid>.field:has(#date) .bl-quick-dates{gap:4px}.searchgrid>.field:has(#date) .bl-quick-dates button{padding:5px 6px;font-size:8px}}';
     document.head.appendChild(quickStyle);
+  }
+  /* Final search-layout overrides are appended after all base and helper styles. */
+  if (!document.querySelector("#blSearchLayoutFinalStyles")) {
+    const finalStyle = document.createElement("style");
+    finalStyle.id = "blSearchLayoutFinalStyles";
+    finalStyle.textContent = `
+      .searchbox form.searchgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
+      .searchbox form.searchgrid>.route-fields{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr)!important;gap:8px!important;align-items:center!important}
+      .searchbox form.searchgrid>.date-field,.searchbox form.searchgrid>.travellers-field,.searchbox form.searchgrid>.primary{grid-column:1/-1!important;min-width:0!important}
+      .searchbox form.searchgrid>.date-field{display:grid!important;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr)!important;grid-template-rows:auto 1fr!important;column-gap:16px!important;align-items:center!important}
+      .searchbox form.searchgrid>.date-field>label{grid-column:1!important;grid-row:1!important}
+      .searchbox form.searchgrid>.date-field>#date{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+      .searchbox form.searchgrid>.date-field>.bl-quick-dates{grid-column:2!important;grid-row:1/3!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;flex-wrap:nowrap!important;overflow-x:auto!important;margin:0!important;min-width:0!important}
+      .searchbox .bl-quick-dates-label{flex:0 0 auto!important;margin:0 2px 0 0!important;font-size:9px!important;white-space:nowrap!important}
+      .searchbox .bl-quick-dates button{flex:0 0 auto!important;padding:7px 10px!important;font-size:11px!important;white-space:nowrap!important}
+      .searchbox form.searchgrid>.primary{justify-self:start!important;min-width:180px!important}
+      @media(max-width:700px){
+        .searchbox form.searchgrid>.date-field{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;row-gap:7px!important}
+        .searchbox form.searchgrid>.date-field>label,.searchbox form.searchgrid>.date-field>#date,.searchbox form.searchgrid>.date-field>.bl-quick-dates{grid-column:1!important;grid-row:auto!important}
+        .searchbox form.searchgrid>.date-field>.bl-quick-dates{padding:2px 0 5px!important}
+        .searchbox form.searchgrid>.primary{width:100%!important;justify-self:stretch!important}
+      }
+      @media(max-width:420px){
+        .searchbox form.searchgrid>.route-fields{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)!important;gap:5px!important}
+        .searchbox form.searchgrid>.route-fields .field{padding:10px 8px!important}
+        .searchbox form.searchgrid>.route-fields .city-field input{font-size:12px!important}
+      }`;
+    document.head.appendChild(finalStyle);
   }
 })();
 
