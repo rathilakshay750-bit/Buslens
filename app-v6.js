@@ -52,43 +52,18 @@ $("#blSwapRoute")?.addEventListener("click", () => {
 });
 
 // ==========================================
-// DEMO MODE SWITCH
+// DEMO PREVIEW SWITCH — markup lives in index.html
 // ==========================================
-
-if (form && !$("#blDemoToggle")) {
-  const demoToggle = document.createElement("label");
-
-  demoToggle.id = "blDemoToggle";
-  demoToggle.style.display = "block";
-  demoToggle.style.margin = "15px 0";
-  demoToggle.style.padding = "12px";
-  demoToggle.style.borderRadius = "10px";
-  demoToggle.style.background = "#fff3cd";
-  demoToggle.style.color = "#856404";
-  demoToggle.style.fontWeight = "600";
-  demoToggle.style.cursor = "pointer";
-
-  demoToggle.innerHTML = `
-    <input type="checkbox" id="blDemoMode" style="margin-right:8px">
-    Demo Mode — show sample buses only (NOT BOOKABLE)
-  `;
-
-  form.insertAdjacentElement("afterend", demoToggle);
-
-  demoToggle.querySelector("input").addEventListener("change", event => {
-    demoMode = event.target.checked;
-
-    if (
-      fromInput?.value?.trim() &&
-      toInput?.value?.trim() &&
-      dateInput?.value
-    ) {
-      form.dispatchEvent(
-        new Event("submit", { bubbles: true, cancelable: true })
-      );
+const demoToggle = $("#blDemoMode");
+if (demoToggle) {
+  demoToggle.checked = false;
+  demoToggle.addEventListener("change", event => {
+    demoMode = Boolean(event.target.checked);
+    if (fromInput?.value?.trim() && toInput?.value?.trim() && dateInput?.value) {
+      form?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     } else if (resultsBox) {
       resultsBox.innerHTML = demoMode
-        ? `<div class="bl-empty"><p>Demo Mode is on. Enter a route and date to view sample listings.</p></div>`
+        ? '<div class="bl-empty"><p>Demo preview is on. Enter a route and travel date, then select Find my bus to view fictional sample listings.</p></div>'
         : "";
     }
   });
