@@ -721,27 +721,22 @@ async function loadTrips(operator) {
   });
 }
 
-function addPortalButton() {
-  if (document.getElementById("blOperatorButton")) return;
+function bindOperatorAccess() {
+  const link = document.getElementById("blOperatorAccessLink");
+  if (!link || link.dataset.bound === "true") return;
+  link.dataset.bound = "true";
 
-  const actions = document.querySelector(".topbar .nav-actions");
-  if (!actions) return;
-
-  const button = make("button", "Operator Portal");
-  button.id = "blOperatorButton";
-
-  button.addEventListener("click", async () => {
+  link.addEventListener("click", async event => {
+    event.preventDefault();
     modal.classList.add("open");
     await loadPortal();
   });
-
-  actions.appendChild(button);
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addPortalButton);
+  document.addEventListener("DOMContentLoaded", bindOperatorAccess);
 } else {
-  addPortalButton();
+  bindOperatorAccess();
 }
 
 console.log("BusLens Operator Portal loaded.");
