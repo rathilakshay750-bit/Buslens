@@ -122,3 +122,29 @@ button:active,.cta-primary:active,.cta-secondary:active{transform:scale(.985)}
 }
 @media(max-width:390px){.searchgrid{grid-template-columns:1fr}.searchgrid button{grid-column:auto}.grid3{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.stats{gap:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Editorial details and FAQ finish */
+.eyebrow{display:inline-flex;align-items:center}
+.destinations{gap:16px}
+.destination{min-height:180px;padding:24px}
+.destination:before{background:linear-gradient(0deg,#17271dbd,transparent 82%)}
+.destination:nth-child(1){background:linear-gradient(145deg,#91b79c,#426c57)}
+.destination:nth-child(2){background:linear-gradient(145deg,#e5b79f,#986c5c)}
+.destination:nth-child(3){background:linear-gradient(145deg,#b8a8d4,#665b7e)}
+.destination:nth-child(4){background:linear-gradient(145deg,#d8c68d,#85774e)}
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.faq-item{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:0 18px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.faq-item[open]{border-color:#b7cdb9;box-shadow:var(--shadow-lg)}
+.faq-item summary{list-style:none;cursor:pointer;padding:18px 28px 18px 0;font-size:14px;font-weight:800;position:relative;color:var(--text)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:0;top:13px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#466a51;font-size:18px}
+.faq-item[open] summary:after{content:"−"}
+.faq-item p{margin:0;padding:0 0 18px;color:var(--muted);font-size:12px;line-height:1.8}
+.callout .cta-primary{display:inline-flex;margin-top:7px;background:linear-gradient(120deg,#f0d7bd,#d8c6e9);color:#304a3c}
+body.dark .destination{filter:saturate(.8) brightness(.82)}
+@media(max-width:680px){
+ .destinations{gap:10px}.destination{min-height:145px;padding:17px 14px}
+ .faq-list{grid-template-columns:1fr;gap:10px}
+ .faq-item summary{font-size:13px}
+}
