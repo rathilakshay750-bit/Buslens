@@ -63,7 +63,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .search-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
 .search-heading h3{margin:0;font-size:20px;letter-spacing:-.5px}
 .search-heading span{font-size:11px;color:var(--muted);font-weight:700}
-.searchgrid{display:grid;grid-template-columns:1fr 1fr 1fr .85fr auto;gap:11px;align-items:end}
+.searchgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr) minmax(110px,.85fr) auto;gap:10px;align-items:end}
+.route-swap{width:34px;height:34px;margin-bottom:11px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:all .18s}
+.route-swap:hover{color:#087c58;border-color:#20aa7b;background:#eaf8f1;transform:rotate(180deg)}
+.search-assurance{display:flex;align-items:center;gap:7px;margin-top:14px;color:var(--muted);font-size:11px;font-weight:650}
+.search-assurance span{color:#15966d;font-size:14px}
+.city-field input{font-size:14px}
+.searchgrid .primary{min-height:48px}
+@media(max-width:950px){.searchgrid{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr)}.searchgrid .field:nth-of-type(3),.searchgrid .field:nth-of-type(4){grid-row:2}.searchgrid button.primary{grid-column:1/-1}.route-swap{grid-column:2;grid-row:1}}
 .field{background:var(--surface2);border:1px solid var(--line);padding:10px 13px;border-radius:13px;min-width:0;transition:border .2s,transform .2s}
 .field:focus-within{border-color:#5b8cff;transform:translateY(-2px)}
 .field label{display:block;font-size:9px;font-weight:950;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
@@ -140,7 +147,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  .hero-inner{grid-template-columns:1fr;gap:10px}.hero h1{font-size:clamp(43px,12vw,59px);letter-spacing:-2px;margin:19px 0 14px}
  .hero-copy{font-size:14px}.hero-visual{min-height:205px}.visual-orbit{width:220px}.bus-illustration{font-size:94px}
  .chip-one{left:-8%}.chip-two{right:-8%}.search-wrap{padding:0 12px}.searchbox{padding:16px;border-radius:19px}
- .search-heading{align-items:flex-start;flex-direction:column;gap:3px}.searchgrid{grid-template-columns:1fr 1fr}.searchgrid button{grid-column:1/-1;width:100%}
+ .search-heading{align-items:flex-start;flex-direction:column;gap:3px}.searchgrid{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px}.searchgrid .field:nth-of-type(3){grid-column:1/3;grid-row:2}.searchgrid .field:nth-of-type(4){grid-column:3;grid-row:2}.searchgrid button.primary{grid-column:1/-1;grid-row:3;width:100%}.route-swap{grid-column:2;grid-row:1;margin:0;align-self:center}.search-assurance{font-size:10px}
  .container{padding:0 14px;margin:40px auto}.sectionhead{align-items:flex-start}.grid3{grid-template-columns:1fr}
  .features{grid-template-columns:1fr 1fr}.destinations{grid-template-columns:1fr 1fr}.destination{min-height:178px;padding:15px;border-radius:19px}.destination strong{font-size:21px}.destination .destination-detail{font-size:11px}
  .callout{padding:24px}.callout:after{right:8px;font-size:70px;opacity:.1}
@@ -285,12 +292,17 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  <div class="searchbox">
   <div class="search-heading"><h3>Where are you heading?</h3><span>Start with a route and travel date</span></div>
   <form id="searchForm" class="searchgrid">
-   <div class="field"><label for="from">FROM</label><input id="from" placeholder="Departure city" value="Delhi" required></div>
-   <div class="field"><label for="to">TO</label><input id="to" placeholder="Destination city" value="Jaipur" required></div>
+   <div class="field city-field"><label for="from">FROM</label><input id="from" list="blIndianCities" placeholder="Departure city" value="Delhi" autocomplete="off" required></div>
+   <button class="route-swap" id="blSwapRoute" type="button" aria-label="Swap departure and destination" title="Swap cities">⇄</button>
+   <div class="field city-field"><label for="to">TO</label><input id="to" list="blIndianCities" placeholder="Destination city" value="Jaipur" autocomplete="off" required></div>
+   <datalist id="blIndianCities">
+    <option value="Agra"><option value="Ahmedabad"><option value="Ajmer"><option value="Amritsar"><option value="Bengaluru"><option value="Bhopal"><option value="Bhubaneswar"><option value="Chandigarh"><option value="Chennai"><option value="Coimbatore"><option value="Dehradun"><option value="Delhi"><option value="Gurugram"><option value="Guwahati"><option value="Hyderabad"><option value="Indore"><option value="Jaipur"><option value="Jaisalmer"><option value="Jodhpur"><option value="Kanpur"><option value="Kochi"><option value="Kolkata"><option value="Lucknow"><option value="Manali"><option value="Mumbai"><option value="Mysuru"><option value="Nagpur"><option value="Nashik"><option value="Noida"><option value="Patna"><option value="Pune"><option value="Rishikesh"><option value="Surat"><option value="Thiruvananthapuram"><option value="Udaipur"><option value="Varanasi"><option value="Vijayawada"><option value="Visakhapatnam">
+   </datalist>
    <div class="field"><label for="date">TRAVEL DATE</label><input id="date" type="date" required></div>
    <div class="field"><label for="travellers">TRAVELLERS</label><select id="travellers"><option value="1">1 passenger</option><option value="2">2 passengers</option><option value="3">3 passengers</option><option value="4">4 passengers</option><option value="5">5+ passengers</option></select></div>
    <button class="primary" type="submit">Find my bus&nbsp; →</button>
   </form>
+  <div class="search-assurance"><span>✦</span> Compare available journeys with transparent fare information.</div>
  </div>
 </div>
 
