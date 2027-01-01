@@ -191,6 +191,26 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 .bl-footer-operator-link{border:0;background:transparent;color:#b9d4e8;padding:4px 0;font:700 12px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bl-footer-operator-link:hover{color:#fff}
+
+/* Photo-led destination cards: use the city photography already in the BusLens assets. */
+.destination{
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.destination:nth-child(1){background-image:url("./assets/cities/jaipur.jpg");}
+.destination:nth-child(2){background-image:url("./assets/cities/agra.jpg");}
+.destination:nth-child(3){background-image:url("./assets/cities/pune.jpg");}
+.destination:nth-child(4){background-image:url("./assets/cities/mysuru.jpg");}
+.destination:before{
+  background:linear-gradient(180deg,rgba(8,24,43,.04) 0%,rgba(8,24,43,.12) 32%,rgba(5,17,33,.88) 100%);
+}
+.destination:focus-visible{outline:3px solid #7ce8ca;outline-offset:4px;}
+@media(hover:hover){
+  .destination{background-size:100% 100%;transition:background-size .35s ease,transform .25s ease,box-shadow .25s ease;}
+  .destination:hover{background-size:108% 108%;}
+}
+
 </style>
 </head>
 <body>
