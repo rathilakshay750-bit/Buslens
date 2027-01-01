@@ -218,16 +218,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 #destinations .destinations .destination:nth-child(3){background-image:url("./assets/cities/pune.jpg");}
 #destinations .destinations .destination:nth-child(4){background-image:url("./assets/cities/mysuru.jpg");}
 #destinations .destinations .destination{background-size:cover;background-position:center;background-repeat:no-repeat;}
-/* Photo-led destination cards: use the city photography already in the BusLens assets. */
-.destination{
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-}
-.destination:nth-child(1){background-image:url("./assets/cities/jaipur.jpg");}
-.destination:nth-child(2){background-image:url("./assets/cities/agra.jpg");}
-.destination:nth-child(3){background-image:url("./assets/cities/pune.jpg");}
-.destination:nth-child(4){background-image:url("./assets/cities/mysuru.jpg");}
+/* City photography is scoped exclusively to the Popular Destinations gallery above. */
 .destination:before{
   background:linear-gradient(180deg,rgba(8,24,43,.04) 0%,rgba(8,24,43,.12) 32%,rgba(5,17,33,.88) 100%);
 }
@@ -578,7 +569,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 <!-- BUSLENS DATABASE SEARCH CONTROLLER -->
 <script type="module" src="./profile-edit-v1.js?v=5"></script>
-<script type="module" src="./app-v6.js?v=66"></script>
+<script type="module" src="./app-v6.js?v=67"></script>
 <!-- Recovery override removed: app-v6.js owns premium search rendering. -->
 <script type="module" src="./route-discovery-v1.js?v=10"></script>
 <script type="module" src="./account-v7.js?v=10"></script>
