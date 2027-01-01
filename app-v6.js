@@ -277,8 +277,22 @@ style.textContent = `
 .bl-card-route strong{color:var(--text,#17243d);font-size:16px}
 .bl-card-schedule{padding:18px 16px;margin:12px 0;border:1px solid var(--line,#e0e7f1);border-radius:16px;background:var(--surface2,#f0f4fa)}
 .bl-card-schedule strong{font-size:21px;letter-spacing:-.4px;color:var(--text,#17243d)}
-.bl-card-schedule .bl-schedule-duration{min-width:90px;color:var(--muted,#687790);font-weight:800}
-.bl-card-schedule .bl-schedule-duration:before{content:"";display:block;width:100%;height:1px;background:var(--line,#dce4ef);margin:0 auto 7px}
+.bl-card-schedule .bl-schedule-duration{min-width:90px;color:var(--muted,#687790);font-weight:800;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bl-card-schedule .bl-schedule-duration:before{content:none}
+.bl-route-track{position:relative;display:block;width:100%;height:12px;border-top:1.5px solid var(--muted,#8a98ad);margin:5px 0 0}
+.bl-route-track:before,.bl-route-track:after{content:"";position:absolute;top:-4px;width:6px;height:6px;border:1.5px solid var(--muted,#8a98ad);border-radius:50%;background:var(--surface2,#f0f4fa)}
+.bl-route-track:before{left:0}.bl-route-track:after{right:0}
+.bl-route-track i{position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;background:#16865d;transform:translateX(-50%)}
+.bl-card-schedule .bl-schedule-duration strong{font-size:12px;letter-spacing:0;color:var(--muted,#687790)}
+.bl-card-schedule .bl-schedule-duration small{font-size:9px}
+.bl-schedule-point{min-width:0}
+.bl-schedule-arrival{text-align:right}
+.bl-demo-warning{letter-spacing:.2px}
+.bl-card-head .bl-operator-kicker{line-height:1.5}
+@media(max-width:560px){
+ .bl-card-schedule .bl-schedule-duration{min-width:66px}
+ .bl-route-track{margin-top:4px}
+}
 .bl-card-details{gap:8px;margin:14px 0}
 .bl-card-details span{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line,#e0e7f1);border-radius:30px;background:var(--surface2,#f0f4fa);font-size:11px;font-weight:750}
 .bl-card-actions{flex-direction:row;flex-wrap:wrap;gap:8px;margin:15px 0}
@@ -808,8 +822,8 @@ const bookingButton = bookingUrl
       <article class="bl-bus-card" data-details-index="${buses.indexOf(bus)}">
         <div class="bl-card-head">
           <div class="bl-operator-block">
-            <span class="bl-operator-kicker">BUS OPERATOR</span>
-            <h3>${safeText(operator)}</h3>
+            <span class="bl-operator-kicker">${demo ? "SAMPLE OPERATOR · NOT A REAL BUS COMPANY" : "BUS OPERATOR"}</span>
+            <h3>${safeText(demo ? "BusLens Demo Travels" : operator)}</h3>
           </div>
           ${demo
             ? `<div class="bl-demo-warning">${safeText(getListingLabel(bus))}</div>`
@@ -818,9 +832,9 @@ const bookingButton = bookingUrl
 
         <p class="bl-card-route"><strong>${safeText(source)}</strong> → <strong>${safeText(destination)}</strong></p>
         <div class="bl-card-schedule" aria-label="Journey schedule">
-          <div><strong>${safeText(departure)}</strong><small>DEPARTURE</small></div>
-          <div class="bl-schedule-duration">${safeText(duration)}<small>JOURNEY</small></div>
-          <div style="text-align:right"><strong>${safeText(arrival)}</strong><small>ARRIVAL</small></div>
+          <div class="bl-schedule-point"><strong>${safeText(departure)}</strong><small>DEPARTURE</small></div>
+          <div class="bl-schedule-duration"><span class="bl-route-track" aria-hidden="true"><i></i></span><strong>${safeText(duration)}</strong><small>JOURNEY</small></div>
+          <div class="bl-schedule-point bl-schedule-arrival"><strong>${safeText(arrival)}</strong><small>ARRIVAL</small></div>
         </div>
         <div class="bl-card-details">
           <span>🚌 ${safeText(type)}</span>
@@ -833,7 +847,7 @@ const bookingButton = bookingUrl
         <div class="bl-card-footer">
           <div>
             <div class="bl-bus-price">${fare > 0 ? `₹${fare.toLocaleString("en-IN")}` : "Fare unavailable"}</div>
-            <span class="bl-price-status ${verifiedLive ? "is-verified" : ""}">${verifiedLive ? "Provider fare · live verified" : demo ? "Sample price · not live verified" : "Price not verified"}</span>
+            <span class="bl-price-status ${verifiedLive ? "is-verified" : ""}">${verifiedLive ? "Provider fare · live verified" : demo ? "Sample fare · not bookable" : "Price not verified"}</span>
             ${renderFareBreakdown(bus, fare, demo)}
           </div>
           <div>${saveButton}${favouriteButton}${bookingButton}</div>
