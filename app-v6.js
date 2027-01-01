@@ -1276,6 +1276,8 @@ const bookingButton = bookingUrl
       const bus = buses[Number(button.dataset.previewBookingIndex)];
       if (!bus || !isDemoBus(bus)) return;
       const baseFare = getFare(bus);
+      const busType = getBusType(bus) || "Bus";
+      const sleeper = /sleeper/i.test(busType);
       const routeFrom = getRouteName(bus, "source", "Origin");
       const routeTo = getRouteName(bus, "destination", "Destination");
       let modal = document.getElementById("blBookingPreview");
@@ -1289,16 +1291,16 @@ const bookingButton = bookingUrl
           <div class="bl-booking-preview-top"><div><span class="bl-booking-preview-kicker">BUSLENS · PRODUCT PREVIEW</span><h2 id="blBookingPreviewTitle">Your journey, thoughtfully planned</h2></div><button type="button" class="bl-booking-preview-close" aria-label="Close preview">✕</button></div>
           <div class="bl-booking-demo-banner">DEMO ONLY · NOT A REAL RESERVATION · NO PAYMENT</div>
           <div class="bl-booking-route"><strong>${safeText(routeFrom)}</strong><span>→</span><strong>${safeText(routeTo)}</strong></div>
-          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>01</span><div><h3>Select a seat</h3><p>Choose one sample seat to preview the layout.</p></div></div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>01</span><div><h3>Select your ${sleeper ? "berth" : "seat"}</h3><p>${safeText(busType)} · Choose one fictional sample ${sleeper ? "berth" : "seat"}.</p></div></div>
             <div class="bl-seat-legend"><span><i class="available"></i> Available</span><span><i class="selected"></i> Selected</span><span><i class="unavailable"></i> Unavailable</span></div>
-            <div class="bl-seat-map"><div class="bl-seat-driver">DRIVER</div><div class="bl-seat-grid">${Array.from({length:12},(_,i)=>`<button type="button" class="bl-seat ${i===3||i===8?"unavailable":"available"}" data-seat="${i+1}" ${i===3||i===8?"disabled":""} aria-pressed="false">${i+1}</button>`).join("")}</div></div>
+            <div class="bl-seat-map ${sleeper ? "is-sleeper" : ""}"><div class="bl-seat-driver">${sleeper ? "LOWER / UPPER BERTHS" : "DRIVER"}</div><div class="bl-seat-grid">${Array.from({length:12},(_,i)=>{const name=sleeper?((i<6?"L":"U")+(i%6+1)):String(i+1);const unavailable=sleeper?["L3","U2"].includes(name):[4,9].includes(i+1);const window=sleeper?/[16]$/.test(name):[1,4,5,8,9,12].includes(i+1);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Taken":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div></div><p class="bl-seat-price-note">Sample window seats/berths include a ₹60 add-on.</p>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>02</span><div><h3>Boarding and dropping points</h3><p>Sample locations only; actual stops come from the operator.</p></div></div>
-            <label class="bl-booking-select-label">BOARDING POINT<select id="blPreviewBoarding"><option>${safeText(routeFrom)} · Main bus stand (sample)</option><option>${safeText(routeFrom)} · Central pickup point (sample)</option></select></label>
-            <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal (sample)</option><option>${safeText(routeTo)} · City centre stop (sample)</option></select></label>
+            <label class="bl-booking-select-label">BOARDING POINT<select id="blPreviewBoarding"><option>${safeText(routeFrom)} · Main bus stand · 5:30 PM (sample)</option><option>${safeText(routeFrom)} · Central pickup point · 5:50 PM (sample)</option></select></label>
+            <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal · 11:30 PM (sample)</option><option>${safeText(routeTo)} · City centre stop · 11:50 PM (sample)</option></select></label>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger details</h3><p>These are normally provided through an authorised booking partner.</p></div></div><div class="bl-passenger-placeholder"><strong>Passenger information step</strong><span>No personal details are collected in this preview. A real booking would use a secure, authorised provider checkout.</span></div></div>
-          <aside class="bl-booking-summary"><div><span>Sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Selected seat</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div></aside>
+          <aside class="bl-booking-summary"><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat add-on</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div><span>Selected seat</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
       modal.classList.add("open");
@@ -1307,12 +1309,14 @@ const bookingButton = bookingUrl
       modal.onclick = event => { if (event.target === modal) close(); };
       const updateSummary = () => {
         const seat = modal.querySelector(".bl-seat.is-selected");
+        const addon = seat ? Number(seat.dataset.addon || 0) : 0;
         const boarding = modal.querySelector("#blPreviewBoarding").value;
         const dropping = modal.querySelector("#blPreviewDropping").value;
         modal.querySelector("#blPreviewSeat").textContent = seat ? seat.dataset.seat : "None selected";
+        modal.querySelector("#blPreviewSeatAddon").textContent = formatINR(addon);
         modal.querySelector("#blPreviewBoardingSummary").textContent = boarding;
         modal.querySelector("#blPreviewDroppingSummary").textContent = dropping;
-        modal.querySelector("#blPreviewTotal").textContent = baseFare>0?formatINR(baseFare):"Unavailable";
+        modal.querySelector("#blPreviewTotal").textContent = baseFare>0?formatINR(baseFare+addon+25):"Unavailable";
       };
       modal.querySelectorAll(".bl-seat.available").forEach(seatButton => {
         seatButton.addEventListener("click", () => {
