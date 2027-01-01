@@ -631,22 +631,28 @@ document.head.appendChild(style);
         button.setAttribute("aria-pressed", String(active));
       });
     };
-    quickDates.querySelectorAll("button").forEach(button => {
+    // Delegate quick-date clicks so every chip reliably updates the native date input.
+    quickDates.addEventListener("click", event => {
+      const button = event.target.closest("button[data-date-offset],button[data-date-weekend]");
+      if (!button || !quickDates.contains(button)) return;
+      event.preventDefault();
+
       const chosen = new Date();
-      chosen.setHours(12,0,0,0);
-      if (button.dataset.dateWeekend) {
+      chosen.setHours(12, 0, 0, 0);
+      if (button.dataset.dateWeekend === "true") {
         const daysUntilSaturday = (6 - chosen.getDay() + 7) % 7;
         chosen.setDate(chosen.getDate() + daysUntilSaturday);
       } else {
         chosen.setDate(chosen.getDate() + Number(button.dataset.dateOffset || 0));
       }
-      button.dataset.dateValue = toLocalISO(chosen);
-      button.addEventListener("click", () => {
-        dateField.value = button.dataset.dateValue;
-        dateField.dispatchEvent(new Event("change", { bubbles: true }));
-        refreshActive();
-      });
+
+      const selectedDate = toLocalISO(chosen);
+      dateField.value = selectedDate;
+      dateField.dispatchEvent(new Event("input", { bubbles: true }));
+      dateField.dispatchEvent(new Event("change", { bubbles: true }));
+      refreshActive();
     });
+    dateField.addEventListener("input", refreshActive);
     dateField.addEventListener("change", refreshActive);
     refreshActive();
   }
