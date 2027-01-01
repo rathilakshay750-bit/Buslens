@@ -1311,6 +1311,15 @@ const bookingButton = bookingUrl
           : amenitySource && typeof amenitySource === "object"
             ? Object.entries(amenitySource).filter(([, enabled]) => enabled === true || enabled === "true").map(([name]) => name.replace(/[_-]/g, " "))
             : [];
+      const routeStopSource = getValue(bus, ["route_stops", "intermediate_stops", "stops", "via"], []);
+      const routeStops = Array.isArray(routeStopSource)
+        ? routeStopSource.map(stop => typeof stop === "string" ? { name: stop } : stop && typeof stop === "object" ? { name: stop.name || stop.city || stop.location || stop.stop_name || stop.title, time: stop.time || stop.arrival_time || stop.departure_time } : null).filter(stop => stop && stop.name)
+        : typeof routeStopSource === "string"
+          ? routeStopSource.split(/[,;|]/).map(name => name.trim()).filter(Boolean).map(name => ({ name }))
+          : [];
+      const routeStopsMarkup = routeStops.length
+        ? routeStops.map(stop => '<div class="bl-route-stop"><span class="bl-route-stop-dot" aria-hidden="true"></span><div><strong>' + safeText(stop.name) + '</strong>' + (stop.time ? '<small>' + safeText(stop.time) + '</small>' : '') + '</div></div>').join("")
+        : '<p class="bl-route-stops-empty">Intermediate stops have not been provided for this listing.</p>';
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
       const operatorReviews = getValue(bus, ["review_count", "reviews_count", "rating_count"], null);
       const amenityMarkup = amenityList.length
@@ -1328,6 +1337,15 @@ const bookingButton = bookingUrl
             <div style="text-align:center;padding-top:2px"><span style="display:block;font-size:12px;font-weight:850;margin-bottom:9px;color:var(--muted,#687790)">${safeText(formatDuration(getDuration(bus)))}</span><span class="bl-route-track" aria-hidden="true"><i></i></span><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:7px">JOURNEY</span></div>
             <div style="text-align:right"><strong style="display:block">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:4px">ARRIVAL</span></div>
           </div>
+        </section>
+        <section class="bl-route-stops-card" aria-label="Route stop information">
+          <div class="bl-route-stops-heading"><div><span>YOUR ROUTE</span><h3>Stops along the way</h3></div><small>${routeStops.length ? routeStops.length + " listed" : "Details unavailable"}</small></div>
+          <div class="bl-route-stop-list">
+            <div class="bl-route-stop is-origin"><span class="bl-route-stop-dot" aria-hidden="true"></span><div><strong>${safeText(routeFrom)}</strong><small>Departure · ${safeText(formatTime(getDepartureValue(bus)))}</small></div></div>
+            ${routeStopsMarkup}
+            <div class="bl-route-stop is-destination"><span class="bl-route-stop-dot" aria-hidden="true"></span><div><strong>${safeText(routeTo)}</strong><small>Arrival · ${safeText(formatTime(getArrivalValue(bus)))}</small></div></div>
+          </div>
+          <p class="bl-route-stops-note">Only stops supplied by the listing are shown. Confirm boarding and drop-off details with the provider.</p>
         </section>
         <section class="bl-operator-profile">
           <div class="bl-operator-profile-head">
@@ -2031,6 +2049,37 @@ console.log("BusLens V6 Search Controller Loaded.");
     .dark #blJourneyDetails .bl-amenity-chip{background:var(--surface,#192720);border-color:var(--line,#3a4b40);color:var(--text,#edf5ef)}
     .dark #blJourneyDetails .bl-amenity-empty,.dark #blJourneyDetails .bl-operator-rating.is-unavailable{background:var(--surface2,#26372d)}
     @media(max-width:430px){#blJourneyDetails .bl-operator-profile-head{flex-direction:column}#blJourneyDetails .bl-operator-rating{align-items:flex-start}}
+  `;
+  document.head.appendChild(style);
+})();
+
+// BUSLENS ROUTE STOP TIMELINE
+
+(() => {
+  if (document.getElementById("bl-route-stops-polish")) return;
+  const style = document.createElement("style");
+  style.id = "bl-route-stops-polish";
+  style.textContent = `
+    #blJourneyDetails .bl-route-stops-card{margin:15px 0;padding:17px;border:1px solid var(--line,#e1e9e3);border-radius:18px;background:var(--card,#fff);box-shadow:0 7px 20px rgba(24,55,43,.045)}
+    #blJourneyDetails .bl-route-stops-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+    #blJourneyDetails .bl-route-stops-heading span{font-size:9px;letter-spacing:1.35px;font-weight:900;color:#26815b}
+    #blJourneyDetails .bl-route-stops-heading h3{font-size:15px;letter-spacing:-.25px;margin:4px 0 0}
+    #blJourneyDetails .bl-route-stops-heading>small{font-size:9px;color:var(--muted,#718078);font-weight:800}
+    #blJourneyDetails .bl-route-stop-list{position:relative;display:flex;flex-direction:column;gap:0;padding-left:3px}
+    #blJourneyDetails .bl-route-stop-list:before{content:"";position:absolute;left:8px;top:9px;bottom:10px;width:1px;background:linear-gradient(180deg,#27845e,#c4d8cc 55%,#27845e)}
+    #blJourneyDetails .bl-route-stop{position:relative;display:flex;align-items:flex-start;gap:13px;padding:7px 0 13px}
+    #blJourneyDetails .bl-route-stop:last-child{padding-bottom:3px}
+    #blJourneyDetails .bl-route-stop-dot{position:relative;z-index:1;flex:0 0 11px;width:11px;height:11px;margin-top:3px;border:2px solid #27845e;border-radius:50%;background:var(--card,#fff)}
+    #blJourneyDetails .bl-route-stop.is-origin .bl-route-stop-dot,#blJourneyDetails .bl-route-stop.is-destination .bl-route-stop-dot{background:#27845e;box-shadow:0 0 0 3px rgba(39,132,94,.12)}
+    #blJourneyDetails .bl-route-stop strong{display:block;font-size:11px;font-weight:850;color:var(--text,#2c4035)}
+    #blJourneyDetails .bl-route-stop small{display:block;margin-top:3px;font-size:9px;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-route-stops-empty{margin:0;padding:10px;border-radius:10px;background:var(--surface2,#f2f6f3);font-size:10px;line-height:1.5;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-route-stops-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line,#e8eee9);font-size:9px;line-height:1.5;color:var(--muted,#718078)}
+    .dark #blJourneyDetails .bl-route-stops-card{background:var(--surface,#192720);border-color:var(--line,#3a4b40)}
+    .dark #blJourneyDetails .bl-route-stop strong{color:var(--text,#edf5ef)}
+    .dark #blJourneyDetails .bl-route-stop-dot{background:var(--surface,#192720)}
+    .dark #blJourneyDetails .bl-route-stop.is-origin .bl-route-stop-dot,.dark #blJourneyDetails .bl-route-stop.is-destination .bl-route-stop-dot{background:#27845e}
+    .dark #blJourneyDetails .bl-route-stops-empty{background:var(--surface2,#26372d)}
   `;
   document.head.appendChild(style);
 })();
