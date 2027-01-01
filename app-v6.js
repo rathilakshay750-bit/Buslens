@@ -528,6 +528,11 @@ document.head.appendChild(style);
       .searchbox form.searchgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
       .searchbox form.searchgrid>.route-fields{grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr)!important;gap:8px!important;align-items:center!important}
       .searchbox form.searchgrid>.date-field,.searchbox form.searchgrid>.travellers-field,.searchbox form.searchgrid>.primary{grid-column:1/-1!important;min-width:0!important}
+      .searchbox form.searchgrid>.route-fields{grid-row:1!important}
+      .searchbox form.searchgrid> .date-field{grid-row:2!important}
+      .searchbox form.searchgrid> .travellers-field{grid-row:3!important}
+      .searchbox form.searchgrid> .primary{grid-row:4!important}
+      .searchbox form.searchgrid>datalist{display:none!important}
       .searchbox form.searchgrid>.date-field{display:grid!important;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr)!important;grid-template-rows:auto 1fr!important;column-gap:16px!important;align-items:center!important}
       .searchbox form.searchgrid>.date-field>label{grid-column:1!important;grid-row:1!important}
       .searchbox form.searchgrid>.date-field>#date{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
