@@ -576,7 +576,7 @@ document.head.appendChild(style);
   if (!document.querySelector("#blQuickDates")) {
     const quickDates = document.createElement("div");
     quickDates.id = "blQuickDates";
-    quickDates.className = "bl-quick-dates";
+    quickDates.className = "quick-dates bl-quick-dates";
     quickDates.setAttribute("aria-label", "Quick travel date choices");
     quickDates.innerHTML = '<span class="bl-quick-dates-label">QUICK DATES</span><button type="button" data-date-offset="0">Today</button><button type="button" data-date-offset="1">Tomorrow</button><button type="button" data-date-weekend="true">This Saturday</button>';
     const dateFieldWrap = dateField.closest(".field");
@@ -2515,3 +2515,7 @@ blItinerarySummaryStyle.textContent = `
 @media(max-width:420px){.bl-itinerary-route strong{font-size:18px}.bl-itinerary-times strong{font-size:15px}}
 `;
 document.head.appendChild(blItinerarySummaryStyle);
+// Override the legacy summary flex rule: the hero and stop timeline are vertical sections.
+const blItineraryLayoutFix = document.createElement("style");
+blItineraryLayoutFix.textContent = ".bl-booking-summary>.bl-itinerary-hero{display:block!important;width:100%;box-sizing:border-box}.bl-booking-summary>.bl-itinerary-stops{display:grid!important;width:100%;box-sizing:border-box}.bl-booking-summary>.bl-itinerary-seat-row{display:flex!important;width:100%;box-sizing:border-box}.bl-booking-summary>.bl-booking-total{display:flex!important;width:100%;box-sizing:border-box}";
+document.head.appendChild(blItineraryLayoutFix);
