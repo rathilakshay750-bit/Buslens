@@ -1384,8 +1384,14 @@ const bookingButton = bookingUrl
         : isOperatorSubmittedBus(bus) ? "Operator-submitted information · not verified" : "Database record · not verified";
       const cancellationMarkup = '<section class="bl-cancellation-panel ' + (isDemoBus(bus) ? "demo" : hasCancellationTerms ? "supplied" : "unavailable") + '" aria-label="Cancellation and refund information">' +
         '<div class="bl-cancellation-heading"><div><span>CLEAR TERMS BEFORE YOU BOOK</span><h3>Cancellation & refunds</h3></div><span class="bl-cancellation-tag">' + (isDemoBus(bus) ? "SAMPLE ONLY" : hasCancellationTerms ? "TERMS SUPPLIED" : "NOT PROVIDED") + '</span></div>' +
-        (hasCancellationTerms ? '<div class="bl-cancellation-copy">' + (cancellationText ? '<p>' + safeText(cancellationText) + '</p>' : '') + slabMarkup + '</div>' :
-          '<p class="bl-cancellation-empty">' + (isDemoBus(bus) ? "This demo does not represent a real operator policy. Sample policy details are not available." : "Cancellation policy not supplied by the provider. Check the provider’s full terms before booking.") + '</p>') +
+        (isDemoBus(bus) ?
+          '<div class="bl-cancellation-demo-preview"><p>This is where a real provider’s cancellation rules will appear. The example below shows the information format only — it contains no actual policy values.</p>' +
+          '<div class="bl-cancellation-preview-row"><span class="bl-cancellation-preview-mark" aria-hidden="true">01</span><div><strong>Cancellation window</strong><small>Provider-defined time window</small></div><em>Not supplied</em></div>' +
+          '<div class="bl-cancellation-preview-row"><span class="bl-cancellation-preview-mark" aria-hidden="true">02</span><div><strong>Refund or deduction</strong><small>Displayed when confirmed by provider</small></div><em>Not supplied</em></div>' +
+          '<div class="bl-cancellation-preview-row"><span class="bl-cancellation-preview-mark" aria-hidden="true">03</span><div><strong>Refund processing</strong><small>Provider’s stated processing estimate</small></div><em>Not supplied</em></div>' +
+          '<span class="bl-cancellation-preview-note">UI PREVIEW ONLY · NO CANCELLATION OR REFUND PROMISES</span></div>' :
+          hasCancellationTerms ? '<div class="bl-cancellation-copy">' + (cancellationText ? '<p>' + safeText(cancellationText) + '</p>' : '') + slabMarkup + '</div>' :
+          '<p class="bl-cancellation-empty">Cancellation policy not supplied by the provider. Check the provider’s full terms before booking.</p>') +
         (refundProcessingText ? '<div class="bl-refund-timing"><small>REFUND PROCESSING ESTIMATE · PROVIDER-SUPPLIED</small><strong>' + safeText(refundProcessingText) + '</strong></div>' : '') +
         '<div class="bl-cancellation-source">Information source: ' + safeText(cancellationSource) + (isDemoBus(bus) ? '. Sample only — not a real offer or booking.' : '. BusLens does not calculate or guarantee cancellation charges or refund timing.') + '</div></section>';
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
@@ -2291,6 +2297,20 @@ console.log("BusLens V6 Search Controller Loaded.");
     .bl-cancellation-heading h3{margin:4px 0 0;font-size:14px;font-weight:900}
     .bl-cancellation-tag{padding:6px 8px;border-radius:8px;background:rgba(90,110,98,.09);font-size:8px;font-weight:950;letter-spacing:.5px;white-space:nowrap}
     .bl-cancellation-panel.demo{border-color:#ead7a9;background:linear-gradient(145deg,#fffaf0,#fff4db)}
+    .bl-cancellation-demo-preview{margin-top:12px}
+    .bl-cancellation-demo-preview>p{margin:0 0 11px;font-size:11px;line-height:1.65;color:var(--muted,#68796f)}
+    .bl-cancellation-preview-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;margin-top:7px;border:1px solid rgba(145,157,146,.24);border-radius:12px;background:rgba(255,255,255,.46)}
+    .bl-cancellation-preview-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:rgba(90,110,98,.1);font-size:9px;font-weight:950;color:var(--muted,#718078)}
+    .bl-cancellation-preview-row>div{display:grid;gap:3px;min-width:0}
+    .bl-cancellation-preview-row strong{font-size:10px}
+    .bl-cancellation-preview-row small{font-size:9px;line-height:1.4;color:var(--muted,#718078)}
+    .bl-cancellation-preview-row em{font-size:8px;font-style:normal;font-weight:850;color:var(--muted,#718078);white-space:nowrap}
+    .bl-cancellation-preview-note{display:block;margin-top:10px;font-size:8px;font-weight:950;letter-spacing:.65px;line-height:1.5;color:#8c641c}
+    .dark .bl-cancellation-demo-preview>p{color:#b2c2b7}
+    .dark .bl-cancellation-preview-row{background:rgba(0,0,0,.12);border-color:var(--line,#3a4b40)}
+    .dark .bl-cancellation-preview-mark{color:#b2c2b7;background:rgba(255,255,255,.08)}
+    .dark .bl-cancellation-preview-note{color:#e7c47d}
+    @media(max-width:420px){.bl-cancellation-preview-row{grid-template-columns:25px minmax(0,1fr);gap:8px}.bl-cancellation-preview-row em{grid-column:2}}
     .bl-cancellation-copy{margin-top:12px}
     .bl-cancellation-copy>p,.bl-cancellation-empty{margin:10px 0 0;font-size:11px;line-height:1.65;color:var(--muted,#68796f);white-space:pre-line}
     .bl-cancel-slab{display:grid;gap:5px;padding:11px 12px;margin-top:8px;border:1px solid var(--line,#e0e9e2);border-radius:12px;background:rgba(255,255,255,.48)}
