@@ -1879,3 +1879,83 @@ console.log("BusLens V6 Search Controller Loaded.");
   `;
   document.head.appendChild(style);
 })();
+
+
+// ==========================================
+// BUSLENS COMPARISON WORKSPACE REFINEMENT
+// ==========================================
+(() => {
+  if (document.getElementById("bl-comparison-workspace-polish")) return;
+  const style = document.createElement("style");
+  style.id = "bl-comparison-workspace-polish";
+  style.textContent = `
+    #busResults .bl-compare-panel{
+      padding:clamp(15px,2.5vw,24px)!important;
+      border-radius:24px!important;
+      border:1px solid var(--line,#dfe9e2)!important;
+      background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f4f8f5))!important;
+      box-shadow:0 14px 38px rgba(20,55,39,.075)!important
+    }
+    #busResults .bl-compare-heading{align-items:center!important;gap:12px}
+    #busResults .bl-compare-kicker{letter-spacing:1.5px!important;font-size:9px!important;font-weight:900!important}
+    #busResults .bl-compare-heading h3{font-size:20px!important;letter-spacing:-.6px;margin:3px 0 5px!important}
+    #busResults .bl-compare-heading p{font-size:12px!important;color:var(--muted,#728078);margin:0}
+    #busResults .bl-compare-count{
+      white-space:nowrap;padding:8px 11px;border-radius:999px;
+      background:rgba(32,128,88,.1);color:#247653;font-size:10px;font-weight:850
+    }
+    #busResults .bl-compare-scroll{
+      overflow:auto;border:1px solid var(--line,#e2eae4);
+      border-radius:16px;background:var(--card,#fff);
+      scrollbar-width:thin;overscroll-behavior-x:contain
+    }
+    #busResults .bl-compare-table{
+      min-width:560px;width:100%;border-collapse:separate;border-spacing:0;
+      font-size:12px
+    }
+    #busResults .bl-compare-table th,#busResults .bl-compare-table td{
+      padding:13px 14px;text-align:left;border-bottom:1px solid var(--line,#edf1ed);
+      vertical-align:middle
+    }
+    #busResults .bl-compare-table thead th{
+      background:var(--surface2,#f3f7f4);font-size:11px;font-weight:850;
+      min-width:135px
+    }
+    #busResults .bl-compare-table thead th:first-child,
+    #busResults .bl-compare-table tbody th{
+      position:sticky;left:0;z-index:2;background:var(--surface2,#f3f7f4);
+      min-width:115px
+    }
+    #busResults .bl-compare-table tbody th{font-size:10px;color:var(--muted,#718078);font-weight:800}
+    #busResults .bl-compare-table tbody td{font-weight:700;color:var(--text,#26382e)}
+    #busResults .bl-compare-table tbody tr:last-child th,
+    #busResults .bl-compare-table tbody tr:last-child td{border-bottom:0}
+    #busResults .bl-compare-operator{display:block;max-width:170px;overflow-wrap:anywhere;font-size:12px;line-height:1.4}
+    #busResults .bl-remove-compare{
+      margin-top:8px!important;padding:5px 9px!important;border-radius:8px!important;
+      border:1px solid var(--line,#dce6df)!important;background:var(--card,#fff)!important;
+      color:var(--muted,#718078)!important;font-size:9px!important;font-weight:800
+    }
+    #busResults .bl-compare-foot{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      flex-wrap:wrap;margin-top:13px;font-size:10px;color:var(--muted,#718078)
+    }
+    #busResults #blClearCompare{
+      padding:8px 11px;border-radius:9px;border:1px solid var(--line,#dce6df);
+      background:var(--card,#fff);color:var(--text,#34483c);font-size:10px;font-weight:800
+    }
+    .dark #busResults .bl-compare-panel{border-color:var(--line,#35483e)!important;background:linear-gradient(145deg,var(--surface,#18251f),var(--surface2,#202e27))!important}
+    .dark #busResults .bl-compare-scroll{border-color:var(--line,#35483e);background:var(--card,#1b2922)}
+    .dark #busResults .bl-compare-table thead th,.dark #busResults .bl-compare-table tbody th{background:var(--surface2,#24342b)}
+    .dark #busResults .bl-compare-table td{color:var(--text,#edf5ef)}
+    .dark #busResults .bl-compare-table th,.dark #busResults .bl-compare-table td{border-color:var(--line,#34463b)}
+    .dark #busResults .bl-remove-compare,.dark #busResults #blClearCompare{background:var(--surface,#1b2922)!important;color:var(--text,#edf5ef)!important;border-color:var(--line,#405347)!important}
+    @media(max-width:560px){
+      #busResults .bl-compare-heading{align-items:flex-start!important;flex-direction:column}
+      #busResults .bl-compare-heading h3{font-size:18px!important}
+      #busResults .bl-compare-count{align-self:flex-start}
+      #busResults .bl-compare-foot{align-items:flex-start;flex-direction:column}
+    }
+  `;
+  document.head.appendChild(style);
+})();
