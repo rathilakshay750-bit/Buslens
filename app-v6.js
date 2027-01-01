@@ -1341,14 +1341,18 @@ const bookingButton = bookingUrl
       const boardingPoints = normalizePoints(getValue(bus, ["boarding_points","boardingPoints","pickup_points","pickupPoints","boardingPointsList","pickup_locations"], []));
       const droppingPoints = normalizePoints(getValue(bus, ["dropping_points","droppingPoints","drop_points","dropPoints","dropoff_points","dropOffPoints","dropping_locations"], []));
       const pointCardMarkup = (point, kind) => {
-        const query = point.lat !== null && point.lng !== null ? point.lat + "," + point.lng : [point.address, point.landmark, point.name].filter(Boolean).join(", ");
-        const mapUrl = query ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query) : "";
-        return '<article class="bl-stop-location-card"><div class="bl-stop-location-top"><span class="bl-stop-location-pin ' + kind + '">' + (kind === "pickup" ? "P" : "D") + '</span><div><strong>' + safeText(point.name) + '</strong><small>' + (point.time ? safeText(point.time) : "Timing not supplied") + '</small></div></div>' +
+        // Only create a map destination from an actual address or validated coordinates.
+        // A stop name or landmark alone is not precise enough to imply a verified map pin.
+        const mapQuery = point.lat !== null && point.lng !== null ? point.lat + "," + point.lng : point.address;
+        const mapUrl = mapQuery ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapQuery) : "";
+        const detailCount = [point.time,point.address,point.landmark].filter(Boolean).length;
+        return '<article class="bl-stop-location-card"><div class="bl-stop-location-top"><span class="bl-stop-location-pin ' + kind + '">' + (kind === "pickup" ? "P" : "D") + '</span><div><strong>' + safeText(point.name) + '</strong><small>' + (point.time ? '<span class="bl-stop-time-label">TIME · </span>' + safeText(point.time) : "Timing not supplied") + '</small></div></div>' +
           (point.address ? '<p><b>Address</b> ' + safeText(point.address) + '</p>' : '') +
           (point.landmark ? '<p><b>Nearby landmark</b> ' + safeText(point.landmark) + '</p>' : '') +
-          (mapUrl ? '<a href="' + safeText(mapUrl) + '" target="_blank" rel="noopener noreferrer">View location on Google Maps ↗</a>' : '<span class="bl-stop-location-unavailable">Map location not supplied</span>') + '</article>';
+          '<div class="bl-stop-card-footer"><span>' + detailCount + ' of 3 details supplied</span>' +
+          (mapUrl ? '<a href="' + safeText(mapUrl) + '" target="_blank" rel="noopener noreferrer">Open address in Google Maps ↗</a>' : '<span class="bl-stop-location-unavailable">Precise map address not supplied</span>') + '</div></article>';
       };
-      const locationDetailsMarkup = (points, kind, title, empty) => '<section class="bl-stop-locations"><div class="bl-stop-locations-head"><div><span>' + (kind === "pickup" ? "START YOUR JOURNEY" : "COMPLETE YOUR JOURNEY") + '</span><h3>' + title + '</h3></div><small>' + (points.length ? points.length + " supplied" : "Unavailable") + '</small></div>' +
+      const locationDetailsMarkup = (points, kind, title, empty) => '<section class="bl-stop-locations"><div class="bl-stop-locations-head"><div><span>' + (kind === "pickup" ? "START YOUR JOURNEY" : "COMPLETE YOUR JOURNEY") + '</span><h3>' + title + '</h3></div><small>' + (points.length ? points.length + (points.length === 1 ? " point supplied" : " points supplied") : "Unavailable") + '</small></div>' +
         (points.length ? '<div class="bl-stop-location-grid">' + points.map(point => pointCardMarkup(point,kind)).join("") + '</div>' : '<p class="bl-stop-locations-empty">' + empty + '</p>') + '</section>';
       const boardingDropMarkup = locationDetailsMarkup(boardingPoints,"pickup","Boarding points","No verified boarding locations have been supplied for this listing.") +
         locationDetailsMarkup(droppingPoints,"drop","Dropping points","No verified drop-off locations have been supplied for this listing.");
@@ -2185,6 +2189,14 @@ console.log("BusLens V6 Search Controller Loaded.");
   const style = document.createElement("style");
   style.id = "bl-pickup-drop-polish";
   style.textContent = `
+    #blJourneyDetails .bl-stop-card-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#e5ece7)}
+    #blJourneyDetails .bl-stop-card-footer>span:first-child{font-size:8px;font-weight:800;letter-spacing:.35px;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-stop-card-footer a{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid rgba(39,132,94,.22);border-radius:9px;background:rgba(39,132,94,.07);font-size:9px;font-weight:850;color:var(--accent,#23815a);text-decoration:none}
+    #blJourneyDetails .bl-stop-card-footer a:focus-visible{outline:2px solid #27845e;outline-offset:3px}
+    #blJourneyDetails .bl-stop-time-label{font-size:8px;font-weight:950;letter-spacing:.5px;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-stop-card-footer .bl-stop-location-unavailable{padding:0;border:0;background:none;font-size:8px;font-weight:750}
+    .dark #blJourneyDetails .bl-stop-card-footer{border-color:var(--line,#3a4b40)}
+    .dark #blJourneyDetails .bl-stop-card-footer a{background:rgba(39,132,94,.13);border-color:rgba(90,190,140,.25);color:#83d5a8}
     #blBookingPreview .bl-booking-section:has(#blPreviewBoarding),
     #blBookingPreview .bl-booking-section:has(#blPreviewDropping){padding:18px;border:1px solid var(--line,#e2eae4);border-radius:20px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f5f8f5));}
     #blBookingPreview .bl-booking-section:has(#blPreviewBoarding) .bl-booking-section-title{margin-bottom:16px}
