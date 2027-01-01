@@ -48,11 +48,43 @@ footer{background:var(--navy);color:#d7e2f3;margin-top:50px;padding:34px 22px}.f
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:120;display:none;font-size:13px}.toast.show{display:block}
 @media(max-width:900px){.hero-inner{grid-template-columns:1fr}.travel-art{min-height:190px}.bus-illustration{font-size:85px}.orb{width:200px;height:200px}.searchgrid{grid-template-columns:1fr 1fr}.swap{display:none}.buscard{grid-template-columns:1fr 1fr}.farebox{grid-column:1/-1;text-align:left;display:flex;justify-content:space-between;align-items:center}.bookrow{justify-content:flex-start}.destination-grid{grid-template-columns:1fr 1fr}.featureslist{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}.navlinks{display:none}}
 @media(max-width:560px){.hero{padding:38px 18px 70px}.hero h1{letter-spacing:-1.7px}.hero p{font-size:14px}.hero-stats{gap:14px}.search-wrap{padding:0 12px}.searchbox{padding:13px}.searchgrid{grid-template-columns:1fr}.searchgrid .primary{width:100%}.container{padding:0 13px;margin:30px auto}.sectionhead{align-items:start;flex-direction:column}.buscard{grid-template-columns:1fr;gap:13px}.farebox{grid-column:auto;display:block;text-align:left}.bookrow{justify-content:flex-start}.times{gap:8px}.routebar{width:35px}.grid3{grid-template-columns:1fr}.destination-grid{grid-template-columns:1fr 1fr}.featureslist{grid-template-columns:1fr 1fr}.panel{padding:17px}.split{grid-template-columns:1fr}.nav{padding:11px 14px}.brand{font-size:20px}.iconbtn{padding:8px 10px}.floatcard{font-size:10px;padding:10px}.fc1{right:0}.fc2{left:0}}
+
+/* BusLens refreshed route-pin logo — live header and footer */
+.brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:0 0 auto}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:linear-gradient(145deg,#eefaff,#fff2e4);box-shadow:0 7px 20px rgba(8,35,73,.22);overflow:hidden}
+.brand-mark svg{display:block;width:100%;height:100%}
+.brand-name{display:inline-flex;align-items:baseline;gap:0;font-size:25px;font-weight:900;letter-spacing:-1.1px;line-height:1}
+.brand-name .brand-bus{color:#fff}
+.brand-name .brand-lens{color:#9ee9f4}
+@media(max-width:560px){.brand{gap:7px}.brand-mark{width:36px;height:36px;flex-basis:36px}.brand-name{font-size:21px;letter-spacing:-.8px}}
+
 </style>
 </head>
 <body>
 <header class="topbar"><div class="nav">
-<a class="brand" href="#"><div class="brandmark">🚌</div>Bus<span>Lens</span></a>
+<a class="brand" href="#" aria-label="BusLens home">
+   <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 96 96" role="img" focusable="false">
+     <defs>
+      <linearGradient id="blPin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c5e8"/><stop offset="1" stop-color="#1749c8"/></linearGradient>
+      <linearGradient id="blBus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63e4f2"/><stop offset="1" stop-color="#0875d1"/></linearGradient>
+     </defs>
+     <path d="M48 5C25 5 7 23 7 46c0 17 11 31 25 38l16 9 16-9c14-7 25-21 25-38C89 23 71 5 48 5Z" fill="url(#blPin)" stroke="#d7f4ff" stroke-width="2.5"/>
+     <circle cx="48" cy="42" r="29" fill="none" stroke="#f7fbff" stroke-width="5"/>
+     <path d="M27 29 42 17l14 1 11 12-14 5-12-5-14 6M23 51l14-11 13 3 10 12-13 8-17-2" fill="none" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M13 65c17 13 43 13 65-1" fill="none" stroke="#ff9b36" stroke-width="6" stroke-linecap="round"/>
+     <g transform="translate(20 34)">
+      <path d="M5 11c1-5 4-8 10-9l29-5c6-1 10 2 12 7l4 16H2Z" fill="url(#blBus)" stroke="#062e63" stroke-width="2"/>
+      <path d="m16 5 27-4c3 0 5 1 6 4l2 9H12Z" fill="#123b69" stroke="#8eeeff" stroke-width="1.5"/>
+      <path d="M4 15h53v7H4z" fill="#0877c9"/>
+      <circle cx="16" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <circle cx="50" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <path d="M5 16h4M54 16h5" stroke="#ffe18a" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+    </svg>
+   </span>
+   <span class="brand-name"><span class="brand-bus">Bus</span><span class="brand-lens">Lens</span></span>
+  </a>
 <div class="navlinks"><a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a><a href="#help">Help</a></div>
 <div class="navactions"><button class="iconbtn" id="themeBtn" title="Toggle theme">☀️/🌙</button><button class="ghostbtn" onclick="openModal('account')">👤 Sign in</button></div>
 </div></header>
@@ -115,7 +147,29 @@ footer{background:var(--navy);color:#d7e2f3;margin-top:50px;padding:34px 22px}.f
 </div></section>
 <section class="container" id="help"><div class="panel"><h3>Need help planning a trip?</h3><p>BusLens is being built to help travelers compare choices and understand what they are booking. For live availability, confirmed fares and ticket support, use the booking provider until official integrations are launched.</p><button class="primary" onclick="openModal('help')">Open help center preview</button></div></section>
 </main>
-<footer><div class="footerinner"><div><a class="brand" href="#"><div class="brandmark">🚌</div>Bus<span>Lens</span></a><p>Compare. Choose. Travel. An ambitious bus travel comparison and journey-planning platform. This prototype uses demo listings and does not sell tickets or process payments.</p></div><div class="footerlinks"><a href="#compare">Compare</a><a href="#features">Features</a><a href="#destinations">Destinations</a><a href="#help">Help</a><a href="#" onclick="openModal('legal');return false">Data & transparency</a></div></div></footer>
+<footer><div class="footerinner"><div><a class="brand" href="#" aria-label="BusLens home">
+   <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 96 96" role="img" focusable="false">
+     <defs>
+      <linearGradient id="blPin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c5e8"/><stop offset="1" stop-color="#1749c8"/></linearGradient>
+      <linearGradient id="blBus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63e4f2"/><stop offset="1" stop-color="#0875d1"/></linearGradient>
+     </defs>
+     <path d="M48 5C25 5 7 23 7 46c0 17 11 31 25 38l16 9 16-9c14-7 25-21 25-38C89 23 71 5 48 5Z" fill="url(#blPin)" stroke="#d7f4ff" stroke-width="2.5"/>
+     <circle cx="48" cy="42" r="29" fill="none" stroke="#f7fbff" stroke-width="5"/>
+     <path d="M27 29 42 17l14 1 11 12-14 5-12-5-14 6M23 51l14-11 13 3 10 12-13 8-17-2" fill="none" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M13 65c17 13 43 13 65-1" fill="none" stroke="#ff9b36" stroke-width="6" stroke-linecap="round"/>
+     <g transform="translate(20 34)">
+      <path d="M5 11c1-5 4-8 10-9l29-5c6-1 10 2 12 7l4 16H2Z" fill="url(#blBus)" stroke="#062e63" stroke-width="2"/>
+      <path d="m16 5 27-4c3 0 5 1 6 4l2 9H12Z" fill="#123b69" stroke="#8eeeff" stroke-width="1.5"/>
+      <path d="M4 15h53v7H4z" fill="#0877c9"/>
+      <circle cx="16" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <circle cx="50" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <path d="M5 16h4M54 16h5" stroke="#ffe18a" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+    </svg>
+   </span>
+   <span class="brand-name"><span class="brand-bus">Bus</span><span class="brand-lens">Lens</span></span>
+  </a><p>Compare. Choose. Travel. An ambitious bus travel comparison and journey-planning platform. This prototype uses demo listings and does not sell tickets or process payments.</p></div><div class="footerlinks"><a href="#compare">Compare</a><a href="#features">Features</a><a href="#destinations">Destinations</a><a href="#help">Help</a><a href="#" onclick="openModal('legal');return false">Data & transparency</a></div></div></footer>
 <div class="modal" id="modal"><div class="modalbox"><h2 id="modalTitle">BusLens</h2><p id="modalText"></p><div id="modalFields"></div><div class="modalactions"><button class="secondary" onclick="closeModal()">Close</button><button class="primary" id="modalAction">Continue</button></div></div></div><div class="toast" id="toast"></div>
 <script>
 const demoBuses=[
