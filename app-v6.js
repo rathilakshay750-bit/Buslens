@@ -18,6 +18,7 @@ let filteredBuses = [];
 let comparedBuses = [];
 let searchInProgress = false;
 let demoMode = false;
+let demoPreviewAvailable = false;
 
 const form = $("#searchForm") || $("form");
 const fromInput = $("#fromCity") || $("#from");
@@ -304,6 +305,19 @@ style.textContent = `
  .bl-card-footer>div{width:100%}
  .bl-card-actions{flex-direction:row}
 }
+
+
+/* Helpful empty state and explicit demo preview action */
+.bl-no-live-results{padding:30px 20px}
+.bl-empty-icon{font-size:34px;margin-bottom:8px}
+.bl-no-live-results h3{font-size:21px;margin:4px 0 8px;color:var(--text,#17243d)}
+.bl-no-live-results>p{max-width:540px;margin:0 auto;color:var(--muted,#687790);font-size:13px;line-height:1.6}
+.bl-demo-preview-note{display:grid;gap:7px;max-width:420px;margin:18px auto 0;padding:15px;border:1px solid #e9d29a;border-radius:14px;background:#fff8e7;color:#674a14;text-align:left}
+.bl-demo-preview-note strong{font-size:13px}
+.bl-demo-preview-note span{font-size:11px;line-height:1.5}
+.bl-demo-preview-note button{margin-top:4px;padding:11px 14px;border:0;border-radius:10px;background:#174f9f;color:#fff;font-weight:850;font-size:12px;cursor:pointer}
+.dark .bl-demo-preview-note{background:#332b1b;border-color:#66502b;color:#ffe8b5}
+.dark .bl-demo-preview-note button{background:#3979d8}
 
 `;
 
@@ -725,14 +739,24 @@ function renderBuses(buses) {
         </div>
       `
       : `
-        <div class="bl-empty">
-          <h3>No ${demoMode ? "demo" : "bus"} listings found</h3>
+        <div class="bl-empty bl-no-live-results">
+          <div class="bl-empty-icon" aria-hidden="true">🚌</div>
+          <h3>No ${demoMode ? "demo" : "live"} bus listings found</h3>
           <p>${demoMode
             ? "There are no sample buses for this route and date."
-            : "No database listings or verified live provider results are available for this route and date. Try Demo Mode to view clearly labelled samples."}</p>
+            : "We couldn't find verified live buses for this route and date. BusLens will only show real provider inventory when a data partner supplies it."}</p>
+          ${!demoMode && demoPreviewAvailable
+            ? `<div class="bl-demo-preview-note"><strong>Want to preview the interface?</strong><span>Sample buses are available for this search. They are for demonstration only and cannot be booked.</span><button type="button" id="blEnableDemoFromEmpty">Preview sample buses</button></div>`
+            : ""}
         </div>
       `;
     $("#blResetEmptyFilters")?.addEventListener("click", clearFilters);
+    $("#blEnableDemoFromEmpty")?.addEventListener("click", () => {
+      const toggle = $("#blDemoMode");
+      if (!toggle) return;
+      toggle.checked = true;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     return;
   }
 
@@ -1108,6 +1132,7 @@ if (form) {
 
     try {
       if (demoMode) {
+        demoPreviewAvailable = false;
         const demoRows = await searchBuses(source, destination, date, true);
         allBuses = (Array.isArray(demoRows) ? demoRows : [])
           .filter(bus => String(bus.data_source || "").toUpperCase() === "DEMO")
@@ -1125,6 +1150,17 @@ if (form) {
         }
 
         const databaseRows = await searchBuses(source, destination, date, false);
+
+        // Check whether clearly-labelled sample data exists for this exact route/date.
+        // This never mixes demo rows into live results.
+        try {
+          const previewRows = await searchBuses(source, destination, date, true);
+          demoPreviewAvailable = Array.isArray(previewRows) &&
+            previewRows.some(bus => String(bus.data_source || "").trim().toUpperCase() === "DEMO");
+        } catch (previewError) {
+          demoPreviewAvailable = false;
+          console.warn("BusLens demo preview check unavailable:", previewError);
+        }
 
         const databaseListings = (Array.isArray(databaseRows) ? databaseRows : [])
           .filter(bus => String(bus.data_source || "").trim().toUpperCase() !== "DEMO")
