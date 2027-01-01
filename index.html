@@ -180,6 +180,11 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 .destination{cursor:pointer;font-family:inherit}
 @media(max-width:680px){.nav-actions{width:auto;flex:0 0 auto;display:flex;margin-left:auto}.settings-panel{right:0}.journey-scene{height:245px;border-radius:25px}.scene-bus{bottom:64px}.scene-road{bottom:-112px}.scene-road-line{height:95px}}
 
+
+#blAccountButton{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 17px;border:1px solid rgba(255,255,255,.34);border-radius:13px;background:linear-gradient(135deg,#174fc2,#087fae);color:#fff;font:800 13px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 7px 18px rgba(20,65,150,.2);white-space:nowrap}
+#blAccountButton:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:680px){#blAccountButton{min-height:38px;padding:8px 12px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -214,10 +219,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
    <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
   </nav>
   <div class="nav-actions">
-   <details class="settings-menu">
-    <summary class="iconbtn" aria-label="Open settings">⚙ Settings</summary>
-    <div class="settings-panel"><span class="settings-title">Display preferences</span><button class="settings-theme" id="themeBtn" type="button">☀️ / 🌙 &nbsp; Switch appearance</button><small>Your choice is saved on this device.</small></div>
-   </details>
+   <!-- My Account is added here by the account module. Settings live inside its dashboard. -->
   </div>
  </div>
 </header>
@@ -340,17 +342,10 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 <script>
 (() => {
-  // Theme preference
-  const themeBtn = document.getElementById("themeBtn");
+  // Theme preference is controlled from My Account > Settings.
   try {
     if (localStorage.getItem("buslens-theme") === "dark") document.body.classList.add("dark");
   } catch (e) {}
-  themeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    try {
-      localStorage.setItem("buslens-theme", document.body.classList.contains("dark") ? "dark" : "light");
-    } catch (e) {}
-  });
 
   // Use India calendar dates for seasonal presentation.
   const nowParts = new Intl.DateTimeFormat("en-CA", {
