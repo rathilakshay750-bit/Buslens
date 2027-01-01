@@ -1828,9 +1828,10 @@ if (form) {
         const databaseRows = await searchBuses(source, destination, date, false);
 
         // Check whether clearly-labelled sample data exists for this exact route/date.
-        // This never mixes demo rows into live results.
+        // Keep the rows in scope for the safe, explicitly labelled preview fallback below.
+        let previewRows = [];
         try {
-          const previewRows = await searchBuses(source, destination, date, true);
+          previewRows = await searchBuses(source, destination, date, true);
           demoPreviewAvailable = Array.isArray(previewRows) &&
             previewRows.some(bus => String(bus.data_source || "").trim().toUpperCase() === "DEMO");
         } catch (previewError) {
