@@ -281,6 +281,20 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  #searchForm .quick-dates button{padding:7px 8px!important;font-size:9px!important}
 }
 
+
+/* Visible demo preview switch directly below the main search action */
+.bl-demo-preview-option{display:block!important;width:100%;margin:12px 0 0;padding:0;border:1px solid var(--line,#dce4eb);border-radius:13px;background:var(--surface,#fff);box-sizing:border-box}
+.bl-demo-preview-label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;width:100%;min-width:0;padding:12px 13px;cursor:pointer;box-sizing:border-box}
+.bl-demo-preview-label input{display:block!important;flex:none;width:18px!important;height:18px!important;min-width:18px;margin:0!important;accent-color:#16865d}
+.bl-demo-preview-copy{display:grid;gap:3px;min-width:0;flex:1}
+.bl-demo-preview-copy strong{font-size:12px;font-weight:850;color:var(--text,#172033)}
+.bl-demo-preview-copy small{font-size:10px;line-height:1.4;color:var(--muted,#718096)}
+.bl-demo-preview-pill{flex:none;padding:5px 7px;border-radius:7px;background:rgba(22,134,93,.1);color:#16865d;font-size:8px;font-weight:950;letter-spacing:.7px}
+.bl-demo-preview-option:focus-within{outline:2px solid rgba(22,134,93,.3);outline-offset:2px}
+.dark .bl-demo-preview-option{background:var(--surface2,#202b39);border-color:var(--line,#334155)}
+.dark .bl-demo-preview-copy strong{color:var(--text,#f1f5f9)}
+@media(max-width:420px){.bl-demo-preview-label{gap:9px;padding:11px}.bl-demo-preview-copy strong{font-size:11px}.bl-demo-preview-copy small{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -362,6 +376,13 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
    <button class="primary" type="submit">Find my bus&nbsp; →</button>
   </form>
   <div class="search-assurance"><span>✦</span> Compare available journeys with transparent fare information.</div>
+  <div class="bl-demo-preview-option" id="blDemoToggle">
+   <label class="bl-demo-preview-label" for="blDemoMode">
+    <input type="checkbox" id="blDemoMode" aria-label="Show demo sample buses">
+    <span class="bl-demo-preview-copy"><strong>Explore BusLens demo preview</strong><small>View fictional sample buses and try the experience. Not live and not bookable.</small></span>
+    <span class="bl-demo-preview-pill">SAMPLE</span>
+   </label>
+  </div>
  </div>
 </div>
 
