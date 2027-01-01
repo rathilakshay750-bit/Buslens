@@ -2,7 +2,7 @@
 import {
   supabase,
   getCurrentUser
-} from "./backend.js?v=11";
+} from "./backend.js?v=14";
 
 const style = document.createElement("style");
 
