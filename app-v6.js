@@ -585,6 +585,30 @@ document.head.appendChild(style);
       dateInline.className = "date-inline";
       dateFieldWrap.insertBefore(dateInline, dateField);
       dateInline.append(dateField, quickDates);
+      // Lock the date input and quick choices into one horizontal, non-wrapping row.
+      dateInline.style.setProperty("display", "flex", "important");
+      dateInline.style.setProperty("flex-wrap", "nowrap", "important");
+      dateInline.style.setProperty("align-items", "center", "important");
+      dateInline.style.setProperty("gap", "7px", "important");
+      dateInline.style.setProperty("width", "100%", "important");
+      dateInline.style.setProperty("min-width", "0", "important");
+      dateField.style.setProperty("flex", "0 0 40%", "important");
+      dateField.style.setProperty("width", "40%", "important");
+      dateField.style.setProperty("min-width", "0", "important");
+      quickDates.style.setProperty("display", "flex", "important");
+      quickDates.style.setProperty("flex", "1 1 0", "important");
+      quickDates.style.setProperty("flex-wrap", "nowrap", "important");
+      quickDates.style.setProperty("align-items", "center", "important");
+      quickDates.style.setProperty("gap", "5px", "important");
+      quickDates.style.setProperty("min-width", "0", "important");
+      quickDates.style.setProperty("max-width", "60%", "important");
+      quickDates.style.setProperty("overflow-x", "auto", "important");
+      quickDates.style.setProperty("white-space", "nowrap", "important");
+      quickDates.querySelectorAll("button").forEach(button => {
+        button.style.setProperty("display", "inline-flex", "important");
+        button.style.setProperty("flex", "0 0 auto", "important");
+        button.style.setProperty("white-space", "nowrap", "important");
+      });
       const quickDateLayout = document.createElement("style");
       quickDateLayout.textContent = [
         ".date-inline{display:grid;grid-template-columns:minmax(135px,190px) minmax(0,1fr);align-items:center;gap:10px}",
