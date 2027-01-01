@@ -292,9 +292,11 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  <div class="searchbox">
   <div class="search-heading"><h3>Where are you heading?</h3><span>Start with a route and travel date</span></div>
   <form id="searchForm" class="searchgrid">
-   <div class="field city-field"><label for="from">FROM</label><input id="from" list="blIndianCities" placeholder="Departure city" value="Delhi" autocomplete="off" required></div>
-   <button class="route-swap" id="blSwapRoute" type="button" aria-label="Swap departure and destination" title="Swap cities">⇄</button>
-   <div class="field city-field"><label for="to">TO</label><input id="to" list="blIndianCities" placeholder="Destination city" value="Jaipur" autocomplete="off" required></div>
+   <div class="route-fields">
+    <div class="field city-field"><label for="from">FROM</label><input id="from" list="blIndianCities" placeholder="Departure city" value="Delhi" autocomplete="off" required></div>
+    <button class="route-swap" id="blSwapRoute" type="button" aria-label="Swap departure and destination" title="Swap cities">⇄</button>
+    <div class="field city-field"><label for="to">TO</label><input id="to" list="blIndianCities" placeholder="Destination city" value="Jaipur" autocomplete="off" required></div>
+   </div>
    <datalist id="blIndianCities">
     <option value="Agra"><option value="Ahmedabad"><option value="Ajmer"><option value="Amritsar"><option value="Bengaluru"><option value="Bhopal"><option value="Bhubaneswar"><option value="Chandigarh"><option value="Chennai"><option value="Coimbatore"><option value="Dehradun"><option value="Delhi"><option value="Gurugram"><option value="Guwahati"><option value="Hyderabad"><option value="Indore"><option value="Jaipur"><option value="Jaisalmer"><option value="Jodhpur"><option value="Kanpur"><option value="Kochi"><option value="Kolkata"><option value="Lucknow"><option value="Manali"><option value="Mumbai"><option value="Mysuru"><option value="Nagpur"><option value="Nashik"><option value="Noida"><option value="Patna"><option value="Pune"><option value="Rishikesh"><option value="Surat"><option value="Thiruvananthapuram"><option value="Udaipur"><option value="Varanasi"><option value="Vijayawada"><option value="Visakhapatnam">
    </datalist>
@@ -482,7 +484,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 <!-- BUSLENS DATABASE SEARCH CONTROLLER -->
 <script type="module" src="./profile-edit-v1.js?v=5"></script>
-<script type="module" src="./app-v6.js?v=32"></script>
+<script type="module" src="./app-v6.js?v=33"></script>
 <script type="module" src="./route-discovery-v1.js?v=10"></script>
 <script type="module" src="./account-v7.js?v=10"></script>
 <script type="module" src="./operator-portal.js?v=7"></script>
