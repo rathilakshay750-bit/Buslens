@@ -433,31 +433,37 @@ style.textContent = `
 `;
 
 
-/* Search form layout correction: keep FROM, swap and TO aligned as one unit. */
-.searchgrid{grid-template-columns:minmax(0,1.65fr) minmax(145px,.85fr) minmax(145px,.85fr) auto;align-items:stretch}
-.route-fields{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
+/* BusLens search layout: preserve the side-by-side route controls; place date + quick choices below, travellers on the next line. */
+.searchgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+.route-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:8px;align-items:center;min-width:0}
 .route-fields .field{min-width:0;width:100%;box-sizing:border-box}
 .route-fields .city-field input{width:100%;min-width:0;box-sizing:border-box}
 .route-fields .route-swap{grid-column:auto;grid-row:auto;width:36px;height:36px;margin:0;align-self:center;justify-self:center}
-.searchgrid>.field{grid-row:auto!important;min-width:0}
-.searchgrid>.field:has(#date){align-self:stretch}
-.searchgrid>.primary{align-self:stretch;min-width:max-content}
-@media(max-width:950px){
- .searchgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
- .route-fields{grid-column:1/-1}
- .searchgrid>.field{grid-row:auto!important}
- .searchgrid>.primary{grid-column:1/-1;min-width:0}
+.searchgrid>.date-field,.searchgrid>.travellers-field,.searchgrid>.primary{grid-column:1/-1;min-width:0}
+.searchgrid>.date-field{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:center}
+.searchgrid>.date-field>label{grid-column:1;grid-row:1}
+.searchgrid>.date-field>#date{grid-column:1;grid-row:2;width:100%;min-width:0;box-sizing:border-box}
+.searchgrid>.date-field>.bl-quick-dates{grid-column:2;grid-row:1/3;display:flex;align-items:center;justify-content:flex-start;gap:7px;flex-wrap:wrap;margin:0;min-width:0}
+.bl-quick-dates-label{font-size:9px;font-weight:900;letter-spacing:.8px;color:var(--muted);white-space:nowrap}
+.bl-quick-dates button{border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--surface);color:var(--text);font-size:11px;line-height:1.2;font-weight:750;cursor:pointer;white-space:nowrap;transition:all .18s}
+.bl-quick-dates button:hover,.bl-quick-dates button.is-active{border-color:#15966d;background:#e8f7f0;color:#08774f}
+.dark .bl-quick-dates button:hover,.dark .bl-quick-dates button.is-active{background:#153d32;color:#83e6bd}
+.bl-quick-dates button:focus-visible{outline:2px solid #15966d;outline-offset:2px}
+.searchgrid>.primary{justify-self:start;min-width:180px}
+@media(max-width:700px){
+ .searchgrid>.date-field{grid-template-columns:minmax(0,1fr);row-gap:7px}
+ .searchgrid>.date-field>label,.searchgrid>.date-field>#date,.searchgrid>.date-field>.bl-quick-dates{grid-column:1;grid-row:auto}
+ .searchgrid>.date-field>.bl-quick-dates{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 5px}
+ .bl-quick-dates-label{font-size:8px}
+ .bl-quick-dates button{padding:7px 9px;font-size:10px}
+ .searchgrid>.primary{width:100%;justify-self:stretch}
 }
-@media(max-width:560px){
- .searchbox{padding:16px}
- .searchgrid{grid-template-columns:minmax(0,1fr);gap:9px}
- .route-fields{grid-column:1;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:6px}
- .route-fields .field{padding:10px 9px}
+@media(max-width:420px){
+ .route-fields{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:5px}
+ .route-fields .field{padding:10px 8px}
  .route-fields .city-field input{font-size:12px}
- .route-fields .route-swap{width:32px;height:32px;font-size:18px}
- .searchgrid>.field,.searchgrid>.primary{grid-column:1}
+ .route-fields .route-swap{width:30px;height:30px;font-size:17px}
 }
-
 document.head.appendChild(style);
 
 /* Premium search helpers: quick date selection and clear feedback. */
