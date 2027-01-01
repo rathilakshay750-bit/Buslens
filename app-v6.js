@@ -480,12 +480,27 @@ style.textContent = `
 .bl-seat-legend i{width:10px;height:10px;border:1px solid #9aa8b8;border-radius:3px}
 .bl-seat-legend i.selected{background:#16865d;border-color:#16865d}
 .bl-seat-legend i.unavailable{background:#dce2e8;border-color:#dce2e8}
-.bl-seat-map{max-width:300px;margin:auto;padding:15px;border:1px solid var(--line,#e1e8ef);border-radius:17px;background:var(--surface2,#f6f8fa)}
-.bl-seat-driver{text-align:right;padding:0 7px 10px;color:var(--muted,#718096);font-size:9px;font-weight:900;letter-spacing:.12em}
-.bl-seat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.bl-seat{height:39px;border:1px solid #b7c5d1;border-radius:9px 9px 5px 5px;background:var(--surface,#fff);color:var(--text,#172033);font-size:11px;font-weight:850;cursor:pointer}
-.bl-seat.unavailable{background:#e1e6eb;color:#8b98a5;border-color:#e1e6eb;cursor:not-allowed}
-.bl-seat.is-selected{background:#16865d;border-color:#16865d;color:white}
+.bl-seat-map{width:100%;max-width:570px;margin:14px auto 0;padding:18px;border:1px solid var(--line,#e1e8ef);border-radius:20px;background:var(--surface2,#f6f8fa);box-sizing:border-box}
+.bl-seat-driver{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 4px 14px;color:var(--muted,#718096);font-size:9px;font-weight:900;letter-spacing:.12em}
+.bl-seat-driver:before{content:"";width:34px;height:20px;border:1px solid var(--line,#cbd5e1);border-radius:7px 7px 3px 3px;background:var(--surface,#fff)}
+.bl-deck-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 11px;color:var(--text,#172033);font-size:12px;font-weight:900}
+.bl-deck-label small{color:var(--muted,#718096);font-size:9px;font-weight:700;letter-spacing:.04em}
+.bl-deck-layout{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:stretch}
+.bl-deck-side{display:grid;grid-template-rows:repeat(3,minmax(76px,auto));gap:9px}
+.bl-deck-aisle{display:flex;align-items:center;justify-content:center;border-left:1px dashed #b8c4d1;border-right:1px dashed #b8c4d1;color:var(--muted,#718096);font-size:8px;font-weight:850;letter-spacing:.12em;writing-mode:vertical-rl;transform:none}
+.bl-seat{width:100%;min-height:76px;padding:8px 4px;border:1px solid #b7c5d1;border-radius:12px;background:var(--surface,#fff);color:var(--text,#172033);font-size:12px;font-weight:850;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 5px rgba(20,40,60,.04);transition:border-color .16s,background .16s,transform .16s}
+.bl-seat small{font-size:9px;font-weight:700;color:var(--muted,#718096);line-height:1.2}
+.bl-seat .bl-window-mark{font-size:8px;letter-spacing:.04em;color:#16865d}
+.bl-seat.available:active{transform:scale(.97)}
+.bl-seat.unavailable{background:#e1e6eb;color:#8b98a5;border-color:#e1e6eb;cursor:not-allowed;box-shadow:none}
+.bl-seat.unavailable small{color:#7d8995}
+.bl-seat.is-selected{background:#16865d;border-color:#16865d;color:white;box-shadow:0 5px 13px rgba(22,134,93,.2)}
+.bl-seat.is-selected small,.bl-seat.is-selected .bl-window-mark{color:#eafff4}
+.bl-deck-divider{height:1px;margin:17px 0;background:var(--line,#dce4eb)}
+.bl-seat-selection-status{margin:11px 0 0;padding:10px 12px;border-radius:11px;background:rgba(22,134,93,.07);color:var(--muted,#64748b);font-size:10px;line-height:1.5}
+.bl-seat-legend i.available{background:var(--surface,#fff)}
+.bl-seat-price-note{margin:10px 0 0;color:var(--muted,#718096);font-size:10px;line-height:1.5}
+@media(max-width:520px){.bl-seat-map{padding:12px}.bl-deck-layout{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:6px}.bl-deck-side{grid-template-rows:repeat(3,minmax(68px,auto));gap:7px}.bl-seat{min-height:68px;padding:6px 2px;border-radius:10px;font-size:11px}.bl-seat small{font-size:8px}.bl-deck-aisle{font-size:7px}.bl-seat-driver{padding-bottom:11px}}
 .bl-booking-select-label{display:block;margin:11px 0;color:var(--muted,#718096);font-size:9px;font-weight:900;letter-spacing:.08em}
 .bl-booking-select-label select{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line,#d7e0ea);border-radius:11px;background:var(--surface,#fff);color:var(--text,#172033);font-size:12px}
 .bl-passenger-placeholder{display:grid;gap:5px;padding:14px;border:1px dashed var(--line,#cbd5e1);border-radius:13px;background:var(--surface2,#f6f8fa)}
@@ -1291,38 +1306,53 @@ const bookingButton = bookingUrl
           <div class="bl-booking-preview-top"><div><span class="bl-booking-preview-kicker">BUSLENS · PRODUCT PREVIEW</span><h2 id="blBookingPreviewTitle">Your journey, thoughtfully planned</h2></div><button type="button" class="bl-booking-preview-close" aria-label="Close preview">✕</button></div>
           <div class="bl-booking-demo-banner">DEMO ONLY · NOT A REAL RESERVATION · NO PAYMENT</div>
           <div class="bl-booking-route"><strong>${safeText(routeFrom)}</strong><span>→</span><strong>${safeText(routeTo)}</strong></div>
-          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>01</span><div><h3>Select your ${sleeper ? "berth" : "seat"}</h3><p>${safeText(busType)} · Choose one fictional sample ${sleeper ? "berth" : "seat"}.</p></div></div>
+          <div class="bl-booking-section"><div class="bl-booking-section-title"><span>01</span><div><h3>Select your ${sleeper ? "berths" : "seats"}</h3><p>${safeText(busType)} · Select up to ${Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)))} sample ${sleeper ? "berths" : "seats"} for this journey.</p></div></div>
             <div class="bl-seat-legend"><span><i class="available"></i> Available</span><span><i class="selected"></i> Selected</span><span><i class="unavailable"></i> Unavailable</span></div>
-            <div class="bl-seat-map ${sleeper ? "is-sleeper" : ""}"><div class="bl-seat-driver">${sleeper ? "LOWER / UPPER BERTHS" : "DRIVER"}</div><div class="bl-seat-grid">${Array.from({length:12},(_,i)=>{const name=sleeper?((i<6?"L":"U")+(i%6+1)):String(i+1);const unavailable=sleeper?["L3","U2"].includes(name):[4,9].includes(i+1);const window=sleeper?/[16]$/.test(name):[1,4,5,8,9,12].includes(i+1);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Taken":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div></div><p class="bl-seat-price-note">Sample window seats/berths include a ₹60 add-on.</p>
+            <div class="bl-seat-map ${sleeper ? "is-sleeper" : "is-seater"}">
+              <div class="bl-seat-driver">${sleeper ? "FRONT OF BUS" : "DRIVER / FRONT"}</div>
+              ${sleeper ? ["L","U"].map((deck,deckIndex)=>`<div class="bl-deck-label"><span>${deckIndex===0?"Lower deck":"Upper deck"}</span><small>WINDOW SIDE · SAMPLE LAYOUT</small></div><div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);const window=true;return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Window berth"}</small><span class="bl-window-mark">WINDOW · +₹60</span></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[4,5,6].map(n=>{const name=deck+n;const unavailable=["L3","U2"].includes(name);const window=false;return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${name}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${name}</strong><small>${unavailable?"Unavailable":"Standard berth"}</small></button>`;}).join("")}</div></div>${deckIndex===0?'<div class="bl-deck-divider"></div>':""}`).join("") : `<div class="bl-deck-layout"><div class="bl-deck-side">${[1,2,3,4,5,6].map(n=>{const unavailable=[4].includes(n);const window=[1,3,5].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div><div class="bl-deck-aisle">AISLE</div><div class="bl-deck-side">${[7,8,9,10,11,12].map(n=>{const unavailable=[9].includes(n);const window=[8,10,12].includes(n);return `<button type="button" class="bl-seat ${unavailable?"unavailable":"available"}" data-seat="${n}" data-addon="${window?60:0}" ${unavailable?"disabled":""} aria-pressed="false"><strong>${n}</strong><small>${unavailable?"Unavailable":window?"Window · +₹60":"Standard"}</small></button>`;}).join("")}</div></div>`}
+            </div><p class="bl-seat-selection-status" id="blPreviewSelectionStatus">No ${sleeper?"berths":"seats"} selected yet. Choose the number you need; the fare updates automatically.</p><p class="bl-seat-price-note">Illustrative layout only — not a real operator floor plan. Sample window seats/berths include a ₹60 add-on.</p>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>02</span><div><h3>Boarding and dropping points</h3><p>Sample locations only; actual stops come from the operator.</p></div></div>
             <label class="bl-booking-select-label">BOARDING POINT<select id="blPreviewBoarding"><option>${safeText(routeFrom)} · Main bus stand · 5:30 PM (sample)</option><option>${safeText(routeFrom)} · Central pickup point · 5:50 PM (sample)</option></select></label>
             <label class="bl-booking-select-label">DROPPING POINT<select id="blPreviewDropping"><option>${safeText(routeTo)} · Central bus terminal · 11:30 PM (sample)</option><option>${safeText(routeTo)} · City centre stop · 11:50 PM (sample)</option></select></label>
           </div>
           <div class="bl-booking-section"><div class="bl-booking-section-title"><span>03</span><div><h3>Passenger details</h3><p>These are normally provided through an authorised booking partner.</p></div></div><div class="bl-passenger-placeholder"><strong>Passenger information step</strong><span>No personal details are collected in this preview. A real booking would use a secure, authorised provider checkout.</span></div></div>
-          <aside class="bl-booking-summary"><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat add-on</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div><span>Selected seat</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
+          <aside class="bl-booking-summary"><div><span>Base sample fare</span><strong id="blPreviewFare">${baseFare>0?formatINR(baseFare):"Unavailable"}</strong></div><div><span>Seat / berth add-ons</span><strong id="blPreviewSeatAddon">${formatINR(0)}</strong></div><div><span>Convenience fee (sample)</span><strong>${formatINR(25)}</strong></div><div><span>Selected ${sleeper?"berths":"seats"}</span><strong id="blPreviewSeat">None selected</strong></div><div><span>Boarding</span><strong id="blPreviewBoardingSummary">Choose a point</strong></div><div><span>Dropping</span><strong id="blPreviewDroppingSummary">Choose a point</strong></div><div class="bl-booking-total"><span>Estimated sample total</span><strong id="blPreviewTotal">${baseFare>0?formatINR(baseFare+25):"Unavailable"}</strong></div></aside>
           <p class="bl-booking-preview-note">This interactive screen is a design demonstration only. Seats, stops and fares are fictional sample data and cannot be reserved or paid for.</p>
         </section>`;
       modal.classList.add("open");
       const close = () => modal.classList.remove("open");
       modal.querySelector(".bl-booking-preview-close").addEventListener("click", close);
       modal.onclick = event => { if (event.target === modal) close(); };
+      const maxSelection = Math.max(1,Math.min(5,Number(document.querySelector("#travellers")?.value||1)));
       const updateSummary = () => {
-        const seat = modal.querySelector(".bl-seat.is-selected");
-        const addon = seat ? Number(seat.dataset.addon || 0) : 0;
+        const seats = [...modal.querySelectorAll(".bl-seat.is-selected")];
+        const addon = seats.reduce((sum,seat)=>sum+Number(seat.dataset.addon||0),0);
         const boarding = modal.querySelector("#blPreviewBoarding").value;
         const dropping = modal.querySelector("#blPreviewDropping").value;
-        modal.querySelector("#blPreviewSeat").textContent = seat ? seat.dataset.seat : "None selected";
+        const names = seats.map(seat=>seat.dataset.seat);
+        const baseTotal = baseFare>0?baseFare*seats.length:0;
+        modal.querySelector("#blPreviewSeat").textContent = names.length ? names.join(", ") : "None selected";
+        modal.querySelector("#blPreviewFare").textContent = baseFare>0?formatINR(baseTotal):"Unavailable";
         modal.querySelector("#blPreviewSeatAddon").textContent = formatINR(addon);
         modal.querySelector("#blPreviewBoardingSummary").textContent = boarding;
         modal.querySelector("#blPreviewDroppingSummary").textContent = dropping;
-        modal.querySelector("#blPreviewTotal").textContent = baseFare>0?formatINR(baseFare+addon+25):"Unavailable";
+        modal.querySelector("#blPreviewTotal").textContent = baseFare>0?formatINR(baseTotal+addon+25):"Unavailable";
+        modal.querySelector("#blPreviewSelectionStatus").textContent = names.length
+          ? `${names.length} of ${maxSelection} selected: ${names.join(", ")}. Tap a selected berth/seat again to remove it.`
+          : `No ${sleeper?"berths":"seats"} selected yet. Choose up to ${maxSelection}; the fare updates automatically.`;
       };
       modal.querySelectorAll(".bl-seat.available").forEach(seatButton => {
         seatButton.addEventListener("click", () => {
-          modal.querySelectorAll(".bl-seat").forEach(item => { item.classList.remove("is-selected"); item.setAttribute("aria-pressed","false"); });
-          seatButton.classList.add("is-selected");
-          seatButton.setAttribute("aria-pressed","true");
+          const alreadySelected = seatButton.classList.contains("is-selected");
+          if (!alreadySelected && modal.querySelectorAll(".bl-seat.is-selected").length >= maxSelection) {
+            const status = modal.querySelector("#blPreviewSelectionStatus");
+            status.textContent = `You selected the maximum of ${maxSelection}. Change the traveller count on the search form to select more.`;
+            return;
+          }
+          seatButton.classList.toggle("is-selected",!alreadySelected);
+          seatButton.setAttribute("aria-pressed",String(!alreadySelected));
           updateSummary();
         });
       });
