@@ -1352,6 +1352,42 @@ const bookingButton = bookingUrl
         (points.length ? '<div class="bl-stop-location-grid">' + points.map(point => pointCardMarkup(point,kind)).join("") + '</div>' : '<p class="bl-stop-locations-empty">' + empty + '</p>') + '</section>';
       const boardingDropMarkup = locationDetailsMarkup(boardingPoints,"pickup","Boarding points","No verified boarding locations have been supplied for this listing.") +
         locationDetailsMarkup(droppingPoints,"drop","Dropping points","No verified drop-off locations have been supplied for this listing.");
+      // Cancellation and refund terms are displayed only when explicitly supplied.
+      const cancellationRaw = getValue(bus, ["cancellation_policy","cancellationPolicy","cancellation_policies","cancellationPolicies","refund_policy","refundPolicy","cancellation_terms","cancellationTerms"], null);
+      const cancellationSlabsRaw = getValue(bus, ["cancellation_slabs","cancellationSlabs","cancellation_policy_slabs","cancellationPolicySlabs"], []);
+      const refundProcessingRaw = getValue(bus, ["refund_processing_time","refundProcessingTime","refund_timeline","refundTimeline"], null);
+      const cancellationText = typeof cancellationRaw === "string" ? cancellationRaw.trim()
+        : cancellationRaw && typeof cancellationRaw === "object" && !Array.isArray(cancellationRaw)
+          ? String(cancellationRaw.description || cancellationRaw.text || cancellationRaw.terms || cancellationRaw.policy || "").trim() : "";
+      const cancellationSlabs = Array.isArray(cancellationSlabsRaw) ? cancellationSlabsRaw.filter(item => item && typeof item === "object" && !Array.isArray(item)) : [];
+      const slabMarkup = cancellationSlabs.map(slab => {
+        const label = slab.label || slab.time_window || slab.timeWindow || slab.window || slab.description || "";
+        const refund = slab.refund_percentage ?? slab.refundPercentage ?? slab.refund_percent ?? null;
+        const deduction = slab.deduction_percentage ?? slab.deductionPercentage ?? slab.deduction_percent ?? null;
+        const charge = slab.cancellation_charge ?? slab.cancellationCharge ?? slab.cancellation_fee ?? slab.cancellationFee ?? null;
+        const fromHours = slab.from_hours_before_departure ?? slab.fromHoursBeforeDeparture ?? null;
+        const toHours = slab.to_hours_before_departure ?? slab.toHoursBeforeDeparture ?? null;
+        const details = [];
+        if (refund !== null && refund !== "") details.push("Refund: " + safeText(refund) + "%");
+        if (deduction !== null && deduction !== "") details.push("Deduction: " + safeText(deduction) + "%");
+        if (charge !== null && charge !== "") details.push("Cancellation charge: " + safeText(charge));
+        if (fromHours !== null || toHours !== null) details.push("Hours before departure: " + (fromHours !== null ? safeText(fromHours) : "—") + " to " + (toHours !== null ? safeText(toHours) : "—"));
+        return '<div class="bl-cancel-slab"><strong>' + safeText(label || "Provider policy window") + '</strong>' + (details.length ? '<span>' + details.join(" · ") + '</span>' : '') + '</div>';
+      }).join("");
+      const hasCancellationTerms = Boolean(cancellationText || slabMarkup);
+      const refundProcessingText = typeof refundProcessingRaw === "string" || typeof refundProcessingRaw === "number"
+        ? String(refundProcessingRaw).trim()
+        : refundProcessingRaw && typeof refundProcessingRaw === "object"
+          ? String(refundProcessingRaw.description || refundProcessingRaw.text || refundProcessingRaw.estimate || "").trim() : "";
+      const cancellationSource = isDemoBus(bus) ? "BusLens sample listing"
+        : isVerifiedLiveBus(bus) ? String(getValue(bus,["providerName","provider_name","source"],"Connected provider"))
+        : isOperatorSubmittedBus(bus) ? "Operator-submitted information · not verified" : "Database record · not verified";
+      const cancellationMarkup = '<section class="bl-cancellation-panel ' + (isDemoBus(bus) ? "demo" : hasCancellationTerms ? "supplied" : "unavailable") + '" aria-label="Cancellation and refund information">' +
+        '<div class="bl-cancellation-heading"><div><span>CLEAR TERMS BEFORE YOU BOOK</span><h3>Cancellation & refunds</h3></div><span class="bl-cancellation-tag">' + (isDemoBus(bus) ? "SAMPLE ONLY" : hasCancellationTerms ? "TERMS SUPPLIED" : "NOT PROVIDED") + '</span></div>' +
+        (hasCancellationTerms ? '<div class="bl-cancellation-copy">' + (cancellationText ? '<p>' + safeText(cancellationText) + '</p>' : '') + slabMarkup + '</div>' :
+          '<p class="bl-cancellation-empty">' + (isDemoBus(bus) ? "This demo does not represent a real operator policy. Sample policy details are not available." : "Cancellation policy not supplied by the provider. Check the provider’s full terms before booking.") + '</p>') +
+        (refundProcessingText ? '<div class="bl-refund-timing"><small>REFUND PROCESSING ESTIMATE · PROVIDER-SUPPLIED</small><strong>' + safeText(refundProcessingText) + '</strong></div>' : '') +
+        '<div class="bl-cancellation-source">Information source: ' + safeText(cancellationSource) + (isDemoBus(bus) ? '. Sample only — not a real offer or booking.' : '. BusLens does not calculate or guarantee cancellation charges or refund timing.') + '</div></section>';
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
       const trustStatus = isDemoBus(bus)
         ? {label:"Demo sample",detail:"Illustrative listing only. No real operator or inventory is represented.",tone:"demo"}
@@ -1397,6 +1433,7 @@ const bookingButton = bookingUrl
           <p class="bl-route-stops-note">Only stops supplied by the listing are shown. Confirm boarding and drop-off details with the provider.</p>
         </section>
         ${boardingDropMarkup}
+        ${cancellationMarkup}
         ${trustPanelMarkup}
         <section class="bl-operator-profile">
           <div class="bl-operator-profile-head">
@@ -2248,6 +2285,26 @@ console.log("BusLens V6 Search Controller Loaded.");
   const style=document.createElement("style");
   style.id="bl-trust-panel-style";
   style.textContent=`
+    .bl-cancellation-panel{margin:18px 0;padding:17px;border:1px solid var(--line,#dce7df);border-radius:19px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f4f8f5));color:var(--text,#263a30)}
+    .bl-cancellation-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .bl-cancellation-heading>div>span{display:block;font-size:8px;font-weight:950;letter-spacing:1.1px;color:var(--muted,#718078)}
+    .bl-cancellation-heading h3{margin:4px 0 0;font-size:14px;font-weight:900}
+    .bl-cancellation-tag{padding:6px 8px;border-radius:8px;background:rgba(90,110,98,.09);font-size:8px;font-weight:950;letter-spacing:.5px;white-space:nowrap}
+    .bl-cancellation-panel.demo{border-color:#ead7a9;background:linear-gradient(145deg,#fffaf0,#fff4db)}
+    .bl-cancellation-copy{margin-top:12px}
+    .bl-cancellation-copy>p,.bl-cancellation-empty{margin:10px 0 0;font-size:11px;line-height:1.65;color:var(--muted,#68796f);white-space:pre-line}
+    .bl-cancel-slab{display:grid;gap:5px;padding:11px 12px;margin-top:8px;border:1px solid var(--line,#e0e9e2);border-radius:12px;background:rgba(255,255,255,.48)}
+    .bl-cancel-slab strong{font-size:11px}
+    .bl-cancel-slab span{font-size:10px;line-height:1.55;color:var(--muted,#68796f)}
+    .bl-refund-timing{display:grid;gap:5px;margin-top:12px;padding:11px 12px;border-radius:12px;background:rgba(22,134,93,.07)}
+    .bl-refund-timing small{font-size:8px;font-weight:900;letter-spacing:.7px;color:var(--muted,#718078)}
+    .bl-refund-timing strong{font-size:11px;overflow-wrap:anywhere}
+    .bl-cancellation-source{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#e0e9e2);font-size:9px;line-height:1.55;color:var(--muted,#718078)}
+    .dark .bl-cancellation-panel{background:linear-gradient(145deg,var(--surface,#192720),var(--surface2,#223229));border-color:var(--line,#3a4b40);color:var(--text,#edf5ef)}
+    .dark .bl-cancellation-panel.demo{background:linear-gradient(145deg,#30291a,#3a301d);border-color:#66512c}
+    .dark .bl-cancel-slab{background:rgba(0,0,0,.12);border-color:var(--line,#3a4b40)}
+    .dark .bl-cancel-slab span,.dark .bl-cancellation-copy>p,.dark .bl-cancellation-empty,.dark .bl-cancellation-source{color:#b2c2b7}
+    @media(max-width:420px){.bl-cancellation-panel{padding:13px}.bl-cancellation-heading h3{font-size:13px}.bl-cancellation-tag{font-size:7px;padding:5px 6px}}
     .bl-trust-panel{margin:18px 0;padding:17px;border:1px solid var(--line,#dce7df);border-radius:19px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f4f8f5));color:var(--text,#263a30)}
     .bl-trust-head{display:flex;align-items:center;gap:10px;min-width:0}
     .bl-trust-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:12px;background:#e9eef0;color:#52645a;font-weight:950;font-size:16px}
