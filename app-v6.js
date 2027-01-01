@@ -31,8 +31,6 @@ const resultsBox =
   $("#searchResults") ||
   $("#resultsContainer");
 
-if (sharedComparisonPayload && resultsBox) resultsBox.insertAdjacentHTML("afterbegin", sharedComparisonMarkup());
-
 // Keep journey dates valid and make the route swap a one-tap action.
 if (dateInput) {
   const localToday = new Date();
