@@ -1320,6 +1320,38 @@ const bookingButton = bookingUrl
       const routeStopsMarkup = routeStops.length
         ? routeStops.map(stop => '<div class="bl-route-stop"><span class="bl-route-stop-dot" aria-hidden="true"></span><div><strong>' + safeText(stop.name) + '</strong>' + (stop.time ? '<small>' + safeText(stop.time) + '</small>' : '') + '</div></div>').join("")
         : '<p class="bl-route-stops-empty">Intermediate stops have not been provided for this listing.</p>';
+      const normalizePoints = (source) => {
+        const list = Array.isArray(source) ? source : source && typeof source === "object" ? [source] : typeof source === "string" ? source.split(/[;|]/).map(name => name.trim()).filter(Boolean).map(name => ({name})) : [];
+        return list.map(point => {
+          if (typeof point === "string") return {name:point};
+          if (!point || typeof point !== "object") return null;
+          const lat = Number(point.latitude ?? point.lat ?? point.location?.latitude ?? point.location?.lat);
+          const lng = Number(point.longitude ?? point.lng ?? point.lon ?? point.location?.longitude ?? point.location?.lng);
+          const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+          return {
+            name: point.name || point.title || point.location_name || point.stop_name || point.city || "Named stop",
+            address: point.address || point.full_address || point.address_line || point.location?.address || "",
+            landmark: point.landmark || point.nearby_landmark || point.nearbyLandmark || "",
+            time: point.time || point.pickup_time || point.departure_time || point.arrival_time || "",
+            lat: hasCoords ? lat : null,
+            lng: hasCoords ? lng : null
+          };
+        }).filter(Boolean);
+      };
+      const boardingPoints = normalizePoints(getValue(bus, ["boarding_points","boardingPoints","pickup_points","pickupPoints","boardingPointsList","pickup_locations"], []));
+      const droppingPoints = normalizePoints(getValue(bus, ["dropping_points","droppingPoints","drop_points","dropPoints","dropoff_points","dropOffPoints","dropping_locations"], []));
+      const pointCardMarkup = (point, kind) => {
+        const query = point.lat !== null && point.lng !== null ? point.lat + "," + point.lng : [point.address, point.landmark, point.name].filter(Boolean).join(", ");
+        const mapUrl = query ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query) : "";
+        return '<article class="bl-stop-location-card"><div class="bl-stop-location-top"><span class="bl-stop-location-pin ' + kind + '">' + (kind === "pickup" ? "P" : "D") + '</span><div><strong>' + safeText(point.name) + '</strong><small>' + (point.time ? safeText(point.time) : "Timing not supplied") + '</small></div></div>' +
+          (point.address ? '<p><b>Address</b> ' + safeText(point.address) + '</p>' : '') +
+          (point.landmark ? '<p><b>Nearby landmark</b> ' + safeText(point.landmark) + '</p>' : '') +
+          (mapUrl ? '<a href="' + safeText(mapUrl) + '" target="_blank" rel="noopener noreferrer">View location on Google Maps ↗</a>' : '<span class="bl-stop-location-unavailable">Map location not supplied</span>') + '</article>';
+      };
+      const locationDetailsMarkup = (points, kind, title, empty) => '<section class="bl-stop-locations"><div class="bl-stop-locations-head"><div><span>' + (kind === "pickup" ? "START YOUR JOURNEY" : "COMPLETE YOUR JOURNEY") + '</span><h3>' + title + '</h3></div><small>' + (points.length ? points.length + " supplied" : "Unavailable") + '</small></div>' +
+        (points.length ? '<div class="bl-stop-location-grid">' + points.map(point => pointCardMarkup(point,kind)).join("") + '</div>' : '<p class="bl-stop-locations-empty">' + empty + '</p>') + '</section>';
+      const boardingDropMarkup = locationDetailsMarkup(boardingPoints,"pickup","Boarding points","No verified boarding locations have been supplied for this listing.") +
+        locationDetailsMarkup(droppingPoints,"drop","Dropping points","No verified drop-off locations have been supplied for this listing.");
       const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
       const operatorReviews = getValue(bus, ["review_count", "reviews_count", "rating_count"], null);
       const amenityMarkup = amenityList.length
@@ -1347,6 +1379,7 @@ const bookingButton = bookingUrl
           </div>
           <p class="bl-route-stops-note">Only stops supplied by the listing are shown. Confirm boarding and drop-off details with the provider.</p>
         </section>
+        ${boardingDropMarkup}
         <section class="bl-operator-profile">
           <div class="bl-operator-profile-head">
             <div><span class="bl-operator-profile-kicker">OPERATOR SNAPSHOT</span><h3>${safeText(getOperator(bus))}</h3><p>${safeText(getBusType(bus) || "Bus type not provided")}</p></div>
