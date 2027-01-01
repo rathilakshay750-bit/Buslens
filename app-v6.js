@@ -2456,6 +2456,8 @@ console.log("BusLens V6 Search Controller Loaded.");
 })();
 
 /* Premium itinerary-style booking summary */
+const blItinerarySummaryStyle = document.createElement("style");
+blItinerarySummaryStyle.textContent = `
 .bl-booking-summary{gap:11px;padding:0;overflow:hidden}
 .bl-itinerary-hero{padding:17px 17px 14px;background:linear-gradient(135deg,#123f35 0%,#176c53 58%,#2c8766 100%);color:#fff}
 .bl-itinerary-eyebrow{font-size:8px;font-weight:950;letter-spacing:1.4px;opacity:.78}
@@ -2485,3 +2487,5 @@ console.log("BusLens V6 Search Controller Loaded.");
 .dark .bl-itinerary-hero{background:linear-gradient(135deg,#102f2b 0%,#14513f 58%,#1e654d 100%)}
 .dark .bl-booking-summary .bl-booking-total{background:rgba(22,134,93,.13)}
 @media(max-width:420px){.bl-itinerary-route strong{font-size:18px}.bl-itinerary-times strong{font-size:15px}}
+`;
+document.head.appendChild(blItinerarySummaryStyle);
