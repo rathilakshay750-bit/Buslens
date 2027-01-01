@@ -1303,6 +1303,22 @@ const bookingButton = bookingUrl
       const routeFrom = getRouteName(bus, "source", "Not specified");
       const routeTo = getRouteName(bus, "destination", "Not specified");
       const demoListing = isDemoBus(bus);
+      const amenitySource = getValue(bus, ["amenities", "features", "facilities", "onboard_amenities"], []);
+      const amenityList = Array.isArray(amenitySource)
+        ? amenitySource.map(item => typeof item === "string" ? item : item?.name || item?.label).filter(Boolean)
+        : typeof amenitySource === "string"
+          ? amenitySource.split(/[,;|]/).map(item => item.trim()).filter(Boolean)
+          : amenitySource && typeof amenitySource === "object"
+            ? Object.entries(amenitySource).filter(([, enabled]) => enabled === true || enabled === "true").map(([name]) => name.replace(/[_-]/g, " "))
+            : [];
+      const operatorRating = getValue(bus, ["operator_rating", "rating", "average_rating"], null);
+      const operatorReviews = getValue(bus, ["review_count", "reviews_count", "rating_count"], null);
+      const amenityMarkup = amenityList.length
+        ? amenityList.map(item => `<span class="bl-amenity-chip"><i aria-hidden="true">✓</i>${safeText(item)}</span>`).join("")
+        : '<p class="bl-amenity-empty">Amenities have not been supplied for this listing yet. BusLens will only show facilities confirmed by the operator or booking provider.</p>';
+      const operatorRatingMarkup = operatorRating !== null && operatorRating !== "" && Number.isFinite(Number(operatorRating))
+        ? `<div class="bl-operator-rating"><strong>★ ${safeText(operatorRating)}</strong>${operatorReviews !== null && operatorReviews !== "" ? `<span>${safeText(operatorReviews)} reviews</span>` : ""}<small>Source-provided rating</small></div>`
+        : '<div class="bl-operator-rating is-unavailable"><strong>Rating unavailable</strong><small>No verified rating supplied</small></div>';
       body.innerHTML = `
         <section class="bl-details-summary">
           <div style="font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#687790);margin-bottom:9px">${demoListing ? "DEMO JOURNEY · NOT BOOKABLE" : isVerifiedLiveBus(bus) ? "LIVE-VERIFIED JOURNEY" : "JOURNEY INFORMATION"}</div>
@@ -1313,7 +1329,16 @@ const bookingButton = bookingUrl
             <div style="text-align:right"><strong style="display:block">${safeText(formatTime(getArrivalValue(bus)))}</strong><span style="display:block;color:var(--muted,#687790);font-weight:850;margin-top:4px">ARRIVAL</span></div>
           </div>
         </section>
-        <h3 style="font-size:14px;margin:0 0 8px">Bus and fare information</h3>
+        <section class="bl-operator-profile">
+          <div class="bl-operator-profile-head">
+            <div><span class="bl-operator-profile-kicker">OPERATOR SNAPSHOT</span><h3>${safeText(getOperator(bus))}</h3><p>${safeText(getBusType(bus) || "Bus type not provided")}</p></div>
+            ${operatorRatingMarkup}
+          </div>
+          <div class="bl-operator-profile-divider"></div>
+          <div class="bl-amenity-heading"><strong>Onboard amenities</strong><span>${amenityList.length ? amenityList.length + " supplied" : "Awaiting operator data"}</span></div>
+          <div class="bl-amenity-list">${amenityMarkup}</div>
+        </section>
+        <h3 style="font-size:14px;margin:18px 0 8px">Bus and fare information</h3>
         ${fields.map(([label,value]) => '<div class="bl-details-row"><span>' + safeText(label) + '</span><strong>' + safeText(value) + '</strong></div>').join("")}
       `;
       if (demoListing) body.innerHTML += '<p class="bl-demo-warning">DEMO ONLY — This is sample information, not live operator inventory. It cannot be booked or paid for.</p>';
@@ -1956,6 +1981,56 @@ console.log("BusLens V6 Search Controller Loaded.");
       #busResults .bl-compare-count{align-self:flex-start}
       #busResults .bl-compare-foot{align-items:flex-start;flex-direction:column}
     }
+  `;
+  document.head.appendChild(style);
+})();
+
+
+// Premium operator snapshot and amenity presentation; only source-supplied data is shown.
+(() => {
+  if (document.getElementById("bl-operator-profile-polish")) return;
+  const style = document.createElement("style");
+  style.id = "bl-operator-profile-polish";
+  style.textContent = `
+    #blJourneyDetails .bl-operator-profile{
+      margin:16px 0 19px;padding:17px;border-radius:18px;
+      border:1px solid var(--line,#e1e9e3);
+      background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f4f8f5));
+      box-shadow:0 8px 22px rgba(24,55,43,.05)
+    }
+    #blJourneyDetails .bl-operator-profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    #blJourneyDetails .bl-operator-profile-kicker{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#26815b}
+    #blJourneyDetails .bl-operator-profile-head h3{font-size:17px;letter-spacing:-.35px;margin:5px 0 3px}
+    #blJourneyDetails .bl-operator-profile-head p{margin:0;color:var(--muted,#718078);font-size:11px}
+    #blJourneyDetails .bl-operator-rating{
+      display:flex;flex-direction:column;align-items:flex-end;gap:3px;
+      padding:8px 10px;border-radius:12px;background:rgba(32,128,88,.09);
+      color:#23734f;min-width:max-content
+    }
+    #blJourneyDetails .bl-operator-rating strong{font-size:13px}
+    #blJourneyDetails .bl-operator-rating span,#blJourneyDetails .bl-operator-rating small{font-size:9px;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-operator-rating.is-unavailable{background:var(--surface2,#edf2ee);color:var(--muted,#718078)}
+    #blJourneyDetails .bl-operator-profile-divider{height:1px;background:var(--line,#e5ece6);margin:14px 0}
+    #blJourneyDetails .bl-amenity-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    #blJourneyDetails .bl-amenity-heading strong{font-size:12px}
+    #blJourneyDetails .bl-amenity-heading span{font-size:9px;color:var(--muted,#718078)}
+    #blJourneyDetails .bl-amenity-list{display:flex;flex-wrap:wrap;gap:7px}
+    #blJourneyDetails .bl-amenity-chip{
+      display:inline-flex;align-items:center;gap:6px;padding:7px 9px;
+      border:1px solid var(--line,#e0e9e2);border-radius:9px;
+      background:var(--card,#fff);font-size:10px;font-weight:750;color:var(--text,#34483b)
+    }
+    #blJourneyDetails .bl-amenity-chip i{font-style:normal;color:#21815a;font-weight:950}
+    #blJourneyDetails .bl-amenity-empty{
+      width:100%;margin:0;padding:10px 11px;border-radius:10px;
+      background:var(--surface2,#f1f5f2);color:var(--muted,#718078);
+      font-size:10px;line-height:1.55
+    }
+    .dark #blJourneyDetails .bl-operator-profile{background:linear-gradient(145deg,var(--surface,#192720),var(--surface2,#223229));border-color:var(--line,#3a4b40)}
+    .dark #blJourneyDetails .bl-operator-profile-divider{background:var(--line,#3a4b40)}
+    .dark #blJourneyDetails .bl-amenity-chip{background:var(--surface,#192720);border-color:var(--line,#3a4b40);color:var(--text,#edf5ef)}
+    .dark #blJourneyDetails .bl-amenity-empty,.dark #blJourneyDetails .bl-operator-rating.is-unavailable{background:var(--surface2,#26372d)}
+    @media(max-width:430px){#blJourneyDetails .bl-operator-profile-head{flex-direction:column}#blJourneyDetails .bl-operator-rating{align-items:flex-start}}
   `;
   document.head.appendChild(style);
 })();
