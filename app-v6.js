@@ -553,6 +553,43 @@ document.head.appendChild(style);
         .searchbox form.searchgrid>.route-fields{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)!important;gap:5px!important}
         .searchbox form.searchgrid>.route-fields .field{padding:10px 8px!important}
         .searchbox form.searchgrid>.route-fields .city-field input{font-size:12px!important}
+      }
+      /* Premium search-result card refinement */
+      #busResults .bl-bus-card{border:1px solid var(--line,#e2e8f0)!important;border-radius:22px!important;padding:20px!important;background:var(--surface,#fff)!important;box-shadow:0 10px 30px rgba(22,42,68,.065)!important}
+      #busResults .bl-bus-card:before{width:4px!important;background:linear-gradient(180deg,#16865d,#a8d7bf)!important}
+      #busResults .bl-bus-card:hover{transform:translateY(-2px)!important;box-shadow:0 18px 38px rgba(22,42,68,.11)!important;border-color:rgba(22,134,93,.38)!important}
+      #busResults .bl-card-head{align-items:center!important;padding-bottom:14px!important;gap:10px!important}
+      #busResults .bl-operator-kicker{font-size:9px!important;letter-spacing:1.35px!important;color:var(--muted,#718096)!important}
+      #busResults .bl-bus-card .bl-card-head h3{font-size:clamp(16px,2vw,19px)!important;line-height:1.25!important;letter-spacing:-.45px!important}
+      #busResults .bl-card-head .bl-source-label,#busResults .bl-card-head .bl-demo-warning{padding:7px 10px!important;border-radius:999px!important;font-size:9px!important;font-weight:850!important}
+      #busResults .bl-card-route{margin:14px 0 10px!important;font-size:12px!important;letter-spacing:.01em!important}
+      #busResults .bl-card-route strong{font-size:14px!important;font-weight:850!important}
+      #busResults .bl-card-schedule{margin:10px 0 12px!important;padding:17px 15px!important;border-radius:17px!important;background:var(--surface2,#f4f7f9)!important;border-color:var(--line,#e3e9ef)!important}
+      #busResults .bl-card-schedule strong{font-size:clamp(18px,2.4vw,22px)!important;font-weight:900!important;letter-spacing:-.55px!important}
+      #busResults .bl-card-schedule .bl-schedule-duration strong{font-size:11px!important;font-weight:850!important}
+      #busResults .bl-card-details{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin:12px 0 15px!important}
+      #busResults .bl-card-details span{padding:7px 10px!important;border-radius:10px!important;background:var(--surface2,#f4f7f9)!important;border-color:var(--line,#e3e9ef)!important;font-size:10px!important;font-weight:750!important}
+      #busResults .bl-card-actions{gap:8px!important;margin:0 0 14px!important;padding-bottom:14px!important;border-bottom:1px solid var(--line,#e6ebf2)!important}
+      #busResults .bl-card-actions .bl-details-btn,#busResults .bl-card-actions .bl-compare-btn{min-height:40px!important;padding:9px 13px!important;border-radius:11px!important;font-size:11px!important;font-weight:850!important}
+      #busResults .bl-card-footer{align-items:center!important;gap:14px!important;padding-top:14px!important;border-top:0!important}
+      #busResults .bl-bus-price{font-size:clamp(25px,3vw,30px)!important;font-weight:950!important;letter-spacing:-1px!important;color:var(--text,#17243d)!important}
+      #busResults .bl-price-status{display:inline-flex!important;margin-top:6px!important;padding:6px 9px!important;border:1px solid var(--line,#e2e8f0)!important;border-radius:999px!important;background:var(--surface2,#f4f7f9)!important;font-size:9px!important;font-weight:800!important}
+      #busResults .bl-price-status.is-verified{border-color:rgba(22,134,93,.25)!important;background:rgba(22,134,93,.09)!important;color:#14734f!important}
+      #busResults .bl-card-footer .bl-save-journey,#busResults .bl-card-footer .bl-favourite-route,#busResults .bl-card-footer .bl-book-now{min-height:39px!important;padding:9px 12px!important;border-radius:11px!important;font-size:10px!important;font-weight:850!important}
+      #busResults .bl-bus-meta{margin:13px 0 0!important;padding-top:10px!important;border-top:1px dashed var(--line,#e2e8f0)!important;color:var(--muted,#718096)!important;font-size:9px!important;line-height:1.5!important}
+      #busResults .bl-bus-card button:focus-visible,#busResults .bl-bus-card a:focus-visible{outline:3px solid rgba(22,134,93,.35)!important;outline-offset:3px!important}
+      .dark #busResults .bl-bus-card{box-shadow:0 12px 30px rgba(0,0,0,.18)!important}
+      .dark #busResults .bl-card-details span,.dark #busResults .bl-price-status{background:var(--surface2,#202c3b)!important}
+      .dark #busResults .bl-price-status.is-verified{color:#83e6bd!important;background:rgba(22,134,93,.15)!important}
+      @media(max-width:560px){
+        #busResults .bl-bus-card{padding:15px!important;border-radius:18px!important}
+        #busResults .bl-card-head{align-items:flex-start!important}
+        #busResults .bl-card-head .bl-demo-warning,#busResults .bl-card-head .bl-source-label{max-width:48%!important;text-align:center!important}
+        #busResults .bl-card-schedule{padding:14px 9px!important}
+        #busResults .bl-card-schedule strong{font-size:17px!important}
+        #busResults .bl-card-footer{align-items:flex-start!important;flex-direction:column!important}
+        #busResults .bl-card-footer>div:last-child{display:flex!important;width:100%!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:7px!important}
+        #busResults .bl-card-footer .bl-save-journey,#busResults .bl-card-footer .bl-favourite-route,#busResults .bl-card-footer .bl-book-now{margin:0!important}
       }`;
     document.head.appendChild(finalStyle);
   }
