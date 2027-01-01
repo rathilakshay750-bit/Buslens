@@ -429,6 +429,33 @@ style.textContent = `
 }
 @media(prefers-reduced-motion:reduce){.bl-bus-card{transition:none}.bl-bus-card:hover{transform:none}}
 
+/* Refined comparison workspace */
+.bl-compare-panel{margin:22px 0;padding:20px;border:1px solid var(--line,#dfe7e2);border-radius:22px;background:linear-gradient(145deg,var(--surface,#fff),var(--surface2,#f6f8f7));box-shadow:0 12px 32px rgba(18,48,38,.07)}
+.bl-compare-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}
+.bl-compare-kicker{display:block;margin-bottom:5px;color:#16865d;font-size:9px;font-weight:900;letter-spacing:.15em}
+.bl-compare-heading h3{margin:0;font-size:20px;letter-spacing:-.5px;color:var(--text,#172033)}
+.bl-compare-heading p{margin:5px 0 0;color:var(--muted,#718096);font-size:12px;line-height:1.5}
+.bl-compare-count{flex:none;padding:7px 10px;border:1px solid rgba(22,134,93,.2);border-radius:999px;background:rgba(22,134,93,.08);color:#14734f;font-size:10px;font-weight:850}
+.bl-compare-scroll{overflow-x:auto;border:1px solid var(--line,#e2e8f0);border-radius:15px;background:var(--surface,#fff);overscroll-behavior-x:contain}
+.bl-compare-table{width:100%;min-width:520px;border-collapse:separate;border-spacing:0;font-size:12px}
+.bl-compare-table th,.bl-compare-table td{padding:12px 13px;border-bottom:1px solid var(--line,#edf0f4);text-align:left;vertical-align:middle}
+.bl-compare-table thead th{background:var(--surface2,#f5f7fa);color:var(--text,#172033);font-size:11px;font-weight:850}
+.bl-compare-table thead th:first-child,.bl-compare-table tbody th{position:sticky;left:0;z-index:1;background:var(--surface2,#f5f7fa)}
+.bl-compare-table tbody th{color:var(--muted,#718096);font-weight:750}
+.bl-compare-table tbody td{color:var(--text,#172033);font-weight:700}
+.bl-compare-table tbody tr:first-child td{color:#14734f;font-size:15px;font-weight:900}
+.bl-compare-table tbody tr:last-child th,.bl-compare-table tbody tr:last-child td{border-bottom:0}
+.bl-compare-operator{display:block;max-width:170px;margin-bottom:8px;overflow-wrap:anywhere}
+.bl-remove-compare{padding:5px 8px;border:1px solid var(--line,#d7e0ea);border-radius:7px;background:var(--surface,#fff);color:var(--muted,#718096);font-size:10px;font-weight:750;cursor:pointer}
+.bl-remove-compare:hover{border-color:#c45b5b;color:#a33b3b}
+.bl-compare-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
+.bl-compare-foot span{color:var(--muted,#718096);font-size:10px;line-height:1.5}
+.bl-compare-foot button{flex:none;padding:8px 11px;border:1px solid var(--line,#d7e0ea);border-radius:9px;background:var(--surface,#fff);color:var(--text,#172033);font-size:10px;font-weight:800;cursor:pointer}
+.dark .bl-compare-panel{border-color:var(--line,#334155);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.dark .bl-compare-count{background:#153d32;color:#9ce8c8;border-color:#28694f}
+.dark .bl-compare-table tbody tr:first-child td{color:#8de0b8}
+@media(max-width:520px){.bl-compare-panel{padding:15px;border-radius:18px}.bl-compare-heading{gap:8px}.bl-compare-heading h3{font-size:18px}.bl-compare-count{font-size:9px;padding:6px 8px}.bl-compare-foot{align-items:flex-start;flex-direction:column}.bl-compare-foot button{width:100%}}
+
 
 `;
 
@@ -978,11 +1005,13 @@ function renderBuses(buses) {
   comparedBuses = comparedBuses.filter(bus => allBuses.includes(bus));
   const comparePanel = comparedBuses.length ? `
     <section class="bl-compare-panel" aria-label="Selected bus comparison">
-      <h3>Compare selected buses (${comparedBuses.length}/3)</h3>
-      <p>Compare fares and journey details. Demo samples remain non-bookable; listing status is shown for every option.</p>
-      <div style="overflow-x:auto">
+      <div class="bl-compare-heading">
+        <div><span class="bl-compare-kicker">YOUR SHORTLIST</span><h3>Compare your buses</h3><p>Review the key differences before choosing a journey.</p></div>
+        <span class="bl-compare-count">${comparedBuses.length} of 3 selected</span>
+      </div>
+      <div class="bl-compare-scroll">
         <table class="bl-compare-table">
-          <thead><tr><th>Details</th>${comparedBuses.map((bus,i) => `<th>${safeText(getOperator(bus))} <button type="button" class="bl-remove-compare" data-compare-remove="${i}" aria-label="Remove ${safeText(getOperator(bus))}">Remove</button></th>`).join("")}</tr></thead>
+          <thead><tr><th scope="col">Journey details</th>${comparedBuses.map((bus,i) => `<th scope="col"><span class="bl-compare-operator">${safeText(getOperator(bus))}</span><button type="button" class="bl-remove-compare" data-compare-remove="${i}" aria-label="Remove ${safeText(getOperator(bus))} from comparison">Remove</button></th>`).join("")}</tr></thead>
           <tbody>
             ${[
               ["Fare", bus => getFare(bus) > 0 ? `₹${getFare(bus).toLocaleString("en-IN")}` : "Unavailable"],
@@ -992,11 +1021,11 @@ function renderBuses(buses) {
               ["Duration", bus => formatDuration(getDuration(bus))],
               ["Seats shown", bus => getSeats(bus) > 0 ? getSeats(bus) : "Not provided"],
               ["Listing status", bus => getListingLabel(bus)]
-            ].map(([label, value]) => `<tr><th>${safeText(label)}</th>${comparedBuses.map(bus => `<td>${safeText(value(bus))}</td>`).join("")}</tr>`).join("")}
+            ].map(([label, value]) => `<tr><th scope="row">${safeText(label)}</th>${comparedBuses.map(bus => `<td>${safeText(value(bus))}</td>`).join("")}</tr>`).join("")}
           </tbody>
         </table>
       </div>
-      <div class="bl-compare-actions"><button type="button" id="blClearCompare">Clear comparison</button></div>
+      <div class="bl-compare-foot"><span>Availability and fares can change. Check the provider for final details.</span><button type="button" id="blClearCompare">Clear comparison</button></div>
     </section>
   ` : "";
 
