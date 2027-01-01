@@ -405,7 +405,6 @@ section.id = "routeDiscovery";
 section.className = "container";
 
 section.innerHTML = `
-  <h3 class="rd-heading">Popular Destinations</h3>
   <div class="rd-city-grid" id="rdCities"></div>
 
   <div class="sectionhead">
