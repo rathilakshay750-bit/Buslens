@@ -156,6 +156,30 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 .brand-name .brand-lens{color:#9ee9f4}
 @media(max-width:680px){.brand{gap:7px}.brand-mark{width:37px;height:37px;flex-basis:37px}.brand-name{font-size:21px;letter-spacing:-.8px}}
 
+
+/* Premium homepage refinement */
+.settings-menu{position:relative}
+.settings-menu>summary{list-style:none;cursor:pointer;user-select:none}
+.settings-menu>summary::-webkit-details-marker{display:none}
+.settings-panel{position:absolute;right:0;top:calc(100% + 12px);width:245px;padding:16px;border-radius:16px;background:#fff;color:#17243d;border:1px solid #dfe7f1;box-shadow:0 18px 50px #07162c35;z-index:80;display:grid;gap:10px}
+.settings-title{font-size:12px;font-weight:900}
+.settings-theme{border:1px solid #dce5ef;border-radius:11px;padding:11px;background:#f3f6fb;color:#17243d;text-align:left;font-weight:800;font-size:12px}
+.settings-panel small{font-size:10px;color:#687790}
+.dark .settings-panel{background:#111f33;color:#edf4ff;border-color:#2a3b55}
+.dark .settings-theme{background:#192a42;color:#edf4ff;border-color:#344862}
+.journey-scene{position:relative;width:min(470px,100%);height:330px;overflow:hidden;border-radius:34px;border:1px solid #ffffff35;background:linear-gradient(160deg,#f4c9a2 0%,#f7dfbd 38%,#92c8bc 39%,#387f7c 100%);box-shadow:0 28px 65px #06152d55;isolation:isolate}
+.scene-sun{position:absolute;width:95px;height:95px;border-radius:50%;right:13%;top:13%;background:linear-gradient(145deg,#fff4c6,#f6a95e);box-shadow:0 0 55px #ffdca477}
+.scene-mountain{position:absolute;bottom:95px;width:0;height:0;border-left:180px solid transparent;border-right:180px solid transparent}
+.mountain-back{left:-38px;border-bottom:190px solid #6b9d91;filter:drop-shadow(20px 8px 0 #59877e)}
+.mountain-front{right:-75px;bottom:83px;border-left-width:220px;border-right-width:220px;border-bottom:155px solid #326f70}
+.scene-road{position:absolute;left:28%;bottom:-90px;width:48%;height:205px;background:#33475a;transform:perspective(150px) rotateX(22deg);border-radius:50% 50% 0 0}
+.scene-road-line{position:absolute;left:51%;bottom:0;height:125px;border-left:5px dashed #f7e5b9;transform:rotate(3deg);opacity:.9}
+.scene-bus{position:absolute;left:40%;bottom:92px;font-size:clamp(76px,12vw,112px);filter:drop-shadow(0 18px 12px #132d3b66);animation:busFloat 4.5s ease-in-out infinite;z-index:3}
+.scene-label{position:absolute;z-index:4;padding:9px 13px;border-radius:30px;background:#fff;color:#18324a;font-size:10px;font-weight:950;letter-spacing:.6px;box-shadow:0 8px 22px #10243b22}
+.label-top{left:18px;top:18px}.label-bottom{right:18px;bottom:18px;background:#133d4a;color:#fff}
+.destination{cursor:pointer;font-family:inherit}
+@media(max-width:680px){.nav-actions{width:auto;flex:0 0 auto;display:flex;margin-left:auto}.settings-panel{right:0}.journey-scene{height:245px;border-radius:25px}.scene-bus{bottom:64px}.scene-road{bottom:-112px}.scene-road-line{height:95px}}
+
 </style>
 </head>
 <body>
@@ -189,7 +213,12 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
   <nav class="navlinks" aria-label="Main navigation">
    <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
   </nav>
-  <div class="nav-actions"><button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">☀️ / 🌙</button></div>
+  <div class="nav-actions">
+   <details class="settings-menu">
+    <summary class="iconbtn" aria-label="Open settings">⚙ Settings</summary>
+    <div class="settings-panel"><span class="settings-title">Display preferences</span><button class="settings-theme" id="themeBtn" type="button">☀️ / 🌙 &nbsp; Switch appearance</button><small>Your choice is saved on this device.</small></div>
+   </details>
+  </div>
  </div>
 </header>
 
@@ -207,10 +236,13 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
     <div><strong>Easy planning</strong><small>Travel your way</small></div>
    </div>
   </div>
-  <div class="hero-visual" aria-label="Bus travel illustration">
-   <div class="visual-orbit"><div class="bus-illustration">🚌</div></div>
-   <div class="float-chip chip-one">✦ Plan smarter<small>Your trip, your way</small></div>
-   <div class="float-chip chip-two">🧭 Explore India<small>Find your next route</small></div>
+  <div class="hero-visual" aria-label="Illustrated Indian road trip landscape">
+   <div class="journey-scene">
+    <div class="scene-sun"></div><div class="scene-mountain mountain-back"></div><div class="scene-mountain mountain-front"></div>
+    <div class="scene-road"></div><div class="scene-road-line"></div>
+    <div class="scene-bus">🚌</div>
+    <div class="scene-label label-top">✦ YOUR NEXT ESCAPE</div><div class="scene-label label-bottom">Discover more. Travel better.</div>
+   </div>
   </div>
  </div>
 </section>
@@ -244,6 +276,16 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
   <div class="tile"><div class="emoji">🪑</div><h3>Seat & comfort</h3><p>Compare bus layouts and available amenities.</p></div>
   <div class="tile"><div class="emoji">🛡️</div><h3>Operator review</h3><p>Operator applications are reviewed before access to submit bus inventory is granted.</p></div>
   <div class="tile"><div class="emoji">🌱</div><h3>Travel impact</h3><p>Explore smarter and more sustainable travel choices.</p></div>
+ </div>
+</section>
+
+<section class="container" id="destinations">
+ <div class="sectionhead"><div><h2>Find your next favourite place</h2><p>Popular route ideas to get your journey started.</p></div><span class="pill">EXPLORE INDIA</span></div>
+ <div class="destinations">
+  <button class="destination" type="button" data-from="Delhi" data-to="Jaipur"><strong>Jaipur</strong><span>Forts, colour and culture · From Delhi</span></button>
+  <button class="destination" type="button" data-from="Delhi" data-to="Agra"><strong>Agra</strong><span>Heritage and timeless views · From Delhi</span></button>
+  <button class="destination" type="button" data-from="Mumbai" data-to="Pune"><strong>Pune</strong><span>City breaks and hill escapes · From Mumbai</span></button>
+  <button class="destination" type="button" data-from="Bengaluru" data-to="Mysuru"><strong>Mysuru</strong><span>Palaces and relaxed getaways · From Bengaluru</span></button>
  </div>
 </section>
 
