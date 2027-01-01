@@ -149,9 +149,10 @@ export async function getUserProfile() {
 // ==========================================
 
 export async function getOperators() {
+  // Public directory needs only display fields; keep contact and evidence data private.
   const { data, error } = await supabase
     .from("operators")
-    .select("*")
+    .select("id, name, logo_url, verification_status")
     .order("name");
 
   if (error) throw error;
