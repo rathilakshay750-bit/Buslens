@@ -148,3 +148,18 @@ body.dark .destination{filter:saturate(.8) brightness(.82)}
  .faq-list{grid-template-columns:1fr;gap:10px}
  .faq-item summary{font-size:13px}
 }
+
+
+/* Accessibility pass: keep the pastel palette while strengthening text contrast */
+:root{--muted:#56645b}
+body.dark{--muted:#c4d0c7}
+.hero-copy{color:#53675b}
+.eyebrow{color:#405f49}
+.stats small{color:#596a5e}
+.field label{color:#526258}
+.trustnote{color:#53614e}
+body.dark .trustnote{color:#e0e5d9}
+.pill{color:#3f6248}
+body.dark .pill{color:#d7eddb}
+.tile p,.feature p,.sectionhead p,.faq-item p{color:var(--muted)}
+.destination{ text-shadow:0 1px 3px rgba(0,0,0,.35) }
