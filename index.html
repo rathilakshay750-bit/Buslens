@@ -146,6 +146,16 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .ambient{display:none!important}
 }
+
+/* Refreshed BusLens route-pin + coach logo */
+.brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:0 0 auto}
+.brand-mark{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:linear-gradient(145deg,#eefaff,#fff2e4);box-shadow:0 7px 20px rgba(8,35,73,.22);overflow:hidden}
+.brand-mark svg{display:block;width:100%;height:100%}
+.brand-name{display:inline-flex;align-items:baseline;gap:0;font-size:26px;font-weight:900;letter-spacing:-1.1px;line-height:1}
+.brand-name .brand-bus{color:#fff}
+.brand-name .brand-lens{color:#9ee9f4}
+@media(max-width:680px){.brand{gap:7px}.brand-mark{width:37px;height:37px;flex-basis:37px}.brand-name{font-size:21px;letter-spacing:-.8px}}
+
 </style>
 </head>
 <body>
@@ -153,7 +163,29 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 <header class="topbar">
  <div class="nav">
-  <a class="brand" href="#" aria-label="BusLens home"><span class="brand-mark">🚌</span>Bus<span>Lens</span></a>
+  <a class="brand" href="#" aria-label="BusLens home">
+   <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 96 96" role="img" focusable="false">
+     <defs>
+      <linearGradient id="blPin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c5e8"/><stop offset="1" stop-color="#1749c8"/></linearGradient>
+      <linearGradient id="blBus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63e4f2"/><stop offset="1" stop-color="#0875d1"/></linearGradient>
+     </defs>
+     <path d="M48 5C25 5 7 23 7 46c0 17 11 31 25 38l16 9 16-9c14-7 25-21 25-38C89 23 71 5 48 5Z" fill="url(#blPin)" stroke="#d7f4ff" stroke-width="2.5"/>
+     <circle cx="48" cy="42" r="29" fill="none" stroke="#f7fbff" stroke-width="5"/>
+     <path d="M27 29 42 17l14 1 11 12-14 5-12-5-14 6M23 51l14-11 13 3 10 12-13 8-17-2" fill="none" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M13 65c17 13 43 13 65-1" fill="none" stroke="#ff9b36" stroke-width="6" stroke-linecap="round"/>
+     <g transform="translate(20 34)">
+      <path d="M5 11c1-5 4-8 10-9l29-5c6-1 10 2 12 7l4 16H2Z" fill="url(#blBus)" stroke="#062e63" stroke-width="2"/>
+      <path d="m16 5 27-4c3 0 5 1 6 4l2 9H12Z" fill="#123b69" stroke="#8eeeff" stroke-width="1.5"/>
+      <path d="M4 15h53v7H4z" fill="#0877c9"/>
+      <circle cx="16" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <circle cx="50" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <path d="M5 16h4M54 16h5" stroke="#ffe18a" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+    </svg>
+   </span>
+   <span class="brand-name"><span class="brand-bus">Bus</span><span class="brand-lens">Lens</span></span>
+  </a>
   <nav class="navlinks" aria-label="Main navigation">
    <a href="#compare">Compare buses</a><a href="#features">Features</a><a href="#destinations">Explore</a>
   </nav>
@@ -237,7 +269,29 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 </main>
 
 <footer><div class="footer-inner">
- <a class="brand" href="#"><span class="brand-mark">🚌</span>Bus<span>Lens</span></a>
+ <a class="brand" href="#" aria-label="BusLens home">
+   <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 96 96" role="img" focusable="false">
+     <defs>
+      <linearGradient id="blPin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c5e8"/><stop offset="1" stop-color="#1749c8"/></linearGradient>
+      <linearGradient id="blBus" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#63e4f2"/><stop offset="1" stop-color="#0875d1"/></linearGradient>
+     </defs>
+     <path d="M48 5C25 5 7 23 7 46c0 17 11 31 25 38l16 9 16-9c14-7 25-21 25-38C89 23 71 5 48 5Z" fill="url(#blPin)" stroke="#d7f4ff" stroke-width="2.5"/>
+     <circle cx="48" cy="42" r="29" fill="none" stroke="#f7fbff" stroke-width="5"/>
+     <path d="M27 29 42 17l14 1 11 12-14 5-12-5-14 6M23 51l14-11 13 3 10 12-13 8-17-2" fill="none" stroke="#d9f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M13 65c17 13 43 13 65-1" fill="none" stroke="#ff9b36" stroke-width="6" stroke-linecap="round"/>
+     <g transform="translate(20 34)">
+      <path d="M5 11c1-5 4-8 10-9l29-5c6-1 10 2 12 7l4 16H2Z" fill="url(#blBus)" stroke="#062e63" stroke-width="2"/>
+      <path d="m16 5 27-4c3 0 5 1 6 4l2 9H12Z" fill="#123b69" stroke="#8eeeff" stroke-width="1.5"/>
+      <path d="M4 15h53v7H4z" fill="#0877c9"/>
+      <circle cx="16" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <circle cx="50" cy="23" r="5" fill="#102b49" stroke="#d7f5ff" stroke-width="2"/>
+      <path d="M5 16h4M54 16h5" stroke="#ffe18a" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+    </svg>
+   </span>
+   <span class="brand-name"><span class="brand-bus">Bus</span><span class="brand-lens">Lens</span></span>
+  </a>
  <p>Compare. Choose. Travel.<br>BusLens — Your Journey, Reimagined.</p>
  <div class="footer-bottom"><span>© 2026 BusLens. All rights reserved.</span><span>Built for journeys across India.</span></div>
 </div></footer>
