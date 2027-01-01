@@ -240,10 +240,10 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 #searchForm .route-fields .city-field input::placeholder{color:var(--muted,#718096)!important;-webkit-text-fill-color:var(--muted,#718096)!important;opacity:1!important}
 #searchForm .route-fields .route-swap{display:grid!important;grid-column:2!important;grid-row:1!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;margin:0 0 5px!important;padding:0!important}
 #searchForm .date-field,#searchForm .travellers-field,#searchForm>button.primary{display:block!important;grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important}
-#searchForm .date-inline{display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important}
-#searchForm .date-inline>input{flex:0 0 155px!important;width:155px!important;min-width:0!important;min-height:42px!important;box-sizing:border-box!important}
-#searchForm .quick-dates{display:flex!important;flex:1 1 auto!important;align-items:center!important;gap:6px!important;min-width:0!important;overflow-x:auto!important;white-space:nowrap!important;padding:2px 1px 6px!important}
-#searchForm .quick-dates button{flex:0 0 auto!important;min-height:36px!important;padding:7px 9px!important;font-size:10px!important}
+#searchForm .date-inline{display:grid!important;grid-template-columns:minmax(112px,40%) minmax(0,1fr)!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important}
+#searchForm .date-inline>#date{display:block!important;width:100%!important;min-width:0!important;min-height:42px!important;box-sizing:border-box!important}
+#searchForm .date-inline>#blQuickDates{display:flex!important;flex:initial!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;white-space:nowrap!important;padding:2px 1px 6px!important;box-sizing:border-box!important}
+#searchForm .date-inline>#blQuickDates button{flex:0 0 auto!important;min-height:36px!important;padding:7px 8px!important;font-size:9px!important}
 #searchForm .travellers-field select{display:block!important;width:100%!important;min-height:44px!important}
 #searchForm>button.primary{display:block!important;min-height:50px!important;margin:0!important}
 #searchForm .field:focus-within{transform:none!important}
@@ -252,7 +252,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  .search-wrap{padding:0 20px}
  .searchbox{padding:24px}
  #searchForm .route-fields{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)!important}
- #searchForm .date-inline>input{flex-basis:180px!important;width:180px!important}
+ #searchForm .date-inline>#date{width:100%!important}
 }
 @media(max-width:520px){
  .search-wrap{padding:0 12px!important}
@@ -267,7 +267,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
  #searchForm .route-fields .city-field input{font-size:13px!important}
  #searchForm .route-fields .route-swap{width:30px!important;height:30px!important;min-width:30px!important;margin-bottom:5px!important;font-size:17px!important}
  #searchForm .date-inline{gap:7px!important}
- #searchForm .date-inline>input{flex-basis:135px!important;width:135px!important;font-size:12px!important;padding:8px!important}
+ #searchForm .date-inline>#date{width:100%!important;font-size:12px!important;padding:8px!important}
  #searchForm .quick-dates{gap:5px!important}
  #searchForm .quick-dates button{padding:7px 8px!important;font-size:9px!important}
 }
@@ -569,7 +569,7 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 
 <!-- BUSLENS DATABASE SEARCH CONTROLLER -->
 <script type="module" src="./profile-edit-v1.js?v=5"></script>
-<script type="module" src="./app-v6.js?v=67"></script>
+<script type="module" src="./app-v6.js?v=68"></script>
 <!-- Recovery override removed: app-v6.js owns premium search rendering. -->
 <script type="module" src="./route-discovery-v1.js?v=10"></script>
 <script type="module" src="./account-v7.js?v=10"></script>
