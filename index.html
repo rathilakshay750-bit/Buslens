@@ -192,6 +192,12 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 .bl-footer-operator-link{border:0;background:transparent;color:#b9d4e8;padding:4px 0;font:700 12px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bl-footer-operator-link:hover{color:#fff}
 
+/* Keep the existing Popular Destinations cards as the single city-photo gallery. */
+#destinations .destinations .destination:nth-child(1){background-image:url("./assets/cities/jaipur.jpg");}
+#destinations .destinations .destination:nth-child(2){background-image:url("./assets/cities/agra.jpg");}
+#destinations .destinations .destination:nth-child(3){background-image:url("./assets/cities/pune.jpg");}
+#destinations .destinations .destination:nth-child(4){background-image:url("./assets/cities/mysuru.jpg");}
+#destinations .destinations .destination{background-size:cover;background-position:center;background-repeat:no-repeat;}
 /* Photo-led destination cards: use the city photography already in the BusLens assets. */
 .destination{
   background-size:cover;
