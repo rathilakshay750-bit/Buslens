@@ -252,6 +252,59 @@ style.textContent = `
   .buslens-filter-panel { padding: 14px; }
   .bl-bus-card { padding: 14px; }
 }
+ 
+/* BusLens premium search-result cards */
+.bl-bus-card{
+  position:relative;
+  overflow:hidden;
+  padding:22px;
+  margin:18px 0;
+  border:1px solid var(--line,#e0e7f1);
+  border-radius:22px;
+  background:var(--surface,#fff);
+  color:var(--text,#17243d);
+  box-shadow:0 12px 34px rgba(17,39,72,.075);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.bl-bus-card:hover{transform:translateY(-3px);border-color:#9bb8e8;box-shadow:0 18px 42px rgba(17,39,72,.12)}
+.bl-card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid var(--line,#e0e7f1)}
+.bl-operator-block{min-width:0}
+.bl-operator-kicker{display:block;color:var(--muted,#687790);font-size:9px;font-weight:950;letter-spacing:1.2px;margin-bottom:3px}
+.bl-bus-card .bl-card-head h3{margin:0;font-size:19px;letter-spacing:-.35px;overflow-wrap:anywhere}
+.bl-card-head .bl-source-label,.bl-card-head .bl-demo-warning{margin:0;max-width:100%;font-size:9px;line-height:1.45}
+.bl-card-route{margin:17px 0 10px!important;font-size:14px;color:var(--muted,#687790)}
+.bl-card-route strong{color:var(--text,#17243d);font-size:16px}
+.bl-card-schedule{padding:18px 16px;margin:12px 0;border:1px solid var(--line,#e0e7f1);border-radius:16px;background:var(--surface2,#f0f4fa)}
+.bl-card-schedule strong{font-size:21px;letter-spacing:-.4px;color:var(--text,#17243d)}
+.bl-card-schedule .bl-schedule-duration{min-width:90px;color:var(--muted,#687790);font-weight:800}
+.bl-card-schedule .bl-schedule-duration:before{content:"";display:block;width:100%;height:1px;background:var(--line,#dce4ef);margin:0 auto 7px}
+.bl-card-details{gap:8px;margin:14px 0}
+.bl-card-details span{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line,#e0e7f1);border-radius:30px;background:var(--surface2,#f0f4fa);font-size:11px;font-weight:750}
+.bl-card-actions{flex-direction:row;flex-wrap:wrap;gap:8px;margin:15px 0}
+.bl-details-btn,.bl-compare-btn{min-height:40px;padding:9px 13px;border-radius:11px;font-size:11px}
+.bl-card-footer{align-items:center;padding-top:15px;border-top:1px solid var(--line,#e0e7f1)}
+.bl-bus-price{font-size:28px;font-weight:950;letter-spacing:-.8px;color:#1456c5}
+.dark .bl-bus-price{color:#8bb5ff}
+.bl-price-status{margin-top:5px;border-radius:20px;padding:5px 9px;font-size:9px}
+.bl-fare-breakdown{margin-top:10px;color:var(--muted,#687790);font-size:11px}
+.bl-fare-breakdown summary{cursor:pointer;font-weight:850;color:var(--text,#17243d)}
+.bl-fare-breakdown>div{display:flex;justify-content:space-between;gap:18px;padding:6px 0;border-bottom:1px solid var(--line,#e0e7f1)}
+.bl-fare-breakdown p{font-size:10px;line-height:1.5}
+.bl-card-footer .bl-save-journey,.bl-card-footer .bl-book-now,.bl-card-footer .bl-favourite-route{margin:5px 4px 5px 0;padding:10px 13px;border-radius:11px;font-size:11px}
+.bl-bus-meta{margin:12px 0 0;font-size:10px;color:var(--muted,#687790)}
+@media(max-width:560px){
+ .bl-bus-card{padding:16px;border-radius:18px}
+ .bl-card-head{align-items:flex-start}
+ .bl-card-head .bl-source-label,.bl-card-head .bl-demo-warning{max-width:100%}
+ .bl-card-schedule{padding:14px 9px;gap:5px}
+ .bl-card-schedule strong{font-size:16px}
+ .bl-card-schedule .bl-schedule-duration{min-width:68px;font-size:9px}
+ .bl-card-route strong{font-size:14px}
+ .bl-card-footer{align-items:flex-start;flex-direction:column}
+ .bl-card-footer>div{width:100%}
+ .bl-card-actions{flex-direction:row}
+}
+
 `;
 
 document.head.appendChild(style);
@@ -729,11 +782,15 @@ const bookingButton = bookingUrl
 
     return `
       <article class="bl-bus-card" data-details-index="${buses.indexOf(bus)}">
-        <h3>${safeText(operator)}</h3>
-
-        ${demo
-          ? `<div class="bl-demo-warning">${safeText(getListingLabel(bus))}</div>`
-          : `<div class="bl-source-label">${safeText(getListingLabel(bus))}</div>`}
+        <div class="bl-card-head">
+          <div class="bl-operator-block">
+            <span class="bl-operator-kicker">BUS OPERATOR</span>
+            <h3>${safeText(operator)}</h3>
+          </div>
+          ${demo
+            ? `<div class="bl-demo-warning">${safeText(getListingLabel(bus))}</div>`
+            : `<div class="bl-source-label">${safeText(getListingLabel(bus))}</div>`}
+        </div>
 
         <p class="bl-card-route"><strong>${safeText(source)}</strong> → <strong>${safeText(destination)}</strong></p>
         <div class="bl-card-schedule" aria-label="Journey schedule">
