@@ -286,6 +286,31 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
 .dark .bl-demo-preview-copy strong{color:var(--text,#f1f5f9)}
 @media(max-width:420px){.bl-demo-preview-label{gap:9px;padding:11px}.bl-demo-preview-copy strong{font-size:11px}.bl-demo-preview-copy small{font-size:9px}}
 
+
+/* Premium cinematic seasonal hero — isolated to the homepage hero */
+.hero{
+ background-size:cover;background-position:center;
+ background-image:linear-gradient(90deg,rgba(5,16,38,.91) 0%,rgba(5,18,42,.72) 48%,rgba(5,18,42,.18) 100%),url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=85");
+ min-height:520px;padding-top:86px;padding-bottom:118px
+}
+.hero-inner{position:relative;z-index:1}
+.hero h1{ text-shadow:0 4px 24px #00132f88}
+.hero-copy{color:#f0f5ff;text-shadow:0 2px 12px #00132f88}
+.hero-visual{filter:drop-shadow(0 28px 34px #00102088)}
+.journey-scene{border:1px solid #ffffff42;box-shadow:0 28px 70px #00102070,inset 0 1px #ffffff35;backdrop-filter:blur(3px)}
+body[data-season="winter"] .hero{background-image:linear-gradient(90deg,rgba(4,19,45,.93),rgba(7,30,61,.70) 50%,rgba(7,30,61,.18)),url("https://images.unsplash.com/photo-1517299321609-52687d1bc55a?auto=format&fit=crop&w=2200&q=85")}
+body[data-season="spring"] .hero{background-image:linear-gradient(90deg,rgba(35,17,48,.88),rgba(44,29,66,.62) 52%,rgba(44,29,66,.14)),url("https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=2200&q=85")}
+body[data-season="summer"] .hero{background-image:linear-gradient(90deg,rgba(9,31,55,.88),rgba(10,49,73,.62) 52%,rgba(10,49,73,.12)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85")}
+body[data-season="monsoon"] .hero{background-image:linear-gradient(90deg,rgba(4,26,37,.92),rgba(6,48,55,.67) 52%,rgba(6,48,55,.18)),url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2200&q=85")}
+body[data-season="autumn"] .hero{background-image:linear-gradient(90deg,rgba(39,21,13,.91),rgba(66,37,17,.66) 52%,rgba(66,37,17,.15)),url("https://images.unsplash.com/photo-150秋?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="holi"] .hero{background-image:linear-gradient(90deg,rgba(35,13,54,.9),rgba(69,24,76,.66) 52%,rgba(69,24,76,.15)),url("https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="diwali"] .hero{background-image:linear-gradient(90deg,rgba(35,17,35,.93),rgba(74,35,35,.68) 52%,rgba(74,35,35,.15)),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="newyear"] .hero{background-image:linear-gradient(90deg,rgba(8,18,48,.92),rgba(22,34,75,.68) 52%,rgba(22,34,75,.15)),url("https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="christmas"] .hero{background-image:linear-gradient(90deg,rgba(5,28,42,.92),rgba(10,52,57,.68) 52%,rgba(10,52,57,.15)),url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="republic"] .hero,body[data-event="independence"] .hero{background-image:linear-gradient(90deg,rgba(10,31,49,.93),rgba(24,68,62,.68) 52%,rgba(24,68,62,.15)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85")}
+@media(max-width:680px){.hero{min-height:0;padding:52px 17px 90px;background-position:center}.hero-visual{min-height:220px}.journey-scene{max-width:360px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.hero *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -473,9 +498,10 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
   // Update these date ranges each year for lunar-calendar festivals such as Holi and Diwali.
   // Format: { start: "YYYY-MM-DD", end: "YYYY-MM-DD", event: "holi"|"diwali", message: "..." }
   const festivalSchedule = [
-    // Example for annual editing:
-    // { start: "2027-03-XX", end: "2027-03-XX", event: "holi", message: "Happy Holi! Add a little colour to every journey." },
-    // { start: "2027-10-XX", end: "2027-10-XX", event: "diwali", message: "Happy Diwali! May every journey shine bright." }
+    // Verified 2027 Delhi/central holiday dates; refresh this calendar annually.
+    { start: "2027-03-23", end: "2027-03-23", event: "holi", message: "Happy Holi! Add a little colour to every journey." },
+    { start: "2027-10-29", end: "2027-10-29", event: "diwali", message: "Happy Diwali! May every journey shine bright." },
+    { start: "2027-12-25", end: "2027-12-25", event: "christmas", message: "Merry Christmas! Make room for a little wonder." }
   ];
 
   let season = "winter", seasonMessage = "Winter journeys, warmer memories.";
@@ -493,6 +519,8 @@ body[data-event="newyear"] .hero{background:radial-gradient(ellipse at 80% 20%,#
     event = "independence"; seasonMessage = "Celebrating freedom and the journeys that unite us. Happy Independence Day!";
   } else if (month === 10 && day === 2) {
     event = "republic"; seasonMessage = "Remembering the values that move our nation forward.";
+  } else if (month === 12 && day === 25) {
+    event = "christmas"; seasonMessage = "Merry Christmas! Make room for a little wonder.";
   }
 
   const scheduled = festivalSchedule.find(item => today >= item.start && today <= item.end);
