@@ -370,6 +370,13 @@ style.textContent = `
 .bl-route-track i{position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;background:#16865d;transform:translateX(-50%)}
 .bl-card-details{gap:8px;margin:0 0 14px}
 .bl-card-details span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line,#e6ebf2);border-radius:9px;background:var(--surface,#fff);font-size:11px;font-weight:650;color:var(--muted,#64748b)}
+.bl-smart-choice{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(22,134,93,.2);border-radius:13px;background:linear-gradient(110deg,rgba(22,134,93,.075),rgba(22,134,93,.025))}
+.bl-smart-choice-score{display:grid;place-items:center;flex:none;width:39px;height:39px;border-radius:12px;background:#176b50;color:#fff;font-size:15px;font-weight:950;letter-spacing:-.4px}
+.bl-smart-choice-copy{display:grid;gap:2px;min-width:0}
+.bl-smart-choice-copy strong{font-size:11px;font-weight:900;color:var(--text,#172033)}
+.bl-smart-choice-copy span{font-size:9px;line-height:1.45;color:var(--muted,#718096)}
+.dark .bl-smart-choice{border-color:rgba(80,190,145,.25);background:linear-gradient(110deg,rgba(22,134,93,.17),rgba(22,134,93,.06))}
+.dark .bl-smart-choice-score{background:#21845f}
 .bl-card-actions{display:flex;flex-direction:row;align-items:center;gap:9px;margin:0 0 15px;padding-bottom:15px;border-bottom:1px solid var(--line,#e6ebf2)}
 .bl-card-actions .bl-details-btn,.bl-card-actions .bl-compare-btn{min-height:39px;padding:9px 13px;border-radius:11px;font-size:11px;font-weight:800}
 .bl-card-actions .bl-details-btn{border:1px solid var(--line,#d7e0ea);background:var(--surface,#fff);color:var(--text,#172033)}
@@ -909,6 +916,36 @@ function formatDuration(minutes) {
   return `${Math.floor(minutes / 60)}h ${Math.round(minutes % 60)}m`;
 }
 
+/*
+ * Smart Choice Score v1:
+ * Relative estimate using only listed fare (60%) and journey duration (40%).
+ * Only demo samples and verified live provider listings are eligible.
+ * Requires at least two comparable listings; never invents missing signals.
+ */
+function getSmartChoiceScores(buses) {
+  const comparable = buses.filter(bus =>
+    (isDemoBus(bus) || isVerifiedLiveBus(bus)) &&
+    getFare(bus) > 0 &&
+    Number.isFinite(getDuration(bus))
+  );
+  if (comparable.length < 2) return new Map();
+
+  const fares = comparable.map(getFare);
+  const durations = comparable.map(getDuration);
+  const minFare = Math.min(...fares);
+  const maxFare = Math.max(...fares);
+  const minDuration = Math.min(...durations);
+  const maxDuration = Math.max(...durations);
+  const relativeAdvantage = (value, min, max) =>
+    max === min ? 50 : ((max - value) / (max - min)) * 100;
+
+  return new Map(comparable.map(bus => {
+    const priceScore = relativeAdvantage(getFare(bus), minFare, maxFare);
+    const timeScore = relativeAdvantage(getDuration(bus), minDuration, maxDuration);
+    return [bus, Math.round(priceScore * 0.6 + timeScore * 0.4)];
+  }));
+}
+
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -1271,6 +1308,7 @@ function renderBuses(buses) {
     return;
   }
 
+  const smartChoiceScores = getSmartChoiceScores(allBuses);
   resultsBox.innerHTML = sharedPanel + comparePanel + buses.map(bus => {
     const fare = getFare(bus);
     const operator = getOperator(bus);
@@ -1337,6 +1375,15 @@ const bookingButton = bookingUrl
           <span>🚌 ${safeText(type)}</span>
           <span>💺 ${seats > 0 ? seats + " seats shown" : "Seats not provided"}</span>
         </div>
+        ${smartChoiceScores.has(bus) ? `
+          <div class="bl-smart-choice" title="Relative estimate based on listed fare (60%) and journey duration (40%) across eligible listings in this search.">
+            <span class="bl-smart-choice-score">${smartChoiceScores.get(bus)}</span>
+            <span class="bl-smart-choice-copy">
+              <strong>BusLens Smart Choice</strong>
+              <span>${demo ? "Sample estimate only" : "Relative estimate · this search"} · price + journey time</span>
+            </span>
+          </div>
+        ` : ""}
         <div class="bl-card-actions">
           <button type="button" class="bl-details-btn" data-details-index="${buses.indexOf(bus)}">View journey details</button>
           ${demo ? `<button type="button" class="bl-preview-booking-btn" data-preview-booking-index="${buses.indexOf(bus)}">Preview booking flow</button>` : ""}
