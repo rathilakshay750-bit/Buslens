@@ -308,6 +308,7 @@ style.textContent = `
 .bl-bus-price{font-size:28px;font-weight:950;letter-spacing:-.8px;color:#1456c5}
 .dark .bl-bus-price{color:#8bb5ff}
 .bl-price-status{margin-top:5px;border-radius:20px;padding:5px 9px;font-size:9px}
+.bl-fare-intelligence{margin:18px 0;padding:20px;border:1px solid var(--line,#e0e7f1);border-radius:20px;background:linear-gradient(135deg,var(--surface,#fff),var(--surface2,#f0f4fa));box-shadow:0 10px 28px rgba(17,39,72,.055)}.bl-fare-intelligence-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.bl-fare-intelligence-kicker{font-size:9px;font-weight:950;letter-spacing:1.25px;color:#16865d}.bl-fare-intelligence-head h3{margin:5px 0 3px;font-size:18px;letter-spacing:-.4px;color:var(--text,#17243d)}.bl-fare-intelligence-head p{margin:0;color:var(--muted,#687790);font-size:11px}.bl-fare-intelligence-tag{padding:6px 9px;border:1px solid var(--line,#dce3ee);border-radius:20px;background:var(--surface,#fff);color:var(--muted,#687790);font-size:8px;font-weight:900;letter-spacing:.6px}.bl-fare-intelligence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.bl-fare-insight{min-width:0;padding:13px;border:1px solid var(--line,#e0e7f1);border-radius:14px;background:var(--surface,#fff)}.bl-fare-insight>span,.bl-fare-insight small{display:block;color:var(--muted,#687790);font-size:10px}.bl-fare-insight strong{display:block;margin:5px 0;font-size:clamp(18px,3vw,24px);line-height:1.2;letter-spacing:-.6px;color:var(--text,#17243d);overflow-wrap:anywhere}.bl-fare-insight small{overflow-wrap:anywhere}.bl-fare-intelligence-note{margin:12px 0 0;color:var(--muted,#687790);font-size:10px;line-height:1.55}@media(max-width:560px){.bl-fare-intelligence{padding:15px;border-radius:17px}.bl-fare-intelligence-grid{grid-template-columns:1fr;gap:8px}.bl-fare-insight{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:11px}.bl-fare-insight>span{grid-column:1}.bl-fare-insight strong{grid-column:2;grid-row:1/3;text-align:right;font-size:19px}.bl-fare-insight small{grid-column:1}}
 .bl-fare-breakdown{margin-top:10px;color:var(--muted,#687790);font-size:11px}
 .bl-fare-breakdown summary{cursor:pointer;font-weight:850;color:var(--text,#17243d)}
 .bl-fare-breakdown>div{display:flex;justify-content:space-between;gap:18px;padding:6px 0;border-bottom:1px solid var(--line,#e0e7f1)}
@@ -816,6 +817,64 @@ function renderFareBreakdown(bus, fare, demo) {
   `;
 }
 
+
+/*
+ * Fare Intelligence v1:
+ * Compares only verified live provider listings, or demo samples when no
+ * comparable live pair exists. It reports listed-price differences only;
+ * it does not imply guaranteed savings or predict future prices.
+ */
+function getFareIntelligenceMarkup(buses) {
+  const liveListings = buses.filter(bus => isVerifiedLiveBus(bus) && getFare(bus) > 0);
+  const demoListings = buses.filter(bus => isDemoBus(bus) && getFare(bus) > 0);
+  const distinctOperators = list => new Set(list.map(bus => getOperator(bus).trim().toLowerCase()).filter(Boolean)).size;
+  let comparable = liveListings;
+  let sample = false;
+
+  if (distinctOperators(comparable) < 2) {
+    comparable = demoListings;
+    sample = true;
+  }
+  if (distinctOperators(comparable) < 2) return "";
+
+  const fares = comparable.map(getFare);
+  const lowest = Math.min(...fares);
+  const highest = Math.max(...fares);
+  const lowestOperators = [...new Set(comparable.filter(bus => getFare(bus) === lowest).map(getOperator))];
+  const spread = highest - lowest;
+
+  return `
+    <section class="bl-fare-intelligence" aria-label="Fare intelligence">
+      <div class="bl-fare-intelligence-head">
+        <div>
+          <span class="bl-fare-intelligence-kicker">BUSLENS FARE INTELLIGENCE</span>
+          <h3>${sample ? "Sample fare comparison" : "A clearer view of fares"}</h3>
+          <p>Based on ${comparable.length} comparable listings from ${distinctOperators(comparable)} operators in this search.</p>
+        </div>
+        <span class="bl-fare-intelligence-tag">${sample ? "DEMO ESTIMATE" : "LIVE-VERIFIED LISTINGS"}</span>
+      </div>
+      <div class="bl-fare-intelligence-grid">
+        <div class="bl-fare-insight">
+          <span>Lowest listed fare</span>
+          <strong>${formatINR(lowest)}</strong>
+          <small>${safeText(lowestOperators.join(", "))}</small>
+        </div>
+        <div class="bl-fare-insight">
+          <span>Difference to highest listing</span>
+          <strong>${formatINR(spread)}</strong>
+          <small>Listed fare range only</small>
+        </div>
+        <div class="bl-fare-insight">
+          <span>Operators compared</span>
+          <strong>${distinctOperators(comparable)}</strong>
+          <small>With comparable fare data</small>
+        </div>
+      </div>
+      <p class="bl-fare-intelligence-note">${sample ? "Fictional sample data for interface preview only. These listings cannot be booked." : "This is a comparison of listed fares, not a guaranteed saving. Fees, taxes and availability may differ at provider checkout."}</p>
+    </section>
+  `;
+}
+
 function getBusType(bus) {
   return String(getValue(bus, ["bus_type", "busType", "type"], "")).toLowerCase();
 }
@@ -1309,7 +1368,8 @@ function renderBuses(buses) {
   }
 
   const smartChoiceScores = getSmartChoiceScores(allBuses);
-  resultsBox.innerHTML = sharedPanel + comparePanel + buses.map(bus => {
+  const fareIntelligenceMarkup = getFareIntelligenceMarkup(allBuses);
+  resultsBox.innerHTML = sharedPanel + fareIntelligenceMarkup + comparePanel + buses.map(bus => {
     const fare = getFare(bus);
     const operator = getOperator(bus);
     const route = bus.routes || {};
