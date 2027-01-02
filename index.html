@@ -307,7 +307,7 @@ body[data-event="holi"] .hero{background-image:linear-gradient(90deg,rgba(35,13,
 body[data-event="diwali"] .hero{background-image:linear-gradient(90deg,rgba(35,17,35,.93),rgba(74,35,35,.68) 52%,rgba(74,35,35,.15)),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85")}
 body[data-event="newyear"] .hero{background-image:linear-gradient(90deg,rgba(8,18,48,.92),rgba(22,34,75,.68) 52%,rgba(22,34,75,.15)),url("https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=2200&q=85")}
 body[data-event="christmas"] .hero{background-image:linear-gradient(90deg,rgba(5,28,42,.92),rgba(10,52,57,.68) 52%,rgba(10,52,57,.15)),url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=2200&q=85")}
-body[data-event="republic"] .hero,body[data-event="independence"] .hero{background-image:linear-gradient(90deg,rgba(10,31,49,.93),rgba(24,68,62,.68) 52%,rgba(24,68,62,.15)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85")}
+body[data-event="republic"] .hero,body[data-event="independence"] .hero,body[data-event="gandhi-jayanti"] .hero{background-image:linear-gradient(90deg,rgba(10,31,49,.93),rgba(24,68,62,.68) 52%,rgba(24,68,62,.15)),url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85")}
 @media(max-width:680px){.hero{min-height:0;padding:52px 17px 90px;background-position:center}.hero-visual{min-height:220px}.journey-scene{max-width:360px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.hero *{animation:none!important;transition:none!important}}
 
@@ -498,7 +498,7 @@ body[data-event="republic"] .hero,body[data-event="independence"] .hero{backgrou
   // Update these date ranges each year for lunar-calendar festivals such as Holi and Diwali.
   // Format: { start: "YYYY-MM-DD", end: "YYYY-MM-DD", event: "holi"|"diwali", message: "..." }
   const festivalSchedule = [
-    // Verified 2027 Delhi/central holiday dates; refresh this calendar annually.
+    // 2027 dates cross-checked against the Delhi Government Gazette; refresh annually.
     { start: "2027-03-23", end: "2027-03-23", event: "holi", message: "Happy Holi! Add a little colour to every journey." },
     { start: "2027-10-29", end: "2027-10-29", event: "diwali", message: "Happy Diwali! May every journey shine bright." },
     { start: "2027-12-25", end: "2027-12-25", event: "christmas", message: "Merry Christmas! Make room for a little wonder." }
@@ -518,7 +518,7 @@ body[data-event="republic"] .hero,body[data-event="independence"] .hero{backgrou
   } else if (month === 8 && day === 15) {
     event = "independence"; seasonMessage = "Celebrating freedom and the journeys that unite us. Happy Independence Day!";
   } else if (month === 10 && day === 2) {
-    event = "republic"; seasonMessage = "Remembering the values that move our nation forward.";
+    event = "gandhi-jayanti"; seasonMessage = "Remembering the values of peace, truth and service. Happy Gandhi Jayanti!";
   } else if (month === 12 && day === 25) {
     event = "christmas"; seasonMessage = "Merry Christmas! Make room for a little wonder.";
   }
